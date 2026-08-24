@@ -83,7 +83,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     if (_currentPage < _pages.length - 1) {
       _goToPage(_currentPage + 1);
     } else {
-      ref.read(isFirstLaunchProvider.notifier).setFirstLaunch(false);
       context.go(AppRoutes.login);
     }
   }

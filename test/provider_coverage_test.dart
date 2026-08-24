@@ -1,21 +1,13 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import 'package:bac_nafa/features/auth/providers/auth_provider.dart';
 import 'package:bac_nafa/features/library/data/mock_library_repositories.dart';
 import 'package:bac_nafa/features/library/domain/models/library_models.dart';
-import 'package:bac_nafa/features/library/providers/library_providers.dart';
 import 'package:bac_nafa/features/onboarding/models/onboarding_data.dart';
 import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
 import 'package:bac_nafa/features/quiz/providers/quiz_providers.dart';
 import 'package:bac_nafa/features/subjects/data/repositories/mock_exam_repository.dart';
-import 'package:bac_nafa/features/subjects/data/repositories/mock_subject_repository.dart';
-import 'package:bac_nafa/features/subjects/domain/models/bac_series.dart';
-import 'package:bac_nafa/features/subjects/domain/models/bac_year.dart';
-import 'package:bac_nafa/features/subjects/domain/models/subject.dart';
-import 'package:bac_nafa/features/subjects/presentation/providers/repository_providers.dart';
-import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
 void main() {
   group('auth provider', () {
@@ -54,17 +46,6 @@ void main() {
       expect(updated.selectedClass, 'Terminale');
       expect(updated.selectedSeries, 'Sciences Expérimentales');
       expect(updated.selectedGoals, ['Réviser', 'Travailler']);
-
-      container.dispose();
-    });
-
-    test('first launch provider can be toggled', () {
-      final container = ProviderContainer();
-
-      expect(container.read(isFirstLaunchProvider), true);
-
-      container.read(isFirstLaunchProvider.notifier).setFirstLaunch(false);
-      expect(container.read(isFirstLaunchProvider), false);
 
       container.dispose();
     });

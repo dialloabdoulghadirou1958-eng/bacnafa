@@ -10,6 +10,7 @@ import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/models/subject.dart';
 import 'package:bac_nafa/core/providers/mock_providers.dart';
+import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/services/library_counts.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
@@ -20,66 +21,79 @@ class HomePage extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
-    final subjects = ref.watch(subjectsProvider);
-    final favoritesCount = ref.watch(favoritesCountProvider);
-    final quizCount = ref
-        .watch(quizzesCountProvider)
-        .maybeWhen(data: (count) => count, orElse: () => 0);
+    final userAsync = ref.watch(currentUserProvider);
+    return userAsync.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, _) =>
+          const Scaffold(body: Center(child: Text('Profil indisponible'))),
+      data: (user) {
+        if (user == null) {
+          return const Scaffold(
+            body: Center(child: Text('Profil indisponible')),
+          );
+        }
+        final subjects = ref.watch(subjectsProvider);
+        final favoritesCount = ref.watch(favoritesCountProvider);
+        final quizCount = ref
+            .watch(quizzesCountProvider)
+            .maybeWhen(data: (count) => count, orElse: () => 0);
 
-    return Scaffold(
-      body: CustomScrollView(
-        physics: const BouncingScrollPhysics(),
-        slivers: [
-          _HomeHero(
-            userName: user.name,
-            progress: user.progress,
-            onResume: () => context.push(AppRoutes.subjects),
-          ),
-          SliverToBoxAdapter(
-            child: AppResponsiveContent(
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(0, 24, 0, 36),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const SizedBox(height: 4),
-                    const AppSectionHeading(
-                      title: 'Ton plan de révision',
-                      subtitle: 'Des raccourcis pour avancer aujourd’hui',
+        return Scaffold(
+          body: CustomScrollView(
+            physics: const BouncingScrollPhysics(),
+            slivers: [
+              _HomeHero(
+                userName: user.name,
+                progress: user.progress,
+                onResume: () => context.push(AppRoutes.subjects),
+              ),
+              SliverToBoxAdapter(
+                child: AppResponsiveContent(
+                  child: Padding(
+                    padding: const EdgeInsets.fromLTRB(0, 24, 0, 36),
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const SizedBox(height: 4),
+                        const AppSectionHeading(
+                          title: 'Ton plan de révision',
+                          subtitle: 'Des raccourcis pour avancer aujourd’hui',
+                        ),
+                        const SizedBox(height: 12),
+                        _DailyActions(
+                          favoritesCount: favoritesCount,
+                          quizCount: quizCount,
+                          onQuizTap: () => context.push(AppRoutes.quiz('1')),
+                          onSubjectsTap: () => context.push(AppRoutes.subjects),
+                          onLibraryTap: () => context.push('/library'),
+                        ),
+                        const SizedBox(height: 28),
+                        AppSectionHeading(
+                          title: 'Tes matières',
+                          subtitle: 'Continue là où tu t’es arrêté',
+                          actionLabel: 'Tout voir',
+                          onAction: () => context.push(AppRoutes.subjects),
+                        ),
+                        const SizedBox(height: 14),
+                        _SubjectCollection(
+                          subjects: subjects,
+                          onTap: () => context.push(AppRoutes.subjects),
+                        ),
+                        const SizedBox(height: 28),
+                        _MotivationCard(
+                          progress: user.progress,
+                          onTap: () => context.push(AppRoutes.profile),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 12),
-                    _DailyActions(
-                      favoritesCount: favoritesCount,
-                      quizCount: quizCount,
-                      onQuizTap: () => context.push(AppRoutes.quiz('1')),
-                      onSubjectsTap: () => context.push(AppRoutes.subjects),
-                      onLibraryTap: () => context.push('/library'),
-                    ),
-                    const SizedBox(height: 28),
-                    AppSectionHeading(
-                      title: 'Tes matières',
-                      subtitle: 'Continue là où tu t’es arrêté',
-                      actionLabel: 'Tout voir',
-                      onAction: () => context.push(AppRoutes.subjects),
-                    ),
-                    const SizedBox(height: 14),
-                    _SubjectCollection(
-                      subjects: subjects,
-                      onTap: () => context.push(AppRoutes.subjects),
-                    ),
-                    const SizedBox(height: 28),
-                    _MotivationCard(
-                      progress: user.progress,
-                      onTap: () => context.push(AppRoutes.profile),
-                    ),
-                  ],
+                  ),
                 ),
               ),
-            ),
+            ],
           ),
-        ],
-      ),
+        );
+      },
     );
   }
 }

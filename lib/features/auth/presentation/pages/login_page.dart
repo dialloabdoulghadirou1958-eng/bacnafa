@@ -13,6 +13,10 @@ import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/core/widgets/app_selection_sheet.dart';
 import 'package:bac_nafa/core/widgets/app_text_field.dart';
 import 'package:bac_nafa/features/auth/providers/auth_provider.dart';
+import 'package:bac_nafa/core/data/local_profile_repository.dart';
+import 'package:bac_nafa/core/models/student_profile.dart';
+import 'package:bac_nafa/core/providers/local_profile_providers.dart';
+import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
 
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
@@ -437,8 +441,41 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                   : () {
                       setState(() => _hasTriedSubmit = true);
                       if (!_isFormValid) return;
-                      ref.read(authProvider.notifier).loginMock().then((_) {
+                      ref.read(authProvider.notifier).loginMock().then((
+                        _,
+                      ) async {
                         if (!mounted) return;
+                        final onboarding = ref.read(onboardingProvider);
+                        final profile = StudentProfile(
+                          localId: createLocalId(),
+                          serverId: null,
+                          syncStatus: ProfileSyncStatus.pending,
+                          firstName: _firstNameController.text.trim(),
+                          lastName: _lastNameController.text.trim(),
+                          city: _selectedCity!.label,
+                          school: _schoolController.text.trim(),
+                          bacSeries: onboarding.selectedSeries,
+                          bacYear: DateTime.now().year,
+                          goals: onboarding.selectedGoals,
+                          progress: 0,
+                        );
+                        try {
+                          await ref
+                              .read(localProfileRepositoryProvider)
+                              .saveProfile(profile);
+                        } catch (_) {
+                          if (!mounted) return;
+                          ScaffoldMessenger.of(context).showSnackBar(
+                            const SnackBar(
+                              content: Text(
+                                'Impossible d’enregistrer ton profil.',
+                              ),
+                            ),
+                          );
+                          return;
+                        }
+                        if (!mounted) return;
+                        ref.invalidate(currentUserProvider);
                         context.go(AppRoutes.home);
                       });
                     },

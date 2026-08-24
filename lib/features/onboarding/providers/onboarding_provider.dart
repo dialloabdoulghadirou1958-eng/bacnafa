@@ -20,14 +20,6 @@ class OnboardingNotifier extends Notifier<OnboardingData> {
   }
 }
 
-final onboardingProvider = NotifierProvider<OnboardingNotifier, OnboardingData>(OnboardingNotifier.new);
-
-class FirstLaunchNotifier extends Notifier<bool> {
-
-  @override
-  bool build() => true;
-
-  void setFirstLaunch(bool value) => state = value;
-}
-
-final isFirstLaunchProvider = NotifierProvider<FirstLaunchNotifier, bool>(FirstLaunchNotifier.new);
+final onboardingProvider = NotifierProvider<OnboardingNotifier, OnboardingData>(
+  OnboardingNotifier.new,
+);

@@ -7,8 +7,7 @@ import 'package:bac_nafa/app/routes.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/app/theme/app_theme.dart';
-import 'package:bac_nafa/core/services/auth_actions.dart';
-import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
+import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
@@ -53,18 +52,15 @@ class _SplashPageState extends ConsumerState<SplashPage>
   }
 
   void _checkLaunchStatus() {
-    _launchTimer = Timer(const Duration(seconds: 2), () {
+    _launchTimer = Timer(const Duration(seconds: 2), () async {
+      final repository = ref.read(localProfileRepositoryProvider);
+      final profile = await repository.readProfile();
       if (!mounted) return;
 
-      final isFirstLaunch = ref.read(isFirstLaunchProvider);
-      final authStatus = ref.read(authStatusProvider);
-
-      if (isFirstLaunch) {
+      if (profile == null) {
         context.go(AppRoutes.onboarding);
-      } else if (authStatus == AuthViewStatus.authenticated) {
-        context.go(AppRoutes.home);
       } else {
-        context.go(AppRoutes.login);
+        context.go(AppRoutes.home);
       }
     });
   }

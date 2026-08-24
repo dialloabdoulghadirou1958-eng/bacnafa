@@ -5,7 +5,7 @@ import 'package:bac_nafa/app/routes.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
-import 'package:bac_nafa/core/providers/mock_providers.dart';
+import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/features/subjects/domain/models/bac_year.dart';
@@ -17,73 +17,89 @@ class YearsPageAsYears extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final yearsAsync = ref.watch(yearsListProvider);
-    final user = ref.watch(currentUserProvider);
+    final userAsync = ref.watch(currentUserProvider);
+    return userAsync.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, _) =>
+          const Scaffold(body: Center(child: Text('Profil indisponible'))),
+      data: (user) {
+        if (user == null) {
+          return const Scaffold(
+            body: Center(child: Text('Profil indisponible')),
+          );
+        }
 
-    return Scaffold(
-      appBar: AppBar(title: const Text('Sujets du Bac')),
-      body: yearsAsync.when(
-        data: (years) => SingleChildScrollView(
-          physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 32),
-          child: AppResponsiveContent(
-            child: Padding(
-              padding: const EdgeInsets.only(top: 8),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  AppPageIntro(
-                    eyebrow: 'Bibliothèque de sujets',
-                    title: 'Choisis ton année',
-                    description:
-                        'Retrouve les épreuves et corrections qui correspondent à ton objectif.',
-                    icon: Icons.calendar_month_rounded,
-                    accent: AppColors.primary,
-                    trailing: _IntroBadge(
-                      label: 'Cible ${user.bacYear}',
-                      icon: Icons.flag_rounded,
-                    ),
-                  ),
-                  const SizedBox(height: 28),
-                  AppSectionHeading(
-                    title: 'Années disponibles',
-                    subtitle: '${years.length} sessions à explorer',
-                  ),
-                  const SizedBox(height: 14),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: years.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 360,
-                          mainAxisExtent: 136,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
+        return Scaffold(
+          appBar: AppBar(title: const Text('Sujets du Bac')),
+          body: yearsAsync.when(
+            data: (years) => SingleChildScrollView(
+              physics: const BouncingScrollPhysics(),
+              padding: const EdgeInsets.only(bottom: 32),
+              child: AppResponsiveContent(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 8),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      AppPageIntro(
+                        eyebrow: 'Bibliothèque de sujets',
+                        title: 'Choisis ton année',
+                        description:
+                            'Retrouve les épreuves et corrections qui correspondent à ton objectif.',
+                        icon: Icons.calendar_month_rounded,
+                        accent: AppColors.primary,
+                        trailing: _IntroBadge(
+                          label: 'Cible ${user.bacYear}',
+                          icon: Icons.flag_rounded,
                         ),
-                    itemBuilder: (context, index) {
-                      final year = years[index];
-                      return _AnimatedEntry(
-                        index: index,
-                        child: _YearCard(
-                          year: year,
-                          isCurrent: year.year == user.bacYear,
-                          onTap: () {
-                            ref.read(selectedYearProvider.notifier).set(year);
-                            context.push(AppRoutes.series(year.id));
-                          },
-                        ),
-                      );
-                    },
+                      ),
+                      const SizedBox(height: 28),
+                      AppSectionHeading(
+                        title: 'Années disponibles',
+                        subtitle: '${years.length} sessions à explorer',
+                      ),
+                      const SizedBox(height: 14),
+                      GridView.builder(
+                        shrinkWrap: true,
+                        physics: const NeverScrollableScrollPhysics(),
+                        itemCount: years.length,
+                        gridDelegate:
+                            const SliverGridDelegateWithMaxCrossAxisExtent(
+                              maxCrossAxisExtent: 360,
+                              mainAxisExtent: 136,
+                              crossAxisSpacing: 14,
+                              mainAxisSpacing: 14,
+                            ),
+                        itemBuilder: (context, index) {
+                          final year = years[index];
+                          return _AnimatedEntry(
+                            index: index,
+                            child: _YearCard(
+                              year: year,
+                              isCurrent: year.year == user.bacYear,
+                              onTap: () {
+                                ref
+                                    .read(selectedYearProvider.notifier)
+                                    .set(year);
+                                context.push(AppRoutes.series(year.id));
+                              },
+                            ),
+                          );
+                        },
+                      ),
+                    ],
                   ),
-                ],
+                ),
               ),
             ),
+            loading: () => const Center(
+              child: CircularProgressIndicator(strokeWidth: 2.5),
+            ),
+            error: (error, _) => _SubjectsError(message: '$error'),
           ),
-        ),
-        loading: () =>
-            const Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
-        error: (error, _) => _SubjectsError(message: '$error'),
-      ),
+        );
+      },
     );
   }
 }

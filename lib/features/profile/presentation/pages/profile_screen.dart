@@ -9,7 +9,7 @@ import 'package:bac_nafa/app/theme/app_theme.dart';
 import 'package:bac_nafa/core/design/app_borders.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/models/student_profile.dart';
-import 'package:bac_nafa/core/providers/mock_providers.dart';
+import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/services/auth_actions.dart';
 import 'package:bac_nafa/core/services/library_counts.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
@@ -21,111 +21,124 @@ class ProfileScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final user = ref.watch(currentUserProvider);
-    final favoritesCount = ref.watch(favoritesCountProvider);
-    final historyCount = ref.watch(historyCountProvider);
-    final quizzesCountAsync = ref.watch(quizzesCountProvider);
+    final userAsync = ref.watch(currentUserProvider);
+    return userAsync.when(
+      loading: () =>
+          const Scaffold(body: Center(child: CircularProgressIndicator())),
+      error: (_, _) =>
+          const Scaffold(body: Center(child: Text('Profil indisponible'))),
+      data: (user) {
+        if (user == null) {
+          return const Scaffold(
+            body: Center(child: Text('Profil indisponible')),
+          );
+        }
+        final favoritesCount = ref.watch(favoritesCountProvider);
+        final historyCount = ref.watch(historyCountProvider);
+        final quizzesCountAsync = ref.watch(quizzesCountProvider);
 
-    return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.lightOnDarkStatusBar,
-      child: Scaffold(
-        body: CustomScrollView(
-          physics: const BouncingScrollPhysics(),
-          slivers: [
-            SliverAppBar(
-              pinned: true,
-              expandedHeight: 178,
-              backgroundColor: AppColors.primary,
-              foregroundColor: Colors.white,
-              systemOverlayStyle: AppTheme.lightOnDarkStatusBar,
-              title: const Text('Mon profil'),
-              actions: [
-                IconButton.filledTonal(
-                  onPressed: () => _showSettingsSheet(context, ref),
-                  style: IconButton.styleFrom(
-                    backgroundColor: Colors.white.withValues(alpha: 0.14),
-                    foregroundColor: Colors.white,
+        return AnnotatedRegion<SystemUiOverlayStyle>(
+          value: AppTheme.lightOnDarkStatusBar,
+          child: Scaffold(
+            body: CustomScrollView(
+              physics: const BouncingScrollPhysics(),
+              slivers: [
+                SliverAppBar(
+                  pinned: true,
+                  expandedHeight: 178,
+                  backgroundColor: AppColors.primary,
+                  foregroundColor: Colors.white,
+                  systemOverlayStyle: AppTheme.lightOnDarkStatusBar,
+                  title: const Text('Mon profil'),
+                  actions: [
+                    IconButton.filledTonal(
+                      onPressed: () => _showSettingsSheet(context, ref),
+                      style: IconButton.styleFrom(
+                        backgroundColor: Colors.white.withValues(alpha: 0.14),
+                        foregroundColor: Colors.white,
+                      ),
+                      icon: const Icon(Icons.tune_rounded, size: 20),
+                      tooltip: 'Paramètres',
+                    ),
+                    const SizedBox(width: 10),
+                  ],
+                  flexibleSpace: FlexibleSpaceBar(
+                    background: _ProfileHero(user: user),
                   ),
-                  icon: const Icon(Icons.tune_rounded, size: 20),
-                  tooltip: 'Paramètres',
                 ),
-                const SizedBox(width: 10),
-              ],
-              flexibleSpace: FlexibleSpaceBar(
-                background: _ProfileHero(user: user),
-              ),
-            ),
-            SliverToBoxAdapter(
-              child: AppResponsiveContent(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(0, 24, 0, 38),
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      LayoutBuilder(
-                        builder: (context, constraints) {
-                          final statWidth = constraints.maxWidth >= 700
-                              ? (constraints.maxWidth - 24) / 3
-                              : null;
-                          return Wrap(
-                            spacing: 12,
-                            runSpacing: 12,
-                            children: [
-                              SizedBox(
-                                width: statWidth,
-                                child: _StatTile(
-                                  icon: Icons.history_rounded,
-                                  label: 'Sujets vus',
-                                  value: historyCount.toString(),
-                                  color: AppColors.secondary,
-                                ),
-                              ),
-                              SizedBox(
-                                width: statWidth,
-                                child: _StatTile(
-                                  icon: Icons.bookmark_rounded,
-                                  label: 'Favoris',
-                                  value: favoritesCount.toString(),
-                                  color: AppColors.warning,
-                                ),
-                              ),
-                              SizedBox(
-                                width: statWidth,
-                                child: _StatTile(
-                                  icon: Icons.quiz_rounded,
-                                  label: 'Quiz terminés',
-                                  value: quizzesCountAsync.maybeWhen(
-                                    data: (count) => count.toString(),
-                                    orElse: () => '—',
+                SliverToBoxAdapter(
+                  child: AppResponsiveContent(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(0, 24, 0, 38),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          LayoutBuilder(
+                            builder: (context, constraints) {
+                              final statWidth = constraints.maxWidth >= 700
+                                  ? (constraints.maxWidth - 24) / 3
+                                  : null;
+                              return Wrap(
+                                spacing: 12,
+                                runSpacing: 12,
+                                children: [
+                                  SizedBox(
+                                    width: statWidth,
+                                    child: _StatTile(
+                                      icon: Icons.history_rounded,
+                                      label: 'Sujets vus',
+                                      value: historyCount.toString(),
+                                      color: AppColors.secondary,
+                                    ),
                                   ),
-                                  color: AppColors.tertiary,
-                                ),
-                              ),
-                            ],
-                          );
-                        },
+                                  SizedBox(
+                                    width: statWidth,
+                                    child: _StatTile(
+                                      icon: Icons.bookmark_rounded,
+                                      label: 'Favoris',
+                                      value: favoritesCount.toString(),
+                                      color: AppColors.warning,
+                                    ),
+                                  ),
+                                  SizedBox(
+                                    width: statWidth,
+                                    child: _StatTile(
+                                      icon: Icons.quiz_rounded,
+                                      label: 'Quiz terminés',
+                                      value: quizzesCountAsync.maybeWhen(
+                                        data: (count) => count.toString(),
+                                        orElse: () => '—',
+                                      ),
+                                      color: AppColors.tertiary,
+                                    ),
+                                  ),
+                                ],
+                              );
+                            },
+                          ),
+                          const SizedBox(height: 22),
+                          AppSectionHeading(
+                            title: 'Ton évolution',
+                            subtitle: 'Chaque petite session compte',
+                          ),
+                          const SizedBox(height: 12),
+                          _ProgressCard(progress: user.progress),
+                          const SizedBox(height: 22),
+                          AppSectionHeading(title: 'Informations du profil'),
+                          const SizedBox(height: 12),
+                          _ProfileDetails(user: user),
+                          const SizedBox(height: 22),
+                          _ProfileTip(),
+                        ],
                       ),
-                      const SizedBox(height: 22),
-                      AppSectionHeading(
-                        title: 'Ton évolution',
-                        subtitle: 'Chaque petite session compte',
-                      ),
-                      const SizedBox(height: 12),
-                      _ProgressCard(progress: user.progress),
-                      const SizedBox(height: 22),
-                      AppSectionHeading(title: 'Informations du profil'),
-                      const SizedBox(height: 12),
-                      _ProfileDetails(user: user),
-                      const SizedBox(height: 22),
-                      _ProfileTip(),
-                    ],
+                    ),
                   ),
                 ),
-              ),
+              ],
             ),
-          ],
-        ),
-      ),
+          ),
+        );
+      },
     );
   }
 
