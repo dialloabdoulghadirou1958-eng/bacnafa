@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -12,9 +12,10 @@ import 'package:bac_nafa/core/models/student_profile.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/services/auth_actions.dart';
 import 'package:bac_nafa/core/services/library_counts.dart';
+import 'package:bac_nafa/core/widgets/app_animations.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
-import 'package:bac_nafa/features/quiz/providers/quiz_providers.dart';
 
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
@@ -35,7 +36,6 @@ class ProfileScreen extends ConsumerWidget {
         }
         final favoritesCount = ref.watch(favoritesCountProvider);
         final historyCount = ref.watch(historyCountProvider);
-        final quizzesCountAsync = ref.watch(quizzesCountProvider);
 
         return AnnotatedRegion<SystemUiOverlayStyle>(
           value: AppTheme.lightOnDarkStatusBar,
@@ -76,7 +76,7 @@ class ProfileScreen extends ConsumerWidget {
                           LayoutBuilder(
                             builder: (context, constraints) {
                               final statWidth = constraints.maxWidth >= 700
-                                  ? (constraints.maxWidth - 24) / 3
+                                  ? (constraints.maxWidth - 12) / 2
                                   : null;
                               return Wrap(
                                 spacing: 12,
@@ -87,7 +87,7 @@ class ProfileScreen extends ConsumerWidget {
                                     child: _StatTile(
                                       icon: Icons.history_rounded,
                                       label: 'Sujets vus',
-                                      value: historyCount.toString(),
+                                      value: historyCount,
                                       color: AppColors.secondary,
                                     ),
                                   ),
@@ -96,39 +96,31 @@ class ProfileScreen extends ConsumerWidget {
                                     child: _StatTile(
                                       icon: Icons.bookmark_rounded,
                                       label: 'Favoris',
-                                      value: favoritesCount.toString(),
+                                      value: favoritesCount,
                                       color: AppColors.warning,
-                                    ),
-                                  ),
-                                  SizedBox(
-                                    width: statWidth,
-                                    child: _StatTile(
-                                      icon: Icons.quiz_rounded,
-                                      label: 'Quiz terminés',
-                                      value: quizzesCountAsync.maybeWhen(
-                                        data: (count) => count.toString(),
-                                        orElse: () => '—',
-                                      ),
-                                      color: AppColors.tertiary,
                                     ),
                                   ),
                                 ],
                               );
                             },
-                          ),
+                          ).withStaggeredEntrance(index: 0),
                           const SizedBox(height: 22),
                           AppSectionHeading(
                             title: 'Ton évolution',
                             subtitle: 'Chaque petite session compte',
                           ),
                           const SizedBox(height: 12),
-                          _ProgressCard(progress: user.progress),
+                          _ProgressCard(
+                            progress: user.progress,
+                          ).withStaggeredEntrance(index: 1),
                           const SizedBox(height: 22),
                           AppSectionHeading(title: 'Informations du profil'),
                           const SizedBox(height: 12),
-                          _ProfileDetails(user: user),
+                          _ProfileDetails(
+                            user: user,
+                          ).withStaggeredEntrance(index: 2),
                           const SizedBox(height: 22),
-                          _ProfileTip(),
+                          _ProfileTip().withStaggeredEntrance(index: 3),
                         ],
                       ),
                     ),
@@ -159,109 +151,85 @@ class _ProfileHero extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Stack(
-      children: [
-        const Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  Color(0xFF312E81),
-                  AppColors.primary,
-                  Color(0xFF0E7490),
+    return Container(
+      color: AppColors.heroDeep,
+      child: SafeArea(
+        child: Align(
+          alignment: Alignment.bottomCenter,
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(24, 52, 24, 12),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 1080),
+              child: Row(
+                children: [
+                  Container(
+                    width: 66,
+                    height: 66,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.16),
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.35),
+                        width: 2,
+                      ),
+                    ),
+                    child: const Icon(
+                      Icons.person_rounded,
+                      color: Colors.white,
+                      size: 34,
+                    ),
+                  ),
+                  const SizedBox(width: 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'MON ESPACE',
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: Colors.white.withValues(alpha: 0.7),
+                            letterSpacing: 1.15,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          user.name,
+                          style: AppTextStyles.headlineSmall.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w800,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 9,
+                            vertical: 5,
+                          ),
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.14),
+                            borderRadius: BorderRadius.circular(999),
+                            border: Border.all(
+                              color: Colors.white.withValues(alpha: 0.16),
+                            ),
+                          ),
+                          child: Text(
+                            '${user.bacSeries}  •  BAC ${user.bacYear}',
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: Colors.white.withValues(alpha: 0.88),
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
                 ],
               ),
             ),
           ),
         ),
-        Positioned(
-          right: -50,
-          top: -76,
-          child: _ProfileOrb(
-            size: 160,
-            color: Colors.white.withValues(alpha: 0.06),
-          ),
-        ),
-        SafeArea(
-          child: Align(
-            alignment: Alignment.bottomCenter,
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 52, 24, 12),
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 1080),
-                child: Row(
-                  children: [
-                    Container(
-                      width: 66,
-                      height: 66,
-                      decoration: BoxDecoration(
-                        color: Colors.white.withValues(alpha: 0.16),
-                        shape: BoxShape.circle,
-                        border: Border.all(
-                          color: Colors.white.withValues(alpha: 0.35),
-                          width: 2,
-                        ),
-                      ),
-                      child: const Icon(
-                        Icons.person_rounded,
-                        color: Colors.white,
-                        size: 34,
-                      ),
-                    ),
-                    const SizedBox(width: 16),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            'MON ESPACE',
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.7),
-                              letterSpacing: 1.15,
-                              fontWeight: FontWeight.w700,
-                            ),
-                          ),
-                          const SizedBox(height: 4),
-                          Text(
-                            user.name,
-                            style: AppTextStyles.headlineSmall.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                            ),
-                          ),
-                          const SizedBox(height: 6),
-                          Container(
-                            padding: const EdgeInsets.symmetric(
-                              horizontal: 9,
-                              vertical: 5,
-                            ),
-                            decoration: BoxDecoration(
-                              color: Colors.white.withValues(alpha: 0.14),
-                              borderRadius: BorderRadius.circular(999),
-                              border: Border.all(
-                                color: Colors.white.withValues(alpha: 0.16),
-                              ),
-                            ),
-                            child: Text(
-                              '${user.bacSeries}  •  BAC ${user.bacYear}',
-                              style: AppTextStyles.labelSmall.copyWith(
-                                color: Colors.white.withValues(alpha: 0.88),
-                                fontWeight: FontWeight.w700,
-                              ),
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ],
+      ),
     );
   }
 }
@@ -279,34 +247,22 @@ class _ProgressCard extends StatelessWidget {
       border: AppBorders.subtle,
       child: Row(
         children: [
-          SizedBox(
-            width: 86,
-            height: 86,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                TweenAnimationBuilder<double>(
-                  tween: Tween(begin: 0, end: progress),
-                  duration: const Duration(milliseconds: 850),
-                  curve: Curves.easeOutCubic,
-                  builder: (context, value, _) => CircularProgressIndicator(
-                    value: value,
-                    strokeWidth: 9,
-                    strokeCap: StrokeCap.round,
-                    backgroundColor: AppColors.primaryContainer,
-                    valueColor: const AlwaysStoppedAnimation<Color>(
-                      AppColors.primary,
-                    ),
-                  ),
+          AppGradientProgressRing(
+            progress: progress,
+            size: 86,
+            strokeWidth: 9,
+            colors: const [AppColors.primaryHighlight, AppColors.tertiary],
+            center: TweenAnimationBuilder<double>(
+              tween: Tween(begin: 0.0, end: progress),
+              duration: const Duration(milliseconds: 900),
+              curve: Curves.easeOutCubic,
+              builder: (context, value, _) => Text(
+                '${(value * 100).round()}%',
+                style: AppTextStyles.titleMedium.copyWith(
+                  color: AppColors.primary,
+                  fontWeight: FontWeight.w800,
                 ),
-                Text(
-                  '${(progress * 100).round()}%',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: AppColors.primary,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ],
+              ),
             ),
           ),
           const SizedBox(width: 18),
@@ -355,7 +311,7 @@ class _ProgressCard extends StatelessWidget {
 class _StatTile extends StatelessWidget {
   final IconData icon;
   final String label;
-  final String value;
+  final int value;
   final Color color;
 
   const _StatTile({
@@ -387,8 +343,8 @@ class _StatTile extends StatelessWidget {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  value,
+                AppCountUp(
+                  value: value.toDouble(),
                   style: AppTextStyles.titleLarge.copyWith(
                     color: color,
                     fontWeight: FontWeight.w800,
@@ -644,18 +600,4 @@ class _SettingRow extends StatelessWidget {
       ),
     );
   }
-}
-
-class _ProfileOrb extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _ProfileOrb({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) => Container(
-    width: size,
-    height: size,
-    decoration: BoxDecoration(shape: BoxShape.circle, color: color),
-  );
 }

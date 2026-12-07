@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:go_router/go_router.dart';
@@ -8,7 +8,9 @@ import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
+import 'package:bac_nafa/core/widgets/app_skeleton.dart';
 import 'package:bac_nafa/features/subjects/domain/models/subject.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
@@ -62,18 +64,15 @@ class SubjectsPageAsSubjects extends ConsumerWidget {
                         ),
                     itemBuilder: (context, index) {
                       final subject = subjects[index];
-                      return _AnimatedSubjectEntry(
-                        index: index,
-                        child: _SubjectCard(
-                          subject: subject,
-                          onTap: () {
-                            ref
-                                .read(selectedSubjectProvider.notifier)
-                                .set(subject);
-                            context.push(AppRoutes.exams);
-                          },
-                        ),
-                      );
+                      return _SubjectCard(
+                        subject: subject,
+                        onTap: () {
+                          ref
+                              .read(selectedSubjectProvider.notifier)
+                              .set(subject);
+                          context.push(AppRoutes.exams);
+                        },
+                      ).withStaggeredEntrance(index: index);
                     },
                   ),
                 ],
@@ -81,8 +80,10 @@ class SubjectsPageAsSubjects extends ConsumerWidget {
             ),
           ),
         ),
-        loading: () =>
-            const Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+        loading: () => const Padding(
+          padding: EdgeInsets.all(20),
+          child: AppSkeletonGrid(itemCount: 6),
+        ),
         error: (error, _) => Center(
           child: Text('Erreur : $error', style: AppTextStyles.bodyMedium),
         ),
@@ -243,30 +244,6 @@ class _SeriesChip extends StatelessWidget {
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
       ),
-    );
-  }
-}
-
-class _AnimatedSubjectEntry extends StatelessWidget {
-  final int index;
-  final Widget child;
-
-  const _AnimatedSubjectEntry({required this.index, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 380 + (index * 55).clamp(0, 320)),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, 18 * (1 - value)),
-          child: child,
-        ),
-      ),
-      child: child,
     );
   }
 }

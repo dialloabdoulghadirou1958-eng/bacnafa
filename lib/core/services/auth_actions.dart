@@ -1,11 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bac_nafa/features/auth/providers/auth_provider.dart';
 
-enum AuthViewStatus {
-  loading,
-  authenticated,
-  unauthenticated,
-}
+enum AuthViewStatus { loading, authenticated, unauthenticated }
 
 final authStatusProvider = Provider<AuthViewStatus>((ref) {
   final auth = ref.watch(authProvider);

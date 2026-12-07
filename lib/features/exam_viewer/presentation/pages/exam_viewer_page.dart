@@ -1,8 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
+import 'package:bac_nafa/core/design/app_motion.dart';
 import 'package:bac_nafa/core/services/exam_actions.dart';
+import 'package:bac_nafa/core/widgets/app_animations.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
+import 'package:bac_nafa/core/widgets/app_skeleton.dart';
 import 'package:bac_nafa/features/exam_viewer/models/exam_content.dart';
 import 'package:bac_nafa/features/exam_viewer/presentation/widgets/exam_widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -28,7 +33,7 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
       final examAsync = await ref.read(
         examContentProvider(widget.examId).future,
       );
-      if (examAsync != null) {
+      if (examAsync != null && mounted) {
         await ref.read(addToHistoryActionProvider.notifier)(
           examAsync.id,
           examAsync.title,
@@ -49,11 +54,8 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
         title: const Text('Sujet'),
         scrolledUnderElevation: 1,
         actions: [
-          IconButton(
-            icon: Icon(
-              isFavorite ? Icons.star_rounded : Icons.star_outline_rounded,
-              color: isFavorite ? Colors.amber : AppColors.textSecondary,
-            ),
+          _FavoriteButton(
+            isFavorite: isFavorite,
             onPressed: () async {
               final exam = examAsync.value;
               if (exam != null) {
@@ -106,20 +108,22 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
                       icon: Icons.auto_stories_rounded,
                       accent: AppColors.secondary,
                       trailing: _ExamContext(exam: exam),
-                    ),
+                    ).withStaggeredEntrance(index: 0),
                     const SizedBox(height: 20),
-                    ExamHeaderCard(exam: exam),
+                    ExamHeaderCard(exam: exam).withStaggeredEntrance(index: 1),
                     const SizedBox(height: 26),
                     AppSectionHeading(
                       title: 'Énoncé du sujet',
                       subtitle:
                           '${exam.sections.length} partie${exam.sections.length > 1 ? 's' : ''} à parcourir',
-                    ),
+                    ).withStaggeredEntrance(index: 2),
                     const SizedBox(height: 14),
-                    ...exam.sections.map(
-                      (section) => Padding(
+                    ...exam.sections.indexed.map(
+                      (record) => Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: ExamSectionCard(section: section),
+                        child: ExamSectionCard(
+                          section: record.$2,
+                        ).withStaggeredEntrance(index: record.$1 + 3),
                       ),
                     ),
                   ],
@@ -128,8 +132,10 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
             ),
           );
         },
-        loading: () =>
-            const Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+        loading: () => const Padding(
+          padding: EdgeInsets.all(16),
+          child: AppSkeletonList(itemCount: 4),
+        ),
         error: (err, _) => Center(
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -145,6 +151,86 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
           ),
         ),
       ),
+    );
+  }
+}
+
+class _FavoriteButton extends StatefulWidget {
+  final bool isFavorite;
+  final Future<void> Function() onPressed;
+
+  const _FavoriteButton({required this.isFavorite, required this.onPressed});
+
+  @override
+  State<_FavoriteButton> createState() => _FavoriteButtonState();
+}
+
+class _FavoriteButtonState extends State<_FavoriteButton> {
+  bool _pressed = false;
+  bool _burst = false;
+
+  @override
+  Widget build(BuildContext context) {
+    // Remember the last state so the burst only fires on the activate edge.
+    final becameFavorite = widget.isFavorite != _burst && widget.isFavorite;
+    if (widget.isFavorite != _burst) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) setState(() => _burst = widget.isFavorite);
+      });
+    }
+
+    return Stack(
+      clipBehavior: Clip.none,
+      alignment: Alignment.center,
+      children: [
+        Positioned.fill(
+          child: IgnorePointer(
+            child: Center(
+              child: AppParticleBurst(
+                trigger: becameFavorite,
+                color: Colors.amber,
+                size: 72,
+              ),
+            ),
+          ),
+        ),
+        IconButton(
+          onPressed: () {
+            if (!widget.isFavorite) {
+              HapticFeedback.mediumImpact();
+            }
+            setState(() => _pressed = true);
+            widget.onPressed().whenComplete(() {
+              if (mounted) setState(() => _pressed = false);
+            });
+          },
+          icon: AnimatedScale(
+            scale: _pressed ? 1.0 : 1,
+            duration: AppMotion.short4,
+            curve: AppMotion.emphasizedDecelerate,
+            child: AnimatedSwitcher(
+              duration: AppMotion.medium2,
+              switchInCurve: AppMotion.bouncy,
+              transitionBuilder: (child, animation) => ScaleTransition(
+                scale: animation,
+                child: FadeTransition(opacity: animation, child: child),
+              ),
+              child: Icon(
+                widget.isFavorite
+                    ? Icons.star_rounded
+                    : Icons.star_outline_rounded,
+                key: ValueKey(widget.isFavorite),
+                color: widget.isFavorite
+                    ? Colors.amber
+                    : AppColors.textSecondary,
+              ),
+            ),
+          ),
+          tooltip: widget.isFavorite
+              ? 'Retirer des favoris'
+              : 'Ajouter aux favoris',
+        ),
+      ],
     );
   }
 }

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -7,6 +7,9 @@ import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/app/theme/app_theme.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
+import 'package:bac_nafa/core/widgets/app_animations.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
+import 'package:bac_nafa/core/widgets/app_primary_button.dart';
 import 'package:bac_nafa/features/onboarding/presentation/widgets/onboarding_indicator.dart';
 import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
 
@@ -17,11 +20,8 @@ class OnboardingPage extends ConsumerStatefulWidget {
   ConsumerState<OnboardingPage> createState() => _OnboardingPageState();
 }
 
-class _OnboardingPageState extends ConsumerState<OnboardingPage>
-    with TickerProviderStateMixin {
+class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   late final PageController _pageController;
-  late final AnimationController _gradientController;
-  late final Animation<double> _gradientAnimation;
   int _currentPage = 0;
 
   static const _pages = [
@@ -30,23 +30,17 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
       title: 'Prépare ton Bac',
       subtitle:
           'BacNafa est ton hub intelligent de sujets, corrections et explications pour réussir ton examen.',
-      color: AppColors.primary,
-      accent: AppColors.tertiary,
     ),
     _PageData(
       icon: Icons.menu_book_rounded,
       title: 'Choisis ta filière',
       subtitle:
           'Sélectionne ta série pour accéder aux sujets adaptés à ton parcours.',
-      color: AppColors.secondary,
-      accent: AppColors.primary,
     ),
     _PageData(
       icon: Icons.flag_rounded,
       title: 'Définis tes objectifs',
       subtitle: 'Dis-nous ce que tu veux accomplir et nous t\'accompagnerons.',
-      color: AppColors.tertiary,
-      accent: AppColors.secondary,
     ),
   ];
 
@@ -54,27 +48,20 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
   void initState() {
     super.initState();
     _pageController = PageController();
-    _gradientController = AnimationController(
-      vsync: this,
-      duration: const Duration(seconds: 6),
-    )..repeat(reverse: true);
-    _gradientAnimation = CurvedAnimation(
-      parent: _gradientController,
-      curve: Curves.easeInOutSine,
-    );
   }
 
   @override
   void dispose() {
     _pageController.dispose();
-    _gradientController.dispose();
     super.dispose();
   }
 
   void _goToPage(int index) {
     _pageController.animateToPage(
       index,
-      duration: const Duration(milliseconds: 450),
+      duration: MediaQuery.of(context).disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 350),
       curve: Curves.easeOutCubic,
     );
   }
@@ -87,8 +74,6 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
     }
   }
 
-  _PageData get _current => _pages[_currentPage];
-
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(onboardingProvider);
@@ -99,13 +84,13 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
         body: Stack(
           children: [
             Positioned.fill(
-              child: _AnimatedGradient(
-                listenable: _gradientAnimation,
-                startColor: _current.color,
-                endColor: _current.accent,
+              child: AnimatedContainer(
+                duration: MediaQuery.of(context).disableAnimations
+                    ? Duration.zero
+                    : const Duration(milliseconds: 250),
+                color: AppColors.heroDeep,
               ),
             ),
-            Positioned.fill(child: _DecorativeCircles(color: _current.color)),
             SafeArea(
               child: Column(
                 children: [
@@ -130,12 +115,16 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
                         if (_currentPage < _pages.length - 1)
                           Padding(
                             padding: const EdgeInsets.only(right: 12),
-                            child: TextButton(
-                              onPressed: _nextPage,
-                              style: TextButton.styleFrom(
-                                foregroundColor: Colors.white,
+                            child: SizedBox(
+                              width: 88,
+                              height: 56,
+                              child: TextButton(
+                                onPressed: _nextPage,
+                                style: TextButton.styleFrom(
+                                  foregroundColor: Colors.white,
+                                ),
+                                child: const Text('Passer'),
                               ),
-                              child: const Text('Passer'),
                             ),
                           ),
                       ],
@@ -201,7 +190,7 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage>
                           label: _currentPage == _pages.length - 1
                               ? 'Commencer'
                               : 'Continuer',
-                          color: _current.color,
+                          color: AppColors.primary,
                           onPressed: _nextPage,
                         ),
                       ],
@@ -221,14 +210,10 @@ class _PageData {
   final IconData icon;
   final String title;
   final String subtitle;
-  final Color color;
-  final Color accent;
   const _PageData({
     required this.icon,
     required this.title,
     required this.subtitle,
-    required this.color,
-    required this.accent,
   });
 }
 
@@ -236,45 +221,6 @@ class _SerieItem {
   final String name;
   final IconData icon;
   const _SerieItem(this.name, this.icon);
-}
-
-class _DecorativeCircles extends StatelessWidget {
-  final Color color;
-  const _DecorativeCircles({required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return IgnorePointer(
-      child: Stack(
-        children: [
-          Positioned(
-            top: -80,
-            right: -60,
-            child: Container(
-              width: 220,
-              height: 220,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.07),
-              ),
-            ),
-          ),
-          Positioned(
-            bottom: -100,
-            left: -80,
-            child: Container(
-              width: 280,
-              height: 280,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                color: Colors.white.withValues(alpha: 0.05),
-              ),
-            ),
-          ),
-        ],
-      ),
-    );
-  }
 }
 
 class _IntroPage extends StatelessWidget {
@@ -303,6 +249,14 @@ class _IntroPage extends StatelessWidget {
                   color: Colors.white.withValues(alpha: 0.15),
                   shape: BoxShape.circle,
                   border: Border.all(color: Colors.white30, width: 1.5),
+                  boxShadow: [
+                    BoxShadow(
+                      color: Colors.black.withValues(alpha: 0.14),
+                      blurRadius: 34,
+                      offset: const Offset(0, 14),
+                      spreadRadius: -6,
+                    ),
+                  ],
                 ),
                 child: Icon(page.icon, color: Colors.white, size: 64),
               ),
@@ -357,25 +311,18 @@ class _SelectionPage extends StatelessWidget {
           _PageHeader(page: page, title: title),
           const SizedBox(height: 24),
           ...options.asMap().entries.map((e) {
-            return TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: Duration(milliseconds: 400 + e.key * 80),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, child) {
-                return Transform.translate(
-                  offset: Offset(0, 30 * (1 - value)),
-                  child: Opacity(opacity: value, child: child),
-                );
-              },
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _OnboardingCard(
-                  title: e.value,
-                  isSelected: selectedValue == e.value,
-                  onTap: () => onSelect(e.value),
-                  accentColor: page.color,
-                ),
-              ),
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child:
+                  _OnboardingCard(
+                    title: e.value,
+                    isSelected: selectedValue == e.value,
+                    onTap: () => onSelect(e.value),
+                  ).withStaggeredEntrance(
+                    index: e.key,
+                    step: const Duration(milliseconds: 80),
+                    slideDistance: 30,
+                  ),
             );
           }),
         ],
@@ -408,26 +355,19 @@ class _SeriesSelectionPage extends StatelessWidget {
           _PageHeader(page: page, title: title),
           const SizedBox(height: 24),
           ...series.asMap().entries.map((e) {
-            return TweenAnimationBuilder<double>(
-              tween: Tween(begin: 0, end: 1),
-              duration: Duration(milliseconds: 400 + e.key * 80),
-              curve: Curves.easeOutCubic,
-              builder: (context, value, child) {
-                return Transform.translate(
-                  offset: Offset(0, 30 * (1 - value)),
-                  child: Opacity(opacity: value, child: child),
-                );
-              },
-              child: Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: _OnboardingCard(
-                  title: e.value.name,
-                  icon: e.value.icon,
-                  isSelected: selectedValue == e.value.name,
-                  onTap: () => onSelect(e.value.name),
-                  accentColor: page.color,
-                ),
-              ),
+            return Padding(
+              padding: const EdgeInsets.only(bottom: 12),
+              child:
+                  _OnboardingCard(
+                    title: e.value.name,
+                    icon: e.value.icon,
+                    isSelected: selectedValue == e.value.name,
+                    onTap: () => onSelect(e.value.name),
+                  ).withStaggeredEntrance(
+                    index: e.key,
+                    step: const Duration(milliseconds: 80),
+                    slideDistance: 30,
+                  ),
             );
           }),
         ],
@@ -483,21 +423,22 @@ class _OnboardingCard extends StatelessWidget {
   final IconData? icon;
   final bool isSelected;
   final VoidCallback onTap;
-  final Color accentColor;
   const _OnboardingCard({
     required this.title,
     this.icon,
     required this.isSelected,
     required this.onTap,
-    required this.accentColor,
   });
 
   @override
   Widget build(BuildContext context) {
-    return GestureDetector(
+    return AppPressable(
       onTap: onTap,
+      pressedScale: 0.96,
       child: AnimatedContainer(
-        duration: const Duration(milliseconds: 250),
+        duration: MediaQuery.of(context).disableAnimations
+            ? Duration.zero
+            : const Duration(milliseconds: 200),
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
@@ -511,13 +452,23 @@ class _OnboardingCard extends StatelessWidget {
                 : Colors.white.withValues(alpha: 0.25),
             width: isSelected ? 2 : 1,
           ),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: Colors.black.withValues(alpha: 0.16),
+                    blurRadius: 22,
+                    offset: const Offset(0, 10),
+                    spreadRadius: -8,
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           children: [
             if (icon != null) ...[
               Icon(
                 icon,
-                color: isSelected ? accentColor : Colors.white70,
+                color: isSelected ? AppColors.primary : Colors.white70,
                 size: 24,
               ),
               const SizedBox(width: 14),
@@ -528,17 +479,24 @@ class _OnboardingCard extends StatelessWidget {
                 style: TextStyle(
                   fontSize: 16,
                   fontWeight: isSelected ? FontWeight.w700 : FontWeight.w500,
-                  color: isSelected ? accentColor : Colors.white,
+                  color: isSelected ? AppColors.heroDeep : Colors.white,
                 ),
               ),
             ),
             AnimatedSwitcher(
-              duration: const Duration(milliseconds: 200),
+              duration: MediaQuery.of(context).disableAnimations
+                  ? Duration.zero
+                  : const Duration(milliseconds: 180),
+              switchInCurve: Curves.easeOutCubic,
+              transitionBuilder: (child, animation) => ScaleTransition(
+                scale: animation,
+                child: FadeTransition(opacity: animation, child: child),
+              ),
               child: isSelected
                   ? Icon(
                       Icons.check_circle_rounded,
                       key: const ValueKey('check'),
-                      color: accentColor,
+                      color: AppColors.primary,
                       size: 24,
                     )
                   : const SizedBox.shrink(key: ValueKey('empty')),
@@ -562,55 +520,14 @@ class _AnimatedContinueButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SizedBox(
-      width: double.infinity,
-      height: 56,
-      child: ElevatedButton(
-        onPressed: onPressed,
-        style: ElevatedButton.styleFrom(
-          backgroundColor: Colors.white,
-          foregroundColor: color,
-          textStyle: const TextStyle(fontSize: 16, fontWeight: FontWeight.w800),
-          elevation: 0,
-          shape: RoundedRectangleBorder(
-            borderRadius: BorderRadius.circular(AppRadius.button),
-          ),
-        ),
-        child: Row(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text(label),
-            const SizedBox(width: 8),
-            const Icon(Icons.arrow_forward_rounded, size: 20),
-          ],
-        ),
-      ),
-    );
-  }
-}
-
-class _AnimatedGradient extends AnimatedWidget {
-  final Color startColor;
-  final Color endColor;
-  const _AnimatedGradient({
-    required super.listenable,
-    required this.startColor,
-    required this.endColor,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    final animation = listenable as Animation<double>;
-    final dx = animation.value * 0.5;
-    return Container(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment(-1 - dx, -1 - dx),
-          end: Alignment(1 + dx, 1 + dx),
-          colors: [startColor, endColor],
-          stops: const [0.0, 1.0],
-        ),
-      ),
+    return AppPrimaryButton(
+      text: label,
+      onPressed: onPressed,
+      backgroundColor: Colors.white,
+      foregroundColor: color,
+      icon: label == 'Commencer'
+          ? Icons.check_rounded
+          : Icons.arrow_forward_rounded,
     );
   }
 }

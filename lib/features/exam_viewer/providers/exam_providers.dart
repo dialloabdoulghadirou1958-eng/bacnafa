@@ -6,8 +6,8 @@ final examRepositoryProvider = Provider<ExamContentRepository>((ref) {
   return MockExamContentRepository();
 });
 
-final examContentProvider =
-    FutureProvider.autoDispose.family<ExamContent?, String>((ref, id) async {
-  final repository = ref.watch(examRepositoryProvider);
-  return repository.getExamById(id);
-});
+final examContentProvider = FutureProvider.autoDispose
+    .family<ExamContent?, String>((ref, id) async {
+      final repository = ref.watch(examRepositoryProvider);
+      return repository.getExamById(id);
+    });

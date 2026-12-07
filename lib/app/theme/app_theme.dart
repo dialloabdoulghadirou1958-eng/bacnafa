@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
@@ -117,7 +117,10 @@ class AppTheme {
       inputDecorationTheme: InputDecorationTheme(
         filled: true,
         fillColor: colorScheme.surface,
-        contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+        contentPadding: const EdgeInsets.symmetric(
+          horizontal: 16,
+          vertical: 16,
+        ),
         hintStyle: AppTextStyles.bodyMedium.copyWith(
           color: AppColors.textTertiary,
         ),
@@ -280,6 +283,70 @@ class AppTheme {
 
       pageTransitionsTheme: const PageTransitionsTheme(
         builders: {TargetPlatform.android: FadeUpwardsPageTransitionsBuilder()},
+      ),
+    );
+  }
+
+  static ThemeData get darkTheme {
+    const colorScheme = ColorScheme.dark(
+      brightness: Brightness.dark,
+      primary: Color(0xFF66CDBA),
+      onPrimary: Color(0xFF10352B),
+      primaryContainer: Color(0xFF1E5144),
+      onPrimaryContainer: Color(0xFFDCEFE8),
+      secondary: Color(0xFFE7B85F),
+      onSecondary: Color(0xFF3B2A08),
+      secondaryContainer: Color(0xFF65501E),
+      onSecondaryContainer: Color(0xFFFBEBCF),
+      tertiary: Color(0xFFE98A82),
+      onTertiary: Color(0xFF4A1F1E),
+      tertiaryContainer: Color(0xFF673532),
+      onTertiaryContainer: Color(0xFFF9DEDC),
+      error: Color(0xFFE98A82),
+      onError: Color(0xFF4A1F1E),
+      errorContainer: Color(0xFF673532),
+      onErrorContainer: Color(0xFFF9DEDC),
+      surface: Color(0xFF102019),
+      onSurface: Color(0xFFF1F5F2),
+      surfaceDim: Color(0xFF102019),
+      surfaceBright: Color(0xFF1A3026),
+      surfaceContainerLowest: Color(0xFF0B1913),
+      surfaceContainerLow: Color(0xFF12241C),
+      surfaceContainer: Color(0xFF163126),
+      surfaceContainerHigh: Color(0xFF203A2F),
+      surfaceContainerHighest: Color(0xFF29483A),
+      onSurfaceVariant: Color(0xFFC3D0C8),
+      outline: Color(0xFF91A69A),
+      outlineVariant: Color(0xFF52685C),
+    );
+
+    final base = lightTheme;
+    return base.copyWith(
+      colorScheme: colorScheme,
+      scaffoldBackgroundColor: colorScheme.surfaceContainerLow,
+      textTheme: base.textTheme.apply(
+        bodyColor: const Color(0xFFF1F5F2),
+        displayColor: const Color(0xFFF1F5F2),
+      ),
+      primaryTextTheme: base.primaryTextTheme.apply(
+        bodyColor: const Color(0xFFF1F5F2),
+        displayColor: const Color(0xFFF1F5F2),
+      ),
+      cardTheme: base.cardTheme.copyWith(
+        color: colorScheme.surface,
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(24)),
+      ),
+      appBarTheme: base.appBarTheme.copyWith(
+        foregroundColor: colorScheme.onSurface,
+        titleTextStyle: AppTextStyles.headlineLarge.copyWith(
+          color: colorScheme.onSurface,
+        ),
+      ),
+      navigationBarTheme: base.navigationBarTheme.copyWith(
+        backgroundColor: colorScheme.surface,
+      ),
+      bottomSheetTheme: base.bottomSheetTheme.copyWith(
+        backgroundColor: colorScheme.surface,
       ),
     );
   }

@@ -4,7 +4,7 @@
 
 **« Ton succès commence ici »**
 
-Application mobile **EdTech** conçue pour accompagner les élèves de **Terminale** (Guinée) dans la préparation au **Baccalauréat** : sujets d'examens, corrections, quiz d'entraînement, bibliothèque personnelle et profil de progression.
+Application mobile **EdTech** conçue pour accompagner les élèves de **Terminale** (Guinée) dans la préparation au **Baccalauréat** : sujets d'examens, corrections, bibliothèque personnelle et profil de progression.
 
 </div>
 
@@ -35,15 +35,15 @@ Application mobile **EdTech** conçue pour accompagner les élèves de **Termina
 
 ## Présentation
 
-**BacNafa** est une application Flutter multiplateforme (Android prioritaire, iOS/Web/Desktop configurés). Elle vise à devenir le **hub intelligent** des élèves guinéens de Terminale : un point d'accès unique aux **sujets du Bac**, aux **corrigés**, aux **quiz** et à un **suivi de progression** personnalisé.
+**BacNafa** est une application Flutter multiplateforme (Android prioritaire, iOS/Web/Desktop configurés). Elle vise à devenir le **hub intelligent** des élèves guinéens de Terminale : un point d'accès unique aux **sujets du Bac**, aux **corrigés** et à un **suivi de progression** personnalisé.
 
 > ⚠️ **État actuel :** l'application fonctionne avec des **données simulées (mock)** en mémoire. Aucun backend n'est encore branché — la couche repository est conçue pour permettre un passage transparent de `Mock*` à une vraie API/Firebase/SQLite (voir § [Couche de données](#couche-de-données-repositories--mocks)).
 
-La navigation, le onboarding, l'authentification simulée, le parcours `Année → Filière → Matière → Sujets`, la visualisation d'un sujet, la mise en favoris, l'historique et le quiz interactif sont fonctionnels.
+La navigation, le onboarding, l'authentification simulée, le parcours `Année → Filière → Matière → Sujets`, la visualisation d'un sujet, la mise en favoris et l'historique sont fonctionnels.
 
 ## Fonctionnalités principales
 
-L'application est découpée en **8 modules fonctionnels** (`lib/features/`) :
+L'application est découpée en **7 modules fonctionnels** (`lib/features/`) :
 
 | Module | Rôle | État |
 |--------|------|------|
@@ -53,17 +53,16 @@ L'application est découpée en **8 modules fonctionnels** (`lib/features/`) :
 | **subjects** | Parcours hiérarchique **Année du Bac → Filière → Matière → Sujets disponibles** avec recherche et filtre « corrigés uniquement ». | ✅ |
 | **exam_viewer** | Affichage du contenu complet d'un sujet (en-tête, parties, exercices, points) + ajout aux favoris / historique. | ✅ (mock) |
 | **library** | « Ma Bibliothèque » : favoris + historique récent (max 20 éléments). | ✅ (mock) |
-| **quiz** | Quiz interactif à choix multiples avec score, feedback instantané, barre de progression et résultat (réussite ≥ 50 %). | ✅ (mock) |
-| **profile** | Profil de l'élève, statistiques (sujets vus / favoris / quiz), progression globale, paramètres et déconnexion. | ✅ (mock) |
+| **profile** | Profil de l'élève, statistiques (sujets vus / favoris), progression globale, paramètres et déconnexion. | ✅ (mock) |
 
 Parcours type d'un utilisateur :
 ```
 Splash ──► Onboarding (1er lancement) ──► Login (création profil) ──► Accueil
                                                   │
-                              Bottom navigation (4 onglets)
-                              ┌──────────────┬───────────────┬────────┬────────┐
-                              │  Accueil     │   Sujets      │  Quiz  │ Profil │
-                              └──────────────┴──────┬────────┴────────┴────────┘
+                              Bottom navigation (3 onglets)
+                              ┌──────────────┬───────────────┬────────┐
+                              │  Accueil     │   Sujets      │ Profil │
+                              └──────────────┴──────┬────────┴────────┘
                                                    │
                               Année → Filière → Matière → Sujets → Sujet détaillé
 ```
@@ -153,7 +152,6 @@ bac_nafa/
 │       ├── library/
 │       ├── onboarding/
 │       ├── profile/
-│       ├── quiz/
 │       └── subjects/
 ├── assets/
 │   ├── branding/app_icon.png        # Icône de l'app
@@ -207,14 +205,8 @@ bac_nafa/
 - `presentation/pages/library_page.dart` → `LibraryPage` : favoris + historique, état vide.
 - `providers/library_providers.dart` → `favoritesProvider`, `historyProvider`.
 
-**`quiz/`**
-- `domain/models/quiz_models.dart` → `Quiz`, `Question`, `Option`.
-- `data/mock_quiz_repository.dart` → `MockQuizRepository` (1 quiz « Math Quiz »).
-- `presentation/pages/quiz_page.dart` → `QuizPage` : player avec options lettrées (A/B/C), feedback vert/rouge, auto-avancement, résultat en bottom sheet (réussite ≥ 50 %).
-- `providers/quiz_providers.dart` → `quizzesProvider`, `quizzesCountProvider`, `quizByIdProvider`.
-
 **`profile/`**
-- `presentation/pages/profile_screen.dart` → `ProfileScreen` : en-tête (avatar + badge série/année), stats (sujets vus / favoris / quiz), carte de progression animée, carte d'informations, bottom sheet de paramètres (Notifications, Sécurité, Aide, Déconnexion).
+- `presentation/pages/profile_screen.dart` → `ProfileScreen` : en-tête (avatar + badge série/année), stats (sujets vus / favoris), carte de progression animée, carte d'informations, bottom sheet de paramètres (Notifications, Sécurité, Aide, Déconnexion).
 
 ## Design System
 
@@ -257,10 +249,9 @@ Gérée par **GoRouter** (`lib/app/router.dart`). Routes centralisées, accès v
 | ├  `/exams` | `ExamPapersPage` |
 | ├  `/exam/:id` | `ExamViewerPage` |
 | ├  `/library` | `LibraryPage` |
-| ├ `/quiz/:id` | `QuizPage` (onglet Quiz, via `_QuizPageWrapper`) |
 | └ `/profile` | `ProfileScreen` (Profil) |
 
-`MainScaffold` expose la `StatefulNavigationShell` et la `AppBottomNavigation` (Accueil / Sujets / Quiz / Profil).
+`MainScaffold` expose la `StatefulNavigationShell` et la `AppBottomNavigation` (Accueil / Sujets / Profil).
 
 ## Couche de données (repositories & mocks)
 
@@ -271,7 +262,6 @@ Chaque repository est une **interface** (`abstract class`) implémentée par un 
 | subjects | `SubjectRepository`, `ExamRepository`, `BacYearRepository`, `SeriesRepository` | `MockSubjectRepository`, `MockExamRepository`, `MockBacYearRepository`, `MockSeriesRepository` | `getSubjects()`, `getExams({subjectId, seriesId, yearId})`, `getYears()`, `getSeries()` |
 | exam_viewer | `ExamContentRepository` | `MockExamContentRepository` | `getExamById(id)` |
 | library | `FavoriteRepository`, `RecentExamRepository`, `LocalStorageRepository` | `MockFavoriteRepository`, `MockRecentExamRepository`, `MockLocalStorageRepository` | `addFavorite`, `removeFavorite`, `isFavorite`, `addToHistory`, `getHistory` |
-| quiz | (classe concrète) | `MockQuizRepository` | `getQuizzes()` |
 | auth | (via provider) | `AuthNotifier` (mock) | `loginMock`, `registerMock`, `logout` |
 
 > 🔮 `LocalStorageRepository` / `MockLocalStorageRepository` est **déclaré mais inutilisé** — emplacement prévu pour la persistance future (SQLite/Hive).
@@ -297,7 +287,6 @@ Chaque repository est une **interface** (`abstract class`) implémentée par un 
 | `ExamContent` | `id`, `title`, `subjectName`, `series`, `year`, `session`, `duration`, `coefficient`, `sections` |
 | `ExamSection` | `id`, `title`, `content`, `order`, `exercises` |
 | `ExamExercise` | `id`, `number`, `statement`, `points`, `attachments` |
-| `Quiz` / `Question` / `Option` | `Quiz{id,title,description,questions}` · `Question{id,text,options}` · `Option{id,text,isCorrect}` |
 | `FavoriteItem` / `HistoryItem` | `FavoriteItem{id,type,itemId,title,createdAt}` · `HistoryItem{itemId,title,subjectName,year,accessedAt}` |
 | `OnboardingData` | `selectedClass`, `selectedSeries`, `selectedGoals` |
 

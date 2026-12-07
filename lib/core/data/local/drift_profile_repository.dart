@@ -38,7 +38,7 @@ class DriftLocalProfileRepository implements LocalProfileRepository {
     final existing = await _dao.getProfile();
     await _dao.saveProfile(
       StudentsCompanion(
-        localId: Value(profile.localId),
+        localId: Value(existing?.localId ?? profile.localId),
         serverId: Value(profile.serverId),
         firstName: Value(profile.firstName),
         lastName: Value(profile.lastName),

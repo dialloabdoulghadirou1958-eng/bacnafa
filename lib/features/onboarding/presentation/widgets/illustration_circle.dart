@@ -1,7 +1,6 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:bac_nafa/core/design/app_spacing.dart';
-
 
 class IllustrationCircle extends StatelessWidget {
   final IconData icon;
@@ -26,10 +25,7 @@ class IllustrationCircle extends StatelessWidget {
           decoration: BoxDecoration(
             shape: BoxShape.circle,
             color: color.withValues(alpha: 0.08),
-            border: Border.all(
-              color: color.withValues(alpha: 0.3),
-              width: 1.5,
-            ),
+            border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
             boxShadow: [
               BoxShadow(
                 color: color.withValues(alpha: 0.05),
@@ -38,9 +34,7 @@ class IllustrationCircle extends StatelessWidget {
               ),
             ],
           ),
-          child: Center(
-            child: Icon(icon, size: 45, color: color),
-          ),
+          child: Center(child: Icon(icon, size: 45, color: color)),
         ),
         SizedBox(height: AppSpacing.sm),
         Text(
@@ -56,5 +50,4 @@ class IllustrationCircle extends StatelessWidget {
       ],
     );
   }
-
 }

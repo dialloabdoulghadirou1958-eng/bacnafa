@@ -12,7 +12,10 @@ final recentExamRepositoryProvider = Provider<RecentExamRepository>((ref) {
   return MockRecentExamRepository();
 });
 
-final favoritesProvider = AsyncNotifierProvider<FavoritesNotifier, List<FavoriteItem>>(FavoritesNotifier.new);
+final favoritesProvider =
+    AsyncNotifierProvider<FavoritesNotifier, List<FavoriteItem>>(
+      FavoritesNotifier.new,
+    );
 
 class FavoritesNotifier extends AsyncNotifier<List<FavoriteItem>> {
   int _generation = 0;
@@ -41,7 +44,9 @@ class FavoritesNotifier extends AsyncNotifier<List<FavoriteItem>> {
     try {
       final repository = ref.read(favoriteRepositoryProvider);
       final current = state.value ?? [];
-      final isFav = current.any((f) => f.itemId == item.itemId && f.type == item.type);
+      final isFav = current.any(
+        (f) => f.itemId == item.itemId && f.type == item.type,
+      );
 
       // Increment generation to mark this operation
       final thisGeneration = ++_generation;
@@ -77,7 +82,9 @@ class FavoritesNotifier extends AsyncNotifier<List<FavoriteItem>> {
   }
 }
 
-final historyProvider = NotifierProvider<HistoryNotifier, List<HistoryItem>>(HistoryNotifier.new);
+final historyProvider = NotifierProvider<HistoryNotifier, List<HistoryItem>>(
+  HistoryNotifier.new,
+);
 
 class HistoryNotifier extends Notifier<List<HistoryItem>> {
   @override

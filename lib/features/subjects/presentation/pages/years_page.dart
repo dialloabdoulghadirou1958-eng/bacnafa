@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/routes.dart';
@@ -7,7 +7,9 @@ import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
+import 'package:bac_nafa/core/widgets/app_skeleton.dart';
 import 'package:bac_nafa/features/subjects/domain/models/bac_year.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
@@ -73,19 +75,14 @@ class YearsPageAsYears extends ConsumerWidget {
                             ),
                         itemBuilder: (context, index) {
                           final year = years[index];
-                          return _AnimatedEntry(
-                            index: index,
-                            child: _YearCard(
-                              year: year,
-                              isCurrent: year.year == user.bacYear,
-                              onTap: () {
-                                ref
-                                    .read(selectedYearProvider.notifier)
-                                    .set(year);
-                                context.push(AppRoutes.series(year.id));
-                              },
-                            ),
-                          );
+                          return _YearCard(
+                            year: year,
+                            isCurrent: year.year == user.bacYear,
+                            onTap: () {
+                              ref.read(selectedYearProvider.notifier).set(year);
+                              context.push(AppRoutes.series(year.id));
+                            },
+                          ).withStaggeredEntrance(index: index);
                         },
                       ),
                     ],
@@ -93,8 +90,9 @@ class YearsPageAsYears extends ConsumerWidget {
                 ),
               ),
             ),
-            loading: () => const Center(
-              child: CircularProgressIndicator(strokeWidth: 2.5),
+            loading: () => const Padding(
+              padding: EdgeInsets.all(20),
+              child: AppSkeletonGrid(itemCount: 4),
             ),
             error: (error, _) => _SubjectsError(message: '$error'),
           ),
@@ -201,30 +199,6 @@ class _IntroBadge extends StatelessWidget {
           ),
         ],
       ),
-    );
-  }
-}
-
-class _AnimatedEntry extends StatelessWidget {
-  final int index;
-  final Widget child;
-
-  const _AnimatedEntry({required this.index, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 380 + (index * 65).clamp(0, 300)),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, 18 * (1 - value)),
-          child: child,
-        ),
-      ),
-      child: child,
     );
   }
 }

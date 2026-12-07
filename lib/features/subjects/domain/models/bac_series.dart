@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class BacSeries {
   final String id;
@@ -12,7 +12,7 @@ class BacSeries {
     required this.name,
     required this.description,
     this.icon = Icons.category_rounded,
-    this.accentColor = const Color(0xFF5A54E8),
+    this.accentColor = const Color(0xFF176B5B),
   });
 
   BacSeries copyWith({

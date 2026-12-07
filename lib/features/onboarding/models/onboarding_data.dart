@@ -1,4 +1,3 @@
-
 class OnboardingData {
   final String selectedClass;
   final String selectedSeries;

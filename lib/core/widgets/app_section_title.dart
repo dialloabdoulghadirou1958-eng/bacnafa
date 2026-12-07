@@ -1,6 +1,5 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_text_styles.dart';
-import '../../app/theme/app_colors.dart';
 import '../../core/design/app_spacing.dart';
 
 class AppSectionTitle extends StatelessWidget {
@@ -17,6 +16,7 @@ class AppSectionTitle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Padding(
       padding: EdgeInsets.only(bottom: AppSpacing.md),
       child: Row(
@@ -27,26 +27,20 @@ class AppSectionTitle extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: [
-                Text(
-                  title,
-                  style: AppTextStyles.headlineSmall,
-                ),
+                Text(title, style: AppTextStyles.headlineSmall),
                 if (subtitle != null) ...[
                   SizedBox(height: AppSpacing.xs),
                   Text(
                     subtitle!,
                     style: AppTextStyles.bodyMedium.copyWith(
-                      color: AppColors.textSecondary,
+                      color: scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ],
             ),
           ),
-          if (action != null) ...[
-            SizedBox(width: AppSpacing.sm),
-            action!,
-          ],
+          if (action != null) ...[SizedBox(width: AppSpacing.sm), action!],
         ],
       ),
     );

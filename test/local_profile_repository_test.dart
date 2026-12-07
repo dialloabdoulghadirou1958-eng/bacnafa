@@ -113,23 +113,22 @@ void main() {
     },
   );
 
-  test(
-    'une seconde création avec un autre localId est refusée par SQLite',
-    () async {
-      final database = openDatabase();
-      final preferences = await SharedPreferences.getInstance();
-      final repository = DriftLocalProfileRepository(database, preferences);
+  test('une seconde création met à jour le profil existant', () async {
+    final database = openDatabase();
+    final preferences = await SharedPreferences.getInstance();
+    final repository = DriftLocalProfileRepository(database, preferences);
 
-      await repository.saveProfile(createProfile());
+    final firstProfile = createProfile();
+    final secondProfile = firstProfile.copyWith(firstName: 'Aïssatou');
+    await repository.saveProfile(firstProfile);
+    await repository.saveProfile(secondProfile);
 
-      expect(
-        () => repository.saveProfile(createProfile()),
-        throwsA(isA<Exception>()),
-      );
-      expect(await database.select(database.students).get(), hasLength(1));
-      await database.close();
-    },
-  );
+    final restored = await repository.readProfile();
+    expect(await database.select(database.students).get(), hasLength(1));
+    expect(restored?.localId, firstProfile.localId);
+    expect(restored?.firstName, 'Aïssatou');
+    await database.close();
+  });
 
   test(
     'une ancienne donnée SharedPreferences est migrée une seule fois',

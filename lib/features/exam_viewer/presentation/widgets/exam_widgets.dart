@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
@@ -21,7 +21,10 @@ class ExamHeaderCard extends StatelessWidget {
           gradient: LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.surface, AppColors.primaryContainer.withValues(alpha: 0.52)],
+            colors: [
+              AppColors.surface,
+              AppColors.primaryContainer.withValues(alpha: 0.52),
+            ],
           ),
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
@@ -79,7 +82,10 @@ class ExamHeaderCard extends StatelessWidget {
                   ),
                 ),
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 9,
+                    vertical: 6,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.surface.withValues(alpha: 0.72),
                     borderRadius: BorderRadius.circular(10),
@@ -196,8 +202,8 @@ class ExamSectionCard extends StatelessWidget {
                 child: Text(
                   section.title,
                   style: AppTextStyles.titleMedium.copyWith(
-                        color: AppColors.onPrimaryContainer,
-                        fontWeight: FontWeight.w700,
+                    color: AppColors.onPrimaryContainer,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
               ),
@@ -215,10 +221,12 @@ class ExamSectionCard extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 12),
-        ...section.exercises.map((ex) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: ExerciseCard(exercise: ex),
-        )),
+        ...section.exercises.map(
+          (ex) => Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: ExerciseCard(exercise: ex),
+          ),
+        ),
       ],
     );
   }
@@ -263,9 +271,9 @@ class ExerciseCard extends StatelessWidget {
               Expanded(
                 child: Text(
                   'Exercice ${exercise.number}',
-                style: AppTextStyles.titleSmall.copyWith(
-                  fontWeight: FontWeight.w800,
-                ),
+                  style: AppTextStyles.titleSmall.copyWith(
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               Container(
@@ -297,7 +305,10 @@ class ExerciseCard extends StatelessWidget {
               runSpacing: 6,
               children: exercise.attachments.map((att) {
                 return Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 10,
+                    vertical: 7,
+                  ),
                   decoration: BoxDecoration(
                     color: AppColors.secondaryContainer,
                     borderRadius: BorderRadius.circular(10),
@@ -308,7 +319,11 @@ class ExerciseCard extends StatelessWidget {
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      const Icon(Icons.image_rounded, size: 14, color: AppColors.secondary),
+                      const Icon(
+                        Icons.image_rounded,
+                        size: 14,
+                        color: AppColors.secondary,
+                      ),
                       const SizedBox(width: 4),
                       Text(
                         att,

@@ -41,6 +41,9 @@ dependencies:
   drift_flutter: ^0.2.4
   sqlite3_flutter_libs: ^0.5.42
   shared_preferences: ^2.5.3
+  flutter_driver:
+    sdk: flutter
+  material_ui: ^1.11.1
 
 dev_dependencies:
   flutter_test:

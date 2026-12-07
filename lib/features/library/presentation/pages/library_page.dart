@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
+import 'package:bac_nafa/core/widgets/app_skeleton.dart';
 import 'package:bac_nafa/features/library/domain/models/library_models.dart';
 import 'package:bac_nafa/features/library/providers/library_providers.dart';
 
@@ -16,7 +18,10 @@ class LibraryPage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final favoritesAsync = ref.watch(favoritesProvider);
     final history = ref.watch(historyProvider);
-    final List<FavoriteItem> favorites = favoritesAsync.maybeWhen(data: (d) => d, orElse: () => <FavoriteItem>[]);
+    final List<FavoriteItem> favorites = favoritesAsync.maybeWhen(
+      data: (d) => d,
+      orElse: () => <FavoriteItem>[],
+    );
 
     return Scaffold(
       appBar: AppBar(title: const Text('Ma bibliothèque')),
@@ -49,23 +54,26 @@ class LibraryPage extends ConsumerWidget {
                 ),
                 const SizedBox(height: 12),
                 if (favoritesAsync is AsyncLoading)
-                  const Center(child: CircularProgressIndicator(strokeWidth: 2.5))
+                  const Padding(
+                    padding: EdgeInsets.all(8),
+                    child: AppSkeletonList(itemCount: 3),
+                  )
                 else if (favorites.isEmpty)
                   const _LibraryEmptySlot(
                     message:
                         'Ajoute une étoile à un sujet pour le retrouver ici.',
                   )
                 else
-                  ...favorites.map(
-                    (item) => Padding(
+                  ...favorites.indexed.map(
+                    (record) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _LibraryItem(
                         icon: Icons.star_rounded,
                         color: AppColors.warning,
-                        title: item.title,
+                        title: record.$2.title,
                         subtitle: 'Sujet sauvegardé',
-                        onTap: () => context.push('/exam/${item.itemId}'),
-                      ),
+                        onTap: () => context.push('/exam/${record.$2.itemId}'),
+                      ).withStaggeredEntrance(index: record.$1),
                     ),
                   ),
                 const SizedBox(height: 16),
@@ -80,16 +88,17 @@ class LibraryPage extends ConsumerWidget {
                     message: 'Tes sujets consultés apparaîtront ici.',
                   )
                 else
-                  ...history.map(
-                    (item) => Padding(
+                  ...history.indexed.map(
+                    (record) => Padding(
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _LibraryItem(
                         icon: Icons.history_rounded,
                         color: AppColors.secondary,
-                        title: item.title,
-                        subtitle: '${item.subjectName} • ${item.year}',
-                        onTap: () => context.push('/exam/${item.itemId}'),
-                      ),
+                        title: record.$2.title,
+                        subtitle:
+                            '${record.$2.subjectName} • ${record.$2.year}',
+                        onTap: () => context.push('/exam/${record.$2.itemId}'),
+                      ).withStaggeredEntrance(index: record.$1),
                     ),
                   ),
               ],

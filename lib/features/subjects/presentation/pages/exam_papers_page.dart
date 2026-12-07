@@ -1,11 +1,13 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
+import 'package:bac_nafa/core/widgets/app_skeleton.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 import 'package:bac_nafa/features/subjects/domain/models/exam_paper.dart';
 import 'package:bac_nafa/features/subjects/presentation/widgets/info_badge.dart';
@@ -144,13 +146,16 @@ class _ExamPapersPageState extends ConsumerState<ExamPapersPage> {
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
                       final exam = exams[index];
-                      return _ExamCard(exam: exam);
+                      return _ExamCard(
+                        exam: exam,
+                      ).withStaggeredEntrance(index: index);
                     },
                   ),
                 );
               },
-              loading: () => const Center(
-                child: CircularProgressIndicator(strokeWidth: 2.5),
+              loading: () => const Padding(
+                padding: EdgeInsets.all(16),
+                child: AppSkeletonList(itemCount: 4),
               ),
               error: (error, _) => Center(
                 child: Text('$error', style: AppTextStyles.bodyMedium),

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bac_nafa/features/subjects/domain/models/subject.dart';
 import 'package:bac_nafa/features/subjects/domain/repositories/subject_repository.dart';
 
@@ -11,7 +11,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.calculate_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/math.svg',
-      accentColor: Color(0xFF5A54E8),
+      accentColor: Color(0xFF176B5B),
     ),
     const Subject(
       id: 'sub_2',
@@ -20,7 +20,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.science_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/physique.svg',
-      accentColor: Color(0xFF0284C7),
+      accentColor: Color(0xFF3D7A93),
     ),
     const Subject(
       id: 'sub_3',
@@ -29,7 +29,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.biotech_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/svt.svg',
-      accentColor: Color(0xFF059669),
+      accentColor: Color(0xFF16856B),
     ),
     const Subject(
       id: 'sub_4',
@@ -38,7 +38,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.menu_book_rounded,
       category: 'Lettres',
       svgAsset: 'assets/subjects/philosophie.svg',
-      accentColor: Color(0xFFB45309),
+      accentColor: Color(0xFFD69A2D),
     ),
     const Subject(
       id: 'sub_5',
@@ -47,7 +47,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.translate_rounded,
       category: 'Lettres',
       svgAsset: 'assets/subjects/francais.svg',
-      accentColor: Color(0xFFDC2626),
+      accentColor: Color(0xFFD65A5A),
     ),
     const Subject(
       id: 'sub_6',
@@ -56,7 +56,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.language_rounded,
       category: 'Lettres',
       svgAsset: 'assets/subjects/anglais.svg',
-      accentColor: Color(0xFF7C3AED),
+      accentColor: Color(0xFF6C7F54),
     ),
     const Subject(
       id: 'sub_7',
@@ -65,7 +65,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.public_rounded,
       category: 'Sciences Humaines',
       svgAsset: 'assets/subjects/histoire.svg',
-      accentColor: Color(0xFFD97706),
+      accentColor: Color(0xFFC78A1B),
     ),
   ];
 

@@ -28,7 +28,11 @@ class MockExamRepository implements ExamRepository {
   ];
 
   @override
-  Future<List<ExamPaper>> getExams({String? subjectId, String? seriesId, String? yearId}) async {
+  Future<List<ExamPaper>> getExams({
+    String? subjectId,
+    String? seriesId,
+    String? yearId,
+  }) async {
     await Future.delayed(const Duration(milliseconds: 500));
     return _exams.where((e) {
       final matchSubject = subjectId == null || e.subjectId == subjectId;

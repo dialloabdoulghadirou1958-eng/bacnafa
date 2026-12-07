@@ -63,13 +63,15 @@ class GenerationTestRepo extends MockFavoriteRepository {
       await Future.delayed(const Duration(milliseconds: 100));
       calls.add('getFavorites-A-end');
       // Return only initial item (simulating stale state before B's add)
-      return [FavoriteItem(
-        id: 'initial',
-        type: FavoriteType.subject,
-        itemId: 'ex_initial',
-        title: 'Initial',
-        createdAt: DateTime.now(),
-      )];
+      return [
+        FavoriteItem(
+          id: 'initial',
+          type: FavoriteType.subject,
+          itemId: 'ex_initial',
+          title: 'Initial',
+          createdAt: DateTime.now(),
+        ),
+      ];
     } else {
       // Second getFavorites (from toggle B) - FAST
       calls.add('getFavorites-B-start');
@@ -101,9 +103,9 @@ class RaceTestRepo extends MockFavoriteRepository {
   final Completer<void> addController;
   final Completer<void> removeController;
   final List<String> executionOrder;
-  
+
   RaceTestRepo(this.addController, this.removeController, this.executionOrder);
-  
+
   @override
   Future<void> addFavorite(FavoriteItem item) async {
     executionOrder.add('addFavorite-start');
@@ -111,7 +113,7 @@ class RaceTestRepo extends MockFavoriteRepository {
     executionOrder.add('addFavorite-end');
     return super.addFavorite(item);
   }
-  
+
   @override
   Future<void> removeFavorite(String favoriteId) async {
     executionOrder.add('removeFavorite-start');
@@ -126,21 +128,25 @@ class FailingMockRepo extends MockFavoriteRepository {
   final bool failOnAdd;
   final bool failOnRemove;
   final bool failOnGet;
-  
-  FailingMockRepo({this.failOnAdd = false, this.failOnRemove = false, this.failOnGet = false});
-  
+
+  FailingMockRepo({
+    this.failOnAdd = false,
+    this.failOnRemove = false,
+    this.failOnGet = false,
+  });
+
   @override
   Future<void> addFavorite(FavoriteItem item) async {
     if (failOnAdd) throw Exception('addFavorite failed');
     return super.addFavorite(item);
   }
-  
+
   @override
   Future<void> removeFavorite(String favoriteId) async {
     if (failOnRemove) throw Exception('removeFavorite failed');
     return super.removeFavorite(favoriteId);
   }
-  
+
   @override
   Future<List<FavoriteItem>> getFavorites() async {
     if (failOnGet) throw Exception('getFavorites failed');
@@ -163,7 +169,7 @@ class GenAndFailRepo extends MockFavoriteRepository {
   var getCount = 0;
   final List<String> calls;
   GenAndFailRepo(this.calls);
-  
+
   @override
   Future<List<FavoriteItem>> getFavorites() async {
     getCount++;
@@ -218,13 +224,15 @@ void main() {
       final favs = await mockRepository.getFavorites();
       expect(favs, isEmpty);
 
-      await mockRepository.addFavorite(FavoriteItem(
-        id: 'fav_1',
-        type: FavoriteType.subject,
-        itemId: 'ex_1',
-        title: 'Sujet 1',
-        createdAt: DateTime.now(),
-      ));
+      await mockRepository.addFavorite(
+        FavoriteItem(
+          id: 'fav_1',
+          type: FavoriteType.subject,
+          itemId: 'ex_1',
+          title: 'Sujet 1',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       final notifier = container.read(favoritesProvider.notifier);
       final state = await notifier.build();
@@ -236,13 +244,15 @@ void main() {
       final notifier = container.read(favoritesProvider.notifier);
       await notifier.build();
 
-      await notifier.toggleFavorite(FavoriteItem(
-        id: 'new_fav',
-        type: FavoriteType.subject,
-        itemId: 'ex_new',
-        title: 'Nouveau sujet',
-        createdAt: DateTime.now(),
-      ));
+      await notifier.toggleFavorite(
+        FavoriteItem(
+          id: 'new_fav',
+          type: FavoriteType.subject,
+          itemId: 'ex_new',
+          title: 'Nouveau sujet',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       final state = container.read(favoritesProvider).value ?? [];
       expect(state.length, 1);
@@ -251,51 +261,58 @@ void main() {
     });
 
     test('supprime un favori via toggleFavorite', () async {
-      await mockRepository.addFavorite(FavoriteItem(
-        id: 'fav_existing',
-        type: FavoriteType.subject,
-        itemId: 'ex_existing',
-        title: 'Sujet existant',
-        createdAt: DateTime.now(),
-      ));
+      await mockRepository.addFavorite(
+        FavoriteItem(
+          id: 'fav_existing',
+          type: FavoriteType.subject,
+          itemId: 'ex_existing',
+          title: 'Sujet existant',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       final notifier = container.read(favoritesProvider.notifier);
       await notifier.build();
 
       expect(container.read(favoritesProvider).value?.length, 1);
 
-      await notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_existing',
-        type: FavoriteType.subject,
-        itemId: 'ex_existing',
-        title: 'Sujet existant',
-        createdAt: DateTime.now(),
-      ));
-
-      final state = container.read(favoritesProvider).value ?? [];
-      expect(state.length, 0);
-    });
-
-    test('toggleFavorite rapide ne plante pas (pas de StateError sur .first)', () async {
-      final notifier = container.read(favoritesProvider.notifier);
-      await notifier.build();
-
-      final item = FavoriteItem(
-        id: 'fav_race',
-        type: FavoriteType.subject,
-        itemId: 'ex_race',
-        title: 'Sujet race',
-        createdAt: DateTime.now(),
+      await notifier.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_existing',
+          type: FavoriteType.subject,
+          itemId: 'ex_existing',
+          title: 'Sujet existant',
+          createdAt: DateTime.now(),
+        ),
       );
 
-      await Future.wait([
-        notifier.toggleFavorite(item),
-        notifier.toggleFavorite(item),
-      ]);
-
       final state = container.read(favoritesProvider).value ?? [];
       expect(state.length, 0);
     });
+
+    test(
+      'toggleFavorite rapide ne plante pas (pas de StateError sur .first)',
+      () async {
+        final notifier = container.read(favoritesProvider.notifier);
+        await notifier.build();
+
+        final item = FavoriteItem(
+          id: 'fav_race',
+          type: FavoriteType.subject,
+          itemId: 'ex_race',
+          title: 'Sujet race',
+          createdAt: DateTime.now(),
+        );
+
+        await Future.wait([
+          notifier.toggleFavorite(item),
+          notifier.toggleFavorite(item),
+        ]);
+
+        final state = container.read(favoritesProvider).value ?? [];
+        expect(state.length, 0);
+      },
+    );
 
     test('isFavorite retourne false pour liste vide', () async {
       final notifier = container.read(favoritesProvider.notifier);
@@ -308,13 +325,15 @@ void main() {
       final notifier = container.read(favoritesProvider.notifier);
       await notifier.build();
 
-      await notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_test',
-        type: FavoriteType.subject,
-        itemId: 'ex_test',
-        title: 'Test',
-        createdAt: DateTime.now(),
-      ));
+      await notifier.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_test',
+          type: FavoriteType.subject,
+          itemId: 'ex_test',
+          title: 'Test',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       expect(notifier.isFavorite('ex_test', FavoriteType.subject), true);
       expect(notifier.isFavorite('autre', FavoriteType.subject), false);
@@ -324,306 +343,361 @@ void main() {
       final notifier = container.read(favoritesProvider.notifier);
       await notifier.build();
 
-      await notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_conv',
-        type: FavoriteType.conversation,
-        itemId: 'conv_1',
-        title: 'Conversation',
-        createdAt: DateTime.now(),
-      ));
+      await notifier.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_conv',
+          type: FavoriteType.conversation,
+          itemId: 'conv_1',
+          title: 'Conversation',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       expect(notifier.isFavorite('conv_1', FavoriteType.conversation), true);
       expect(notifier.isFavorite('conv_1', FavoriteType.subject), false);
     });
 
-    test('pas de flash de liste vide : build retourne directement les données', () async {
-      final freshMock = MockFavoriteRepository();
-      await freshMock.addFavorite(FavoriteItem(
-        id: 'fav_preload',
-        type: FavoriteType.subject,
-        itemId: 'ex_preload',
-        title: 'Préchargé',
-        createdAt: DateTime.now(),
-      ));
+    test(
+      'pas de flash de liste vide : build retourne directement les données',
+      () async {
+        final freshMock = MockFavoriteRepository();
+        await freshMock.addFavorite(
+          FavoriteItem(
+            id: 'fav_preload',
+            type: FavoriteType.subject,
+            itemId: 'ex_preload',
+            title: 'Préchargé',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      final container2 = ProviderContainer(
-        overrides: [
-          favoriteRepositoryProvider.overrideWith((ref) => freshMock),
-        ],
-      );
+        final container2 = ProviderContainer(
+          overrides: [
+            favoriteRepositoryProvider.overrideWith((ref) => freshMock),
+          ],
+        );
 
-      await container2.read(favoritesProvider.future);
-      final state = container2.read(favoritesProvider);
-      expect(state.isLoading, false);
-      expect(state.hasValue, true);
-      expect(state.value!.length, 1);
+        await container2.read(favoritesProvider.future);
+        final state = container2.read(favoritesProvider);
+        expect(state.isLoading, false);
+        expect(state.hasValue, true);
+        expect(state.value!.length, 1);
 
-      container2.dispose();
-    });
+        container2.dispose();
+      },
+    );
 
     // ===== RACE CONDITION TESTS =====
 
-    test('deux toggles rapides sur le même élément : état final cohérent', () async {
-      final notifier = container.read(favoritesProvider.notifier);
-      await notifier.build();
+    test(
+      'deux toggles rapides sur le même élément : état final cohérent',
+      () async {
+        final notifier = container.read(favoritesProvider.notifier);
+        await notifier.build();
 
-      final item = FavoriteItem(
-        id: 'fav_race2',
-        type: FavoriteType.subject,
-        itemId: 'ex_race2',
-        title: 'Sujet race 2',
-        createdAt: DateTime.now(),
-      );
+        final item = FavoriteItem(
+          id: 'fav_race2',
+          type: FavoriteType.subject,
+          itemId: 'ex_race2',
+          title: 'Sujet race 2',
+          createdAt: DateTime.now(),
+        );
 
-      // Two rapid toggles: add then remove (same item)
-      // The last logical action is "remove" (second toggle)
-      await Future.wait([
-        notifier.toggleFavorite(item),  // add
-        notifier.toggleFavorite(item),  // remove
-      ]);
+        // Two rapid toggles: add then remove (same item)
+        // The last logical action is "remove" (second toggle)
+        await Future.wait([
+          notifier.toggleFavorite(item), // add
+          notifier.toggleFavorite(item), // remove
+        ]);
 
-      final state = container.read(favoritesProvider).value ?? [];
-      // Final state should be empty (last action was remove)
-      expect(state.length, 0);
-    });
+        final state = container.read(favoritesProvider).value ?? [];
+        // Final state should be empty (last action was remove)
+        expect(state.length, 0);
+      },
+    );
 
-    test('toggle pendant le chargement initial : ne perd pas la modification', () async {
-      // Repository with slow initial load
-      final slowRepo = SlowMockFavoriteRepository(delay: const Duration(milliseconds: 200));
-      await slowRepo.addFavorite(FavoriteItem(
-        id: 'preload',
-        type: FavoriteType.subject,
-        itemId: 'ex_preload',
-        title: 'Préchargé',
-        createdAt: DateTime.now(),
-      ));
+    test(
+      'toggle pendant le chargement initial : ne perd pas la modification',
+      () async {
+        // Repository with slow initial load
+        final slowRepo = SlowMockFavoriteRepository(
+          delay: const Duration(milliseconds: 200),
+        );
+        await slowRepo.addFavorite(
+          FavoriteItem(
+            id: 'preload',
+            type: FavoriteType.subject,
+            itemId: 'ex_preload',
+            title: 'Préchargé',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      final container2 = ProviderContainer(
-        overrides: [
-          favoriteRepositoryProvider.overrideWith((ref) => slowRepo),
-        ],
-      );
+        final container2 = ProviderContainer(
+          overrides: [
+            favoriteRepositoryProvider.overrideWith((ref) => slowRepo),
+          ],
+        );
 
-      final notifier = container2.read(favoritesProvider.notifier);
-      
-      // Start build (will be slow)
-      final buildFuture = notifier.build();
-      
-      // Immediately toggle a DIFFERENT item while build is loading
-      await notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_during_load',
-        type: FavoriteType.subject,
-        itemId: 'ex_during_load',
-        title: 'Pendant chargement',
-        createdAt: DateTime.now(),
-      ));
+        final notifier = container2.read(favoritesProvider.notifier);
 
-      // Wait for build to complete
-      await buildFuture;
+        // Start build (will be slow)
+        final buildFuture = notifier.build();
 
-      final state = container2.read(favoritesProvider).value ?? [];
-      // The item added during load should still be present
-      expect(state.any((f) => f.itemId == 'ex_during_load'), true);
-      // And the preloaded item should also be there
-      expect(state.any((f) => f.itemId == 'ex_preload'), true);
+        // Immediately toggle a DIFFERENT item while build is loading
+        await notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_during_load',
+            type: FavoriteType.subject,
+            itemId: 'ex_during_load',
+            title: 'Pendant chargement',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      container2.dispose();
-    });
+        // Wait for build to complete
+        await buildFuture;
 
-    test('réponses repository dans ordre inversé : opération la plus récente gagne', () async {
-      final calls = <String>[];
-      
-      final reorderedRepo = ReorderedMockRepo(calls);
-      await reorderedRepo.addFavorite(FavoriteItem(
-        id: 'initial',
-        type: FavoriteType.subject,
-        itemId: 'ex_initial',
-        title: 'Initial',
-        createdAt: DateTime.now(),
-      ));
+        final state = container2.read(favoritesProvider).value ?? [];
+        // The item added during load should still be present
+        expect(state.any((f) => f.itemId == 'ex_during_load'), true);
+        // And the preloaded item should also be there
+        expect(state.any((f) => f.itemId == 'ex_preload'), true);
 
-      final container2 = ProviderContainer(
-        overrides: [
-          favoriteRepositoryProvider.overrideWith((ref) => reorderedRepo),
-        ],
-      );
+        container2.dispose();
+      },
+    );
 
-      final notifier = container2.read(favoritesProvider.notifier);
-      await notifier.build();
+    test(
+      'réponses repository dans ordre inversé : opération la plus récente gagne',
+      () async {
+        final calls = <String>[];
 
-      // Toggle A: add item A (will have slow getFavorites at end)
-      final toggleAFuture = notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_A',
-        type: FavoriteType.subject,
-        itemId: 'ex_A',
-        title: 'Item A',
-        createdAt: DateTime.now(),
-      ));
+        final reorderedRepo = ReorderedMockRepo(calls);
+        await reorderedRepo.addFavorite(
+          FavoriteItem(
+            id: 'initial',
+            type: FavoriteType.subject,
+            itemId: 'ex_initial',
+            title: 'Initial',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      // Small delay to ensure A's repo calls have started
-      await Future.delayed(const Duration(milliseconds: 5));
+        final container2 = ProviderContainer(
+          overrides: [
+            favoriteRepositoryProvider.overrideWith((ref) => reorderedRepo),
+          ],
+        );
 
-      // Toggle B: add item B (will have fast getFavorites at end)
-      final toggleBFuture = notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_B',
-        type: FavoriteType.subject,
-        itemId: 'ex_B',
-        title: 'Item B',
-        createdAt: DateTime.now(),
-      ));
+        final notifier = container2.read(favoritesProvider.notifier);
+        await notifier.build();
 
-      // Wait for both to complete
-      await Future.wait([toggleAFuture, toggleBFuture]);
+        // Toggle A: add item A (will have slow getFavorites at end)
+        final toggleAFuture = notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_A',
+            type: FavoriteType.subject,
+            itemId: 'ex_A',
+            title: 'Item A',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      final state = container2.read(favoritesProvider).value ?? [];
-      // The last operation was B (add B), so B should be in final state
-      // A's stale getFavorites should be ignored
-      expect(state.any((f) => f.itemId == 'ex_B'), true);
-      // Note: A might or might not be present depending on timing, but B must be there
+        // Small delay to ensure A's repo calls have started
+        await Future.delayed(const Duration(milliseconds: 5));
 
-      container2.dispose();
-    });
+        // Toggle B: add item B (will have fast getFavorites at end)
+        final toggleBFuture = notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_B',
+            type: FavoriteType.subject,
+            itemId: 'ex_B',
+            title: 'Item B',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-    test('ancienne réponse getFavorites ignorée après nouvelle opération', () async {
-      final calls = <String>[];
-      final genRepo = GenerationTestRepo(calls);
-      await genRepo.addFavorite(FavoriteItem(
-        id: 'initial',
-        type: FavoriteType.subject,
-        itemId: 'ex_initial',
-        title: 'Initial',
-        createdAt: DateTime.now(),
-      ));
+        // Wait for both to complete
+        await Future.wait([toggleAFuture, toggleBFuture]);
 
-      final container2 = ProviderContainer(
-        overrides: [
-          favoriteRepositoryProvider.overrideWith((ref) => genRepo),
-        ],
-      );
+        final state = container2.read(favoritesProvider).value ?? [];
+        // The last operation was B (add B), so B should be in final state
+        // A's stale getFavorites should be ignored
+        expect(state.any((f) => f.itemId == 'ex_B'), true);
+        // Note: A might or might not be present depending on timing, but B must be there
 
-      final notifier = container2.read(favoritesProvider.notifier);
-      await notifier.build();
+        container2.dispose();
+      },
+    );
 
-      // Start toggle A (add item A) - will have slow getFavorites at end
-      final toggleAFuture = notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_A',
-        type: FavoriteType.subject,
-        itemId: 'ex_A',
-        title: 'Item A',
-        createdAt: DateTime.now(),
-      ));
+    test(
+      'ancienne réponse getFavorites ignorée après nouvelle opération',
+      () async {
+        final calls = <String>[];
+        final genRepo = GenerationTestRepo(calls);
+        await genRepo.addFavorite(
+          FavoriteItem(
+            id: 'initial',
+            type: FavoriteType.subject,
+            itemId: 'ex_initial',
+            title: 'Initial',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      // Immediately start toggle B (add item B) - increments generation
-      // This should cause A's final getFavorites to be ignored
-      final toggleBFuture = notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_B',
-        type: FavoriteType.subject,
-        itemId: 'ex_B',
-        title: 'Item B',
-        createdAt: DateTime.now(),
-      ));
+        final container2 = ProviderContainer(
+          overrides: [
+            favoriteRepositoryProvider.overrideWith((ref) => genRepo),
+          ],
+        );
 
-      // Wait for both to complete
-      await Future.wait([toggleAFuture, toggleBFuture]);
+        final notifier = container2.read(favoritesProvider.notifier);
+        await notifier.build();
 
-      final state = container2.read(favoritesProvider).value ?? [];
-      // B's getFavorites should win (it was the last operation)
-      // State should have initial + B's item
-      expect(state.any((f) => f.itemId == 'ex_B'), true);
-      // A's stale getFavorites (which only had initial) should be ignored
+        // Start toggle A (add item A) - will have slow getFavorites at end
+        final toggleAFuture = notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_A',
+            type: FavoriteType.subject,
+            itemId: 'ex_A',
+            title: 'Item A',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      container2.dispose();
-    });
+        // Immediately start toggle B (add item B) - increments generation
+        // This should cause A's final getFavorites to be ignored
+        final toggleBFuture = notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_B',
+            type: FavoriteType.subject,
+            itemId: 'ex_B',
+            title: 'Item B',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-    test('toggle sur élément inexistant dans l\'état local mais présent en repo', () async {
-      // Pre-populate repo but not local state (simulating build not finished or filtered)
-      await mockRepository.addFavorite(FavoriteItem(
-        id: 'repo_only',
-        type: FavoriteType.subject,
-        itemId: 'ex_repo_only',
-        title: 'Repo Only',
-        createdAt: DateTime.now(),
-      ));
+        // Wait for both to complete
+        await Future.wait([toggleAFuture, toggleBFuture]);
 
-      final notifier = container.read(favoritesProvider.notifier);
-      await notifier.build();
+        final state = container2.read(favoritesProvider).value ?? [];
+        // B's getFavorites should win (it was the last operation)
+        // State should have initial + B's item
+        expect(state.any((f) => f.itemId == 'ex_B'), true);
+        // A's stale getFavorites (which only had initial) should be ignored
 
-      // Local state is empty (build returned empty or filtered)
-      // But repo has the item
-      // User toggles -> should remove from repo
-      await notifier.toggleFavorite(FavoriteItem(
-        id: 'repo_only',
-        type: FavoriteType.subject,
-        itemId: 'ex_repo_only',
-        title: 'Repo Only',
-        createdAt: DateTime.now(),
-      ));
+        container2.dispose();
+      },
+    );
 
-      final state = container.read(favoritesProvider).value ?? [];
-      // Item should be removed
-      expect(state.any((f) => f.itemId == 'ex_repo_only'), false);
-    });
+    test(
+      'toggle sur élément inexistant dans l\'état local mais présent en repo',
+      () async {
+        // Pre-populate repo but not local state (simulating build not finished or filtered)
+        await mockRepository.addFavorite(
+          FavoriteItem(
+            id: 'repo_only',
+            type: FavoriteType.subject,
+            itemId: 'ex_repo_only',
+            title: 'Repo Only',
+            createdAt: DateTime.now(),
+          ),
+        );
+
+        final notifier = container.read(favoritesProvider.notifier);
+        await notifier.build();
+
+        // Local state is empty (build returned empty or filtered)
+        // But repo has the item
+        // User toggles -> should remove from repo
+        await notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'repo_only',
+            type: FavoriteType.subject,
+            itemId: 'ex_repo_only',
+            title: 'Repo Only',
+            createdAt: DateTime.now(),
+          ),
+        );
+
+        final state = container.read(favoritesProvider).value ?? [];
+        // Item should be removed
+        expect(state.any((f) => f.itemId == 'ex_repo_only'), false);
+      },
+    );
 
     // ===== REPOSITORY-LEVEL RACE CONDITION TESTS =====
 
-    test('concurrence écritures repository : addFavorite + removeFavorite sérialisés', () async {
-      // With the mutex fix, toggleFavorite calls are serialized:
-      // Toggle A (add) runs completely, then Toggle B (remove) runs
-      // This ensures repository writes don't interleave
-      // Final state should be correct: item removed (last logical action)
-      
-      final addController = Completer<void>();
-      final removeController = Completer<void>();
-      final executionOrder = <String>[];
-      
-      final raceRepo = RaceTestRepo(addController, removeController, executionOrder);
-      
-      final container2 = ProviderContainer(
-        overrides: [
-          favoriteRepositoryProvider.overrideWith((ref) => raceRepo),
-        ],
-      );
+    test(
+      'concurrence écritures repository : addFavorite + removeFavorite sérialisés',
+      () async {
+        // With the mutex fix, toggleFavorite calls are serialized:
+        // Toggle A (add) runs completely, then Toggle B (remove) runs
+        // This ensures repository writes don't interleave
+        // Final state should be correct: item removed (last logical action)
 
-      final notifier = container2.read(favoritesProvider.notifier);
-      await notifier.build();
+        final addController = Completer<void>();
+        final removeController = Completer<void>();
+        final executionOrder = <String>[];
 
-      final item = FavoriteItem(
-        id: 'fav_race_repo',
-        type: FavoriteType.subject,
-        itemId: 'ex_race_repo',
-        title: 'Race Repo',
-        createdAt: DateTime.now(),
-      );
+        final raceRepo = RaceTestRepo(
+          addController,
+          removeController,
+          executionOrder,
+        );
 
-      // Start both toggles concurrently - they will be serialized by mutex
-      final toggleAFuture = notifier.toggleFavorite(item);  // add
-      final toggleBFuture = notifier.toggleFavorite(item);  // remove
+        final container2 = ProviderContainer(
+          overrides: [
+            favoriteRepositoryProvider.overrideWith((ref) => raceRepo),
+          ],
+        );
 
-      // Complete controllers to allow operations to proceed
-      addController.complete();
-      await Future.delayed(const Duration(milliseconds: 10));
-      removeController.complete();
-      await Future.delayed(const Duration(milliseconds: 10));
+        final notifier = container2.read(favoritesProvider.notifier);
+        await notifier.build();
 
-      // Wait for both toggles to fully complete
-      await Future.wait([toggleAFuture, toggleBFuture]);
+        final item = FavoriteItem(
+          id: 'fav_race_repo',
+          type: FavoriteType.subject,
+          itemId: 'ex_race_repo',
+          title: 'Race Repo',
+          createdAt: DateTime.now(),
+        );
 
-      // Check repository state directly
-      final repoFavs = await raceRepo.getFavorites();
-      
-      // With mutex serialization: A completes (add), then B completes (remove)
-      // Final state: item should NOT be in repo (last action was remove)
-      expect(repoFavs.any((f) => f.itemId == 'ex_race_repo'), false, 
-          reason: 'Repository should not have item after serialized add then remove');
+        // Start both toggles concurrently - they will be serialized by mutex
+        final toggleAFuture = notifier.toggleFavorite(item); // add
+        final toggleBFuture = notifier.toggleFavorite(item); // remove
 
-      container2.dispose();
-    });
+        // Complete controllers to allow operations to proceed
+        addController.complete();
+        await Future.delayed(const Duration(milliseconds: 10));
+        removeController.complete();
+        await Future.delayed(const Duration(milliseconds: 10));
+
+        // Wait for both toggles to fully complete
+        await Future.wait([toggleAFuture, toggleBFuture]);
+
+        // Check repository state directly
+        final repoFavs = await raceRepo.getFavorites();
+
+        // With mutex serialization: A completes (add), then B completes (remove)
+        // Final state: item should NOT be in repo (last action was remove)
+        expect(
+          repoFavs.any((f) => f.itemId == 'ex_race_repo'),
+          false,
+          reason:
+              'Repository should not have item after serialized add then remove',
+        );
+
+        container2.dispose();
+      },
+    );
 
     // ===== MUTEX EXCEPTION SAFETY TESTS =====
 
     test('mutex libéré après exception dans addFavorite', () async {
       final failingRepo = FailingMockRepo(failOnAdd: true);
-      
+
       final container2 = ProviderContainer(
         overrides: [
           favoriteRepositoryProvider.overrideWith((ref) => failingRepo),
@@ -642,7 +716,10 @@ void main() {
       );
 
       // Toggle should throw
-      await expectLater(notifier.toggleFavorite(item), throwsA(isA<Exception>()));
+      await expectLater(
+        notifier.toggleFavorite(item),
+        throwsA(isA<Exception>()),
+      );
 
       // Mutex should be released - next toggle should work
       final workingRepo = MockFavoriteRepository();
@@ -651,10 +728,10 @@ void main() {
           favoriteRepositoryProvider.overrideWith((ref) => workingRepo),
         ],
       );
-      
+
       final notifier2 = container3.read(favoritesProvider.notifier);
       await notifier2.build();
-      
+
       await notifier2.toggleFavorite(item); // Should work
       final state = container3.read(favoritesProvider).value ?? [];
       expect(state.any((f) => f.itemId == 'ex_fail'), true);
@@ -664,29 +741,33 @@ void main() {
     });
 
     test('mutex libéré après exception dans removeFavorite', () async {
-      await mockRepository.addFavorite(FavoriteItem(
-        id: 'fav_existing',
-        type: FavoriteType.subject,
-        itemId: 'ex_existing',
-        title: 'Existing',
-        createdAt: DateTime.now(),
-      ));
+      await mockRepository.addFavorite(
+        FavoriteItem(
+          id: 'fav_existing',
+          type: FavoriteType.subject,
+          itemId: 'ex_existing',
+          title: 'Existing',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       final notifier = container.read(favoritesProvider.notifier);
       await notifier.build();
 
       // First toggle works (remove)
-      await notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_existing',
-        type: FavoriteType.subject,
-        itemId: 'ex_existing',
-        title: 'Existing',
-        createdAt: DateTime.now(),
-      ));
+      await notifier.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_existing',
+          type: FavoriteType.subject,
+          itemId: 'ex_existing',
+          title: 'Existing',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       // Now use failing repo for next toggle
       final failingRepo = FailingMockRepo(failOnRemove: true);
-      
+
       final container2 = ProviderContainer(
         overrides: [
           favoriteRepositoryProvider.overrideWith((ref) => failingRepo),
@@ -697,22 +778,29 @@ void main() {
       await notifier2.build();
 
       // Add item first
-      await notifier2.toggleFavorite(FavoriteItem(
-        id: 'fav_new',
-        type: FavoriteType.subject,
-        itemId: 'ex_new',
-        title: 'New',
-        createdAt: DateTime.now(),
-      ));
+      await notifier2.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_new',
+          type: FavoriteType.subject,
+          itemId: 'ex_new',
+          title: 'New',
+          createdAt: DateTime.now(),
+        ),
+      );
 
       // Now try to remove - should throw
-      await expectLater(notifier2.toggleFavorite(FavoriteItem(
-        id: 'fav_new',
-        type: FavoriteType.subject,
-        itemId: 'ex_new',
-        title: 'New',
-        createdAt: DateTime.now(),
-      )), throwsA(isA<Exception>()));
+      await expectLater(
+        notifier2.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_new',
+            type: FavoriteType.subject,
+            itemId: 'ex_new',
+            title: 'New',
+            createdAt: DateTime.now(),
+          ),
+        ),
+        throwsA(isA<Exception>()),
+      );
 
       // Mutex released - next toggle on fresh container should work
       final workingRepo = MockFavoriteRepository();
@@ -721,18 +809,20 @@ void main() {
           favoriteRepositoryProvider.overrideWith((ref) => workingRepo),
         ],
       );
-      
+
       final notifier3 = container3.read(favoritesProvider.notifier);
       await notifier3.build();
-      
-      await notifier3.toggleFavorite(FavoriteItem(
-        id: 'fav_after_error',
-        type: FavoriteType.subject,
-        itemId: 'ex_after_error',
-        title: 'After Error',
-        createdAt: DateTime.now(),
-      ));
-      
+
+      await notifier3.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_after_error',
+          type: FavoriteType.subject,
+          itemId: 'ex_after_error',
+          title: 'After Error',
+          createdAt: DateTime.now(),
+        ),
+      );
+
       final state = container3.read(favoritesProvider).value ?? [];
       expect(state.any((f) => f.itemId == 'ex_after_error'), true);
 
@@ -744,7 +834,7 @@ void main() {
       // Use a repo that works for build() but we'll manually cause toggle to fail
       // by using a repo that throws on addFavorite, then checking mutex is free after
       final failOnAddRepo = FailingMockRepo(failOnAdd: true);
-      
+
       final container2 = ProviderContainer(
         overrides: [
           favoriteRepositoryProvider.overrideWith((ref) => failOnAddRepo),
@@ -764,7 +854,10 @@ void main() {
       );
 
       // Toggle should throw on addFavorite
-      await expectLater(notifier.toggleFavorite(item), throwsA(isA<Exception>()));
+      await expectLater(
+        notifier.toggleFavorite(item),
+        throwsA(isA<Exception>()),
+      );
 
       // Optimistic update should still be visible in state (added then failed)
       // Actually with failOnAdd, the optimistic add happens, then repo throws
@@ -779,18 +872,20 @@ void main() {
           favoriteRepositoryProvider.overrideWith((ref) => workingRepo),
         ],
       );
-      
+
       final notifier2 = container3.read(favoritesProvider.notifier);
       await container3.read(favoritesProvider.future);
-      
-      await notifier2.toggleFavorite(FavoriteItem(
-        id: 'fav_after_get_error',
-        type: FavoriteType.subject,
-        itemId: 'ex_after_get_error',
-        title: 'After Get Error',
-        createdAt: DateTime.now(),
-      ));
-      
+
+      await notifier2.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_after_get_error',
+          type: FavoriteType.subject,
+          itemId: 'ex_after_get_error',
+          title: 'After Get Error',
+          createdAt: DateTime.now(),
+        ),
+      );
+
       final state2 = container3.read(favoritesProvider).value ?? [];
       expect(state2.any((f) => f.itemId == 'ex_after_get_error'), true);
 
@@ -800,7 +895,7 @@ void main() {
 
     test('deux toggles concurrents après erreur : pas de deadlock', () async {
       final failingRepo = FailingMockRepo(failOnAdd: true);
-      
+
       final container2 = ProviderContainer(
         overrides: [
           favoriteRepositoryProvider.overrideWith((ref) => failingRepo),
@@ -826,10 +921,16 @@ void main() {
       );
 
       // First toggle throws
-      await expectLater(notifier.toggleFavorite(item1), throwsA(isA<Exception>()));
+      await expectLater(
+        notifier.toggleFavorite(item1),
+        throwsA(isA<Exception>()),
+      );
 
       // Second toggle (same notifier, after error) should also throw but not deadlock
-      await expectLater(notifier.toggleFavorite(item2), throwsA(isA<Exception>()));
+      await expectLater(
+        notifier.toggleFavorite(item2),
+        throwsA(isA<Exception>()),
+      );
 
       // Verify mutex is free by using a working repo
       final workingRepo = MockFavoriteRepository();
@@ -838,18 +939,20 @@ void main() {
           favoriteRepositoryProvider.overrideWith((ref) => workingRepo),
         ],
       );
-      
+
       final notifier2 = container3.read(favoritesProvider.notifier);
       await notifier2.build();
-      
-      await notifier2.toggleFavorite(FavoriteItem(
-        id: 'fav_after_errors',
-        type: FavoriteType.subject,
-        itemId: 'ex_after_errors',
-        title: 'After Errors',
-        createdAt: DateTime.now(),
-      ));
-      
+
+      await notifier2.toggleFavorite(
+        FavoriteItem(
+          id: 'fav_after_errors',
+          type: FavoriteType.subject,
+          itemId: 'ex_after_errors',
+          title: 'After Errors',
+          createdAt: DateTime.now(),
+        ),
+      );
+
       final state = container3.read(favoritesProvider).value ?? [];
       expect(state.any((f) => f.itemId == 'ex_after_errors'), true);
 
@@ -857,57 +960,66 @@ void main() {
       container3.dispose();
     });
 
-    test('interaction mutex + generation : opération obsolète ignorée même après erreur', () async {
-      // Scenario: Toggle A starts, fails on getFavorites
-      // Toggle B starts, succeeds
-      // A's stale refresh should be ignored (generation check)
-      
-      final calls = <String>[];
-      final genFailRepo = GenAndFailRepo(calls);
-      await genFailRepo.addFavorite(FavoriteItem(
-        id: 'initial',
-        type: FavoriteType.subject,
-        itemId: 'ex_initial',
-        title: 'Initial',
-        createdAt: DateTime.now(),
-      ));
+    test(
+      'interaction mutex + generation : opération obsolète ignorée même après erreur',
+      () async {
+        // Scenario: Toggle A starts, fails on getFavorites
+        // Toggle B starts, succeeds
+        // A's stale refresh should be ignored (generation check)
 
-      final container2 = ProviderContainer(
-        overrides: [
-          favoriteRepositoryProvider.overrideWith((ref) => genFailRepo),
-        ],
-      );
+        final calls = <String>[];
+        final genFailRepo = GenAndFailRepo(calls);
+        await genFailRepo.addFavorite(
+          FavoriteItem(
+            id: 'initial',
+            type: FavoriteType.subject,
+            itemId: 'ex_initial',
+            title: 'Initial',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      final notifier = container2.read(favoritesProvider.notifier);
-      await notifier.build();
+        final container2 = ProviderContainer(
+          overrides: [
+            favoriteRepositoryProvider.overrideWith((ref) => genFailRepo),
+          ],
+        );
 
-      // Toggle A: will fail on getFavorites
-      final toggleAFuture = notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_A',
-        type: FavoriteType.subject,
-        itemId: 'ex_A',
-        title: 'Item A',
-        createdAt: DateTime.now(),
-      ));
+        final notifier = container2.read(favoritesProvider.notifier);
+        await notifier.build();
 
-      await Future.delayed(const Duration(milliseconds: 5));
+        // Toggle A: will fail on getFavorites
+        final toggleAFuture = notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_A',
+            type: FavoriteType.subject,
+            itemId: 'ex_A',
+            title: 'Item A',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      // Toggle B: succeeds
-      final toggleBFuture = notifier.toggleFavorite(FavoriteItem(
-        id: 'fav_B',
-        type: FavoriteType.subject,
-        itemId: 'ex_B',
-        title: 'Item B',
-        createdAt: DateTime.now(),
-      ));
+        await Future.delayed(const Duration(milliseconds: 5));
 
-      await Future.wait([toggleAFuture, toggleBFuture]);
+        // Toggle B: succeeds
+        final toggleBFuture = notifier.toggleFavorite(
+          FavoriteItem(
+            id: 'fav_B',
+            type: FavoriteType.subject,
+            itemId: 'ex_B',
+            title: 'Item B',
+            createdAt: DateTime.now(),
+          ),
+        );
 
-      final state = container2.read(favoritesProvider).value ?? [];
-      // B's getFavorites should win (last generation)
-      expect(state.any((f) => f.itemId == 'ex_B'), true);
+        await Future.wait([toggleAFuture, toggleBFuture]);
 
-      container2.dispose();
-    });
+        final state = container2.read(favoritesProvider).value ?? [];
+        // B's getFavorites should win (last generation)
+        expect(state.any((f) => f.itemId == 'ex_B'), true);
+
+        container2.dispose();
+      },
+    );
   });
 }

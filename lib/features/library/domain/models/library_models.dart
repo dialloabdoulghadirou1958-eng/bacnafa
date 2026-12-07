@@ -1,5 +1,3 @@
-
-
 enum FavoriteType { subject, conversation }
 
 class FavoriteItem {

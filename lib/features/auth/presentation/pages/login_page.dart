@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
@@ -8,6 +8,7 @@ import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/app/theme/app_theme.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_spacing.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_primary_button.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/core/widgets/app_selection_sheet.dart';
@@ -271,34 +272,42 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 gradient: LinearGradient(
                   begin: Alignment.topLeft,
                   end: Alignment.bottomRight,
-                  colors: [Color(0xFF312E81), Color(0xFF4F46E5)],
+                  colors: [AppColors.heroDeep, AppColors.heroMiddle],
                 ),
               ),
-              child: SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
-                  child: LayoutBuilder(
-                    builder: (context, _) {
-                      return Column(
-                        children: [
-                          const _LoginHero(compact: true),
-                          const SizedBox(height: 12),
-                          Expanded(
-                            child: SingleChildScrollView(
-                              physics: const BouncingScrollPhysics(),
-                              padding: const EdgeInsets.only(bottom: 8),
-                              child: _buildFormCard(
-                                cityMissing: cityMissing,
-                                isLoading: isLoading,
-                                compact: true,
+              child: Stack(
+                children: [
+                  SafeArea(
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+                      child: LayoutBuilder(
+                        builder: (context, _) {
+                          return Column(
+                            children: [
+                              const _LoginHero(compact: true),
+                              const SizedBox(height: 12),
+                              Expanded(
+                                child: SingleChildScrollView(
+                                  physics: const BouncingScrollPhysics(),
+                                  padding: const EdgeInsets.only(bottom: 8),
+                                  child:
+                                      _buildFormCard(
+                                        cityMissing: cityMissing,
+                                        isLoading: isLoading,
+                                        compact: true,
+                                      ).withStaggeredEntrance(
+                                        index: 1,
+                                        slideDistance: 26,
+                                      ),
+                                ),
                               ),
-                            ),
-                          ),
-                        ],
-                      );
-                    },
+                            ],
+                          );
+                        },
+                      ),
+                    ),
                   ),
-                ),
+                ],
               ),
             );
           },
@@ -463,7 +472,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           await ref
                               .read(localProfileRepositoryProvider)
                               .saveProfile(profile);
-                        } catch (_) {
+                        } catch (error) {
                           if (!mounted) return;
                           ScaffoldMessenger.of(context).showSnackBar(
                             const SnackBar(
@@ -472,6 +481,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                               ),
                             ),
                           );
+                          debugPrint('Profile save failed: $error');
                           return;
                         }
                         if (!mounted) return;
@@ -505,7 +515,7 @@ class _LoginVisualPanel extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topLeft,
           end: Alignment.bottomRight,
-          colors: [Color(0xFF312E81), Color(0xFF4F46E5), Color(0xFF0E7490)],
+          colors: [AppColors.heroDeep, AppColors.heroMiddle, AppColors.heroEnd],
         ),
       ),
       child: Stack(
@@ -642,11 +652,6 @@ class _LoginHero extends StatelessWidget {
             const _FeatureLine(
               icon: Icons.menu_book_rounded,
               text: 'Des sujets adaptés à ta série',
-            ),
-            const SizedBox(height: 14),
-            const _FeatureLine(
-              icon: Icons.auto_awesome_rounded,
-              text: 'Des quiz courts pour progresser',
             ),
             const SizedBox(height: 14),
             const _FeatureLine(

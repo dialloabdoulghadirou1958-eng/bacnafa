@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import 'package:bac_nafa/app/theme/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_spacing.dart';
@@ -29,7 +28,7 @@ Future<SelectionItem<T>?> showAppSelectionSheet<T>({
     context: context,
     isScrollControlled: true,
     useSafeArea: true,
-    backgroundColor: AppColors.surface,
+    backgroundColor: Theme.of(context).colorScheme.surface,
     shape: const RoundedRectangleBorder(
       borderRadius: BorderRadius.vertical(
         top: Radius.circular(AppRadius.dialog),
@@ -104,8 +103,9 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
   @override
   Widget build(BuildContext context) {
     final mq = MediaQuery.of(context);
+    final scheme = Theme.of(context).colorScheme;
     final maxHeight = mq.size.height * 0.82;
-    const accent = AppColors.primary;
+    final accent = scheme.primary;
 
     final filtered = _filtered;
     final hasResults = filtered.isNotEmpty;
@@ -123,7 +123,7 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                 width: 40,
                 height: 4,
                 decoration: BoxDecoration(
-                  color: AppColors.outlineVariant,
+                  color: scheme.outlineVariant,
                   borderRadius: BorderRadius.circular(2),
                 ),
               ),
@@ -141,12 +141,12 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                     width: 42,
                     height: 42,
                     decoration: BoxDecoration(
-                      color: AppColors.primaryContainer,
+                      color: scheme.primaryContainer,
                       borderRadius: BorderRadius.circular(AppRadius.medium),
                     ),
-                    child: const Icon(
-                      Icons.location_on_rounded,
-                      color: AppColors.primary,
+                    child: Icon(
+                      Icons.tune_rounded,
+                      color: scheme.primary,
                       size: 21,
                     ),
                   ),
@@ -158,13 +158,13 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                         Text(
                           widget.title,
                           style: AppTextStyles.titleLarge.copyWith(
-                            color: AppColors.textPrimary,
+                            color: scheme.onSurface,
                             fontWeight: FontWeight.w800,
                           ),
                         ),
                         const SizedBox(height: 2),
                         Text(
-                          '${widget.items.length} villes et communes disponibles',
+                          '${widget.items.length} choix disponibles',
                           style: AppTextStyles.bodySmall,
                         ),
                       ],
@@ -173,13 +173,12 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                   IconButton(
                     onPressed: () => Navigator.of(context).pop(),
                     icon: const Icon(Icons.close_rounded, size: 22),
-                    color: AppColors.textTertiary,
+                    color: scheme.onSurfaceVariant,
                     padding: EdgeInsets.zero,
                     constraints: const BoxConstraints(
-                      minWidth: 40,
-                      minHeight: 40,
+                      minWidth: 48,
+                      minHeight: 48,
                     ),
-                    visualDensity: VisualDensity.compact,
                   ),
                 ],
               ),
@@ -188,9 +187,11 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: AppSpacing.lg),
               child: AnimatedContainer(
-                duration: const Duration(milliseconds: 200),
+                duration: MediaQuery.of(context).disableAnimations
+                    ? Duration.zero
+                    : const Duration(milliseconds: 180),
                 decoration: BoxDecoration(
-                  color: AppColors.surfaceContainer,
+                  color: scheme.surfaceContainer,
                   borderRadius: BorderRadius.circular(AppRadius.medium),
                   border: Border.all(
                     color: _searchHasFocus ? accent : Colors.transparent,
@@ -205,7 +206,7 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                     hintText: widget.searchHint,
                     hintStyle: AppTextStyles.bodyMedium.copyWith(
                       fontSize: 15,
-                      color: AppColors.textTertiary,
+                      color: scheme.onSurfaceVariant,
                     ),
                     prefixIcon: Padding(
                       padding: const EdgeInsets.only(left: 12, right: 8),
@@ -213,7 +214,7 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                         Icons.search_rounded,
                         color: _searchHasFocus
                             ? accent
-                            : AppColors.textTertiary,
+                            : scheme.onSurfaceVariant,
                         size: 20,
                       ),
                     ),
@@ -224,19 +225,16 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                               _searchFocus.requestFocus();
                             },
                             icon: const Icon(Icons.close_rounded, size: 18),
-                            color: AppColors.textTertiary,
+                            color: scheme.onSurfaceVariant,
                             padding: EdgeInsets.zero,
                             constraints: const BoxConstraints(
-                              minWidth: 40,
-                              minHeight: 40,
+                              minWidth: 48,
+                              minHeight: 48,
                             ),
-                            visualDensity: VisualDensity.compact,
                           )
                         : null,
                     filled: true,
-                    fillColor: AppColors.primaryContainer.withValues(
-                      alpha: 0.38,
-                    ),
+                    fillColor: scheme.surfaceContainer,
                     border: OutlineInputBorder(
                       borderRadius: BorderRadius.circular(AppRadius.medium),
                       borderSide: BorderSide.none,
@@ -256,7 +254,7 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                     isDense: true,
                   ),
                   style: TextStyle(
-                    color: AppColors.textPrimary,
+                    color: scheme.onSurface,
                     fontSize: 15,
                     fontWeight: FontWeight.w400,
                   ),
@@ -272,21 +270,23 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                     child: Column(
                       children: [
                         Icon(
-                          Icons.location_searching_rounded,
+                          Icons.search_off_rounded,
                           size: 36,
-                          color: AppColors.textTertiary,
+                          color: scheme.onSurfaceVariant,
                         ),
                         const SizedBox(height: AppSpacing.md),
                         Text(
-                          'Aucune ville trouvée',
+                          'Aucun résultat trouvé',
                           style: AppTextStyles.bodyLarge.copyWith(
-                            color: AppColors.textSecondary,
+                            color: scheme.onSurfaceVariant,
                           ),
                         ),
                         const SizedBox(height: AppSpacing.xs),
                         Text(
                           'Essaie un autre mot-clé.',
-                          style: AppTextStyles.bodySmall,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: scheme.onSurfaceVariant,
+                          ),
                         ),
                       ],
                     ),
@@ -326,73 +326,85 @@ class _SelectionSheetState<T> extends State<_SelectionSheet<T>> {
                                           ? item.group!
                                           : 'Résultats',
                                       style: AppTextStyles.labelMedium.copyWith(
-                                        color: AppColors.textTertiary,
+                                        color: scheme.onSurfaceVariant,
                                         letterSpacing: 1.2,
                                         fontWeight: FontWeight.w700,
                                       ),
                                     ),
                                   ),
                               ],
-                              InkWell(
+                              Semantics(
+                                button: true,
+                                selected: isSelected,
+                                label: item.label,
                                 onTap: () => Navigator.of(context).pop(item),
-                                child: Container(
-                                  margin: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.md,
-                                    vertical: 2,
-                                  ),
-                                  padding: const EdgeInsets.symmetric(
-                                    horizontal: AppSpacing.md,
-                                    vertical: 14,
-                                  ),
-                                  decoration: BoxDecoration(
-                                    color: isSelected
-                                        ? AppColors.primaryContainer
-                                        : Colors.transparent,
-                                    borderRadius: BorderRadius.circular(
-                                      AppRadius.medium,
-                                    ),
-                                  ),
-                                  child: Row(
-                                    children: [
-                                      Container(
-                                        width: 36,
-                                        height: 36,
-                                        decoration: BoxDecoration(
-                                          color: isSelected
-                                              ? AppColors.primary
-                                              : AppColors.surfaceContainer,
-                                          borderRadius: BorderRadius.circular(
-                                            10,
+                                child: ExcludeSemantics(
+                                  child: InkWell(
+                                    onTap: () =>
+                                        Navigator.of(context).pop(item),
+                                    child: Container(
+                                      constraints: const BoxConstraints(
+                                        minHeight: 48,
+                                      ),
+                                      margin: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.md,
+                                        vertical: 2,
+                                      ),
+                                      padding: const EdgeInsets.symmetric(
+                                        horizontal: AppSpacing.md,
+                                        vertical: 10,
+                                      ),
+                                      decoration: BoxDecoration(
+                                        color: isSelected
+                                            ? scheme.primaryContainer
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(
+                                          AppRadius.medium,
+                                        ),
+                                      ),
+                                      child: Row(
+                                        children: [
+                                          Container(
+                                            width: 36,
+                                            height: 36,
+                                            decoration: BoxDecoration(
+                                              color: isSelected
+                                                  ? scheme.primary
+                                                  : scheme.surfaceContainer,
+                                              borderRadius:
+                                                  BorderRadius.circular(10),
+                                            ),
+                                            child: Icon(
+                                              Icons
+                                                  .radio_button_checked_rounded,
+                                              size: 18,
+                                              color: isSelected
+                                                  ? scheme.onPrimary
+                                                  : scheme.onSurfaceVariant,
+                                            ),
                                           ),
-                                        ),
-                                        child: Icon(
-                                          Icons.location_on_rounded,
-                                          size: 18,
-                                          color: isSelected
-                                              ? Colors.white
-                                              : AppColors.textTertiary,
-                                        ),
+                                          const SizedBox(width: AppSpacing.md),
+                                          Expanded(
+                                            child: Text(
+                                              item.label,
+                                              style: AppTextStyles.titleMedium
+                                                  .copyWith(
+                                                    color: scheme.onSurface,
+                                                    fontWeight: isSelected
+                                                        ? FontWeight.w700
+                                                        : FontWeight.w500,
+                                                  ),
+                                            ),
+                                          ),
+                                          if (isSelected)
+                                            Icon(
+                                              Icons.check_circle_rounded,
+                                              color: scheme.primary,
+                                              size: 22,
+                                            ),
+                                        ],
                                       ),
-                                      const SizedBox(width: AppSpacing.md),
-                                      Expanded(
-                                        child: Text(
-                                          item.label,
-                                          style: AppTextStyles.titleMedium
-                                              .copyWith(
-                                                color: AppColors.textPrimary,
-                                                fontWeight: isSelected
-                                                    ? FontWeight.w700
-                                                    : FontWeight.w500,
-                                              ),
-                                        ),
-                                      ),
-                                      if (isSelected)
-                                        const Icon(
-                                          Icons.check_circle_rounded,
-                                          color: AppColors.primary,
-                                          size: 22,
-                                        ),
-                                    ],
+                                    ),
                                   ),
                                 ),
                               ),

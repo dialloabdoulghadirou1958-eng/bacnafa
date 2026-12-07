@@ -1,5 +1,4 @@
-import 'package:flutter/material.dart';
-import '../../app/theme/app_colors.dart';
+import 'package:material_ui/material_ui.dart';
 import '../../app/theme/app_text_styles.dart';
 import '../../core/design/app_radius.dart';
 
@@ -19,15 +18,18 @@ class AppProgressIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final effectiveColor = color ?? AppColors.primary;
-    final effectiveTrackColor = trackColor ?? AppColors.surfaceContainerHighest;
+    final scheme = Theme.of(context).colorScheme;
+    final effectiveColor = color ?? scheme.primary;
+    final effectiveTrackColor = trackColor ?? scheme.surfaceContainerHighest;
     final safeProgress = progress.clamp(0.0, 1.0).toDouble();
-    final gradientEnd = Color.lerp(effectiveColor, AppColors.tertiary, 0.18) ??
-        effectiveColor;
+    final gradientEnd =
+        Color.lerp(effectiveColor, scheme.tertiary, 0.18) ?? effectiveColor;
 
     return TweenAnimationBuilder<double>(
       tween: Tween(begin: 0, end: safeProgress),
-      duration: const Duration(milliseconds: 700),
+      duration: MediaQuery.of(context).disableAnimations
+          ? Duration.zero
+          : const Duration(milliseconds: 500),
       curve: Curves.easeOutCubic,
       builder: (context, value, child) => Semantics(
         label: '$label ${(value * 100).round()}%',
@@ -79,7 +81,7 @@ class AppProgressIndicator extends StatelessWidget {
                       borderRadius: BorderRadius.circular(AppRadius.circular),
                       boxShadow: [
                         BoxShadow(
-                          color: effectiveColor.withValues(alpha: 0.34),
+                          color: effectiveColor.withValues(alpha: 0.22),
                           blurRadius: 8,
                         ),
                       ],

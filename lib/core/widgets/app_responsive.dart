@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
@@ -58,8 +58,7 @@ class AppPageIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final deepAccent = Color.lerp(accent, AppColors.onSurface, 0.22) ?? accent;
-    final highlight = Color.lerp(accent, Colors.white, 0.14) ?? accent;
+    final scheme = Theme.of(context).colorScheme;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -71,107 +70,63 @@ class AppPageIntro extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           padding: EdgeInsets.all(padding),
           decoration: BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [highlight, accent, deepAccent],
-              stops: const [0, 0.48, 1],
-            ),
+            color: scheme.primary,
             borderRadius: BorderRadius.circular(AppRadius.dialog),
-            border: Border.all(color: Colors.white.withValues(alpha: 0.13)),
+            border: Border.all(color: scheme.onPrimary.withValues(alpha: 0.14)),
             boxShadow: AppShadows.premium,
           ),
-          child: Stack(
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Positioned(
-                right: -24,
-                top: -34,
-                child: _IntroOrb(
-                  size: compact ? 114 : 132,
-                  color: Colors.white.withValues(alpha: 0.10),
+              Container(
+                width: iconSize,
+                height: iconSize,
+                decoration: BoxDecoration(
+                  color: accent.withValues(alpha: 0.22),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
+                  border: Border.all(color: accent.withValues(alpha: 0.32)),
+                ),
+                child: Icon(
+                  icon,
+                  color: scheme.onPrimary,
+                  size: iconSize * 0.5,
                 ),
               ),
-              Positioned(
-                right: 42,
-                bottom: -70,
-                child: _IntroOrb(
-                  size: compact ? 90 : 108,
-                  color: Colors.white.withValues(alpha: 0.06),
-                ),
-              ),
-              Positioned(
-                left: -66,
-                bottom: -54,
-                child: Transform.rotate(
-                  angle: -0.35,
-                  child: Container(
-                    width: 174,
-                    height: 56,
-                    decoration: BoxDecoration(
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.10),
-                      ),
-                      borderRadius: BorderRadius.circular(30),
-                    ),
-                  ),
-                ),
-              ),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: iconSize,
-                    height: iconSize,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(AppRadius.medium),
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.24),
+              SizedBox(width: compact ? 13 : 16),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      eyebrow.toUpperCase(),
+                      style: AppTextStyles.labelSmall.copyWith(
+                        color: scheme.onPrimary.withValues(alpha: 0.76),
+                        fontWeight: FontWeight.w700,
+                        letterSpacing: 1.1,
                       ),
                     ),
-                    child: Icon(
-                      icon,
-                      color: Colors.white,
-                      size: iconSize * 0.5,
+                    const SizedBox(height: 5),
+                    Text(
+                      title,
+                      style: AppTextStyles.headlineSmall.copyWith(
+                        color: scheme.onPrimary,
+                        fontWeight: FontWeight.w700,
+                      ),
                     ),
-                  ),
-                  SizedBox(width: compact ? 13 : 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          eyebrow.toUpperCase(),
-                          style: AppTextStyles.labelSmall.copyWith(
-                            color: Colors.white.withValues(alpha: 0.72),
-                            fontWeight: FontWeight.w700,
-                            letterSpacing: 1.1,
-                          ),
-                        ),
-                        const SizedBox(height: 5),
-                        Text(
-                          title,
-                          style: AppTextStyles.headlineSmall.copyWith(
-                            color: Colors.white,
-                            fontWeight: FontWeight.w800,
-                          ),
-                        ),
-                        const SizedBox(height: 6),
-                        Text(
-                          description,
-                          style: AppTextStyles.bodySmall.copyWith(
-                            color: Colors.white.withValues(alpha: 0.84),
-                            height: 1.45,
-                          ),
-                        ),
-                        if (trailing != null) ...[
-                          const SizedBox(height: 14),
-                          trailing!,
-                        ],
-                      ],
+                    const SizedBox(height: 6),
+                    Text(
+                      description,
+                      style: AppTextStyles.bodySmall.copyWith(
+                        color: scheme.onPrimary.withValues(alpha: 0.88),
+                        height: 1.45,
+                      ),
                     ),
-                  ),
-                ],
+                    if (trailing != null) ...[
+                      const SizedBox(height: 14),
+                      trailing!,
+                    ],
+                  ],
+                ),
               ),
             ],
           ),
@@ -197,6 +152,7 @@ class AppSectionHeading extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
@@ -204,11 +160,7 @@ class AppSectionHeading extends StatelessWidget {
           width: 4,
           height: subtitle == null ? 22 : 38,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(
-              begin: Alignment.topCenter,
-              end: Alignment.bottomCenter,
-              colors: [AppColors.primaryHighlight, AppColors.tertiary],
-            ),
+            color: scheme.primary,
             borderRadius: BorderRadius.circular(AppRadius.circular),
           ),
         ),
@@ -231,9 +183,8 @@ class AppSectionHeading extends StatelessWidget {
             icon: const Icon(Icons.arrow_forward_rounded, size: 16),
             label: Text(actionLabel!),
             style: TextButton.styleFrom(
-              padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
-              minimumSize: Size.zero,
-              tapTargetSize: MaterialTapTargetSize.shrinkWrap,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 8),
+              minimumSize: const Size(48, 48),
             ),
           ),
       ],
@@ -255,45 +206,16 @@ class AppIconBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final scheme = Theme.of(context).colorScheme;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: [
-            color.withValues(alpha: 0.18),
-            color.withValues(alpha: 0.08),
-          ],
-        ),
+        color: color.withValues(alpha: 0.12),
         borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: color.withValues(alpha: 0.18)),
-        boxShadow: [
-          BoxShadow(
-            color: color.withValues(alpha: 0.10),
-            blurRadius: 10,
-            offset: const Offset(0, 4),
-          ),
-        ],
+        border: Border.all(color: scheme.outlineVariant),
       ),
       child: Icon(icon, color: color, size: size * 0.5),
-    );
-  }
-}
-
-class _IntroOrb extends StatelessWidget {
-  final double size;
-  final Color color;
-
-  const _IntroOrb({required this.size, required this.color});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      width: size,
-      height: size,
-      decoration: BoxDecoration(shape: BoxShape.circle, color: color),
     );
   }
 }

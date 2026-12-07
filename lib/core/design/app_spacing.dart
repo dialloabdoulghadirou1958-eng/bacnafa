@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class AppSpacing {
   AppSpacing._();
@@ -18,8 +18,10 @@ class AppSpacing {
 
   static EdgeInsets get screenPadding => const EdgeInsets.all(lg);
   static EdgeInsets get cardPadding => const EdgeInsets.all(md);
-  static EdgeInsets get listPadding => const EdgeInsets.symmetric(horizontal: lg);
-  static EdgeInsets get buttonPadding => const EdgeInsets.symmetric(horizontal: 24, vertical: 16);
+  static EdgeInsets get listPadding =>
+      const EdgeInsets.symmetric(horizontal: lg);
+  static EdgeInsets get buttonPadding =>
+      const EdgeInsets.symmetric(horizontal: 24, vertical: 16);
 
   static SizedBox get spacerXs => const SizedBox(height: xs);
   static SizedBox get spacerSm => const SizedBox(height: sm);

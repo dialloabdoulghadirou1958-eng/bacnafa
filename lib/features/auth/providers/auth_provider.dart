@@ -1,10 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
-enum AuthStatus {
-  loading,
-  authenticated,
-  unauthenticated,
-}
+enum AuthStatus { loading, authenticated, unauthenticated }
 
 class AuthNotifier extends Notifier<AuthStatus> {
   @override
@@ -31,4 +27,6 @@ class AuthNotifier extends Notifier<AuthStatus> {
   }
 }
 
-final authProvider = NotifierProvider<AuthNotifier, AuthStatus>(AuthNotifier.new);
+final authProvider = NotifierProvider<AuthNotifier, AuthStatus>(
+  AuthNotifier.new,
+);

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/routes.dart';
@@ -7,7 +7,9 @@ import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
+import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
+import 'package:bac_nafa/core/widgets/app_skeleton.dart';
 import 'package:bac_nafa/features/subjects/domain/models/bac_series.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
@@ -63,16 +65,13 @@ class SeriesPageAsSeries extends ConsumerWidget {
                         ),
                     itemBuilder: (context, index) {
                       final item = series[index];
-                      return _AnimatedSeriesEntry(
-                        index: index,
-                        child: _SeriesCard(
-                          series: item,
-                          onTap: () {
-                            ref.read(selectedSeriesProvider.notifier).set(item);
-                            context.push(AppRoutes.subjectsOf(yearId, item.id));
-                          },
-                        ),
-                      );
+                      return _SeriesCard(
+                        series: item,
+                        onTap: () {
+                          ref.read(selectedSeriesProvider.notifier).set(item);
+                          context.push(AppRoutes.subjectsOf(yearId, item.id));
+                        },
+                      ).withStaggeredEntrance(index: index);
                     },
                   ),
                 ],
@@ -80,8 +79,10 @@ class SeriesPageAsSeries extends ConsumerWidget {
             ),
           ),
         ),
-        loading: () =>
-            const Center(child: CircularProgressIndicator(strokeWidth: 2.5)),
+        loading: () => const Padding(
+          padding: EdgeInsets.all(20),
+          child: AppSkeletonGrid(itemCount: 4),
+        ),
         error: (error, _) => Center(
           child: Text('Erreur : $error', style: AppTextStyles.bodyMedium),
         ),
@@ -240,30 +241,6 @@ class _SelectionHint extends StatelessWidget {
           fontWeight: FontWeight.w700,
         ),
       ),
-    );
-  }
-}
-
-class _AnimatedSeriesEntry extends StatelessWidget {
-  final int index;
-  final Widget child;
-
-  const _AnimatedSeriesEntry({required this.index, required this.child});
-
-  @override
-  Widget build(BuildContext context) {
-    return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0, end: 1),
-      duration: Duration(milliseconds: 380 + (index * 60).clamp(0, 300)),
-      curve: Curves.easeOutCubic,
-      builder: (context, value, child) => Opacity(
-        opacity: value,
-        child: Transform.translate(
-          offset: Offset(0, 18 * (1 - value)),
-          child: child,
-        ),
-      ),
-      child: child,
     );
   }
 }

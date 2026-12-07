@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class OnboardingIndicator extends StatelessWidget {
   final int currentIndex;
@@ -17,7 +17,8 @@ class OnboardingIndicator extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final active = activeColor ?? Theme.of(context).colorScheme.primary;
-    final inactive = inactiveColor ?? Theme.of(context).colorScheme.outlineVariant;
+    final inactive =
+        inactiveColor ?? Theme.of(context).colorScheme.outlineVariant;
 
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,

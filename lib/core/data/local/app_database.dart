@@ -44,7 +44,16 @@ class StudentsDao extends DatabaseAccessor<AppDatabase>
 class AppDatabase extends _$AppDatabase {
   AppDatabase(super.executor);
 
-  AppDatabase.defaults() : super(driftDatabase(name: 'bac_nafa'));
+  AppDatabase.defaults()
+    : super(
+        driftDatabase(
+          name: 'bac_nafa',
+          web: DriftWebOptions(
+            sqlite3Wasm: Uri.parse('sqlite3.wasm'),
+            driftWorker: Uri.parse('drift_worker.js'),
+          ),
+        ),
+      );
 
   @override
   int get schemaVersion => 2;

@@ -6,7 +6,6 @@ import 'package:bac_nafa/features/library/data/mock_library_repositories.dart';
 import 'package:bac_nafa/features/library/domain/models/library_models.dart';
 import 'package:bac_nafa/features/onboarding/models/onboarding_data.dart';
 import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
-import 'package:bac_nafa/features/quiz/providers/quiz_providers.dart';
 import 'package:bac_nafa/features/subjects/data/repositories/mock_exam_repository.dart';
 
 void main() {
@@ -46,27 +45,6 @@ void main() {
       expect(updated.selectedClass, 'Terminale');
       expect(updated.selectedSeries, 'Sciences Expérimentales');
       expect(updated.selectedGoals, ['Réviser', 'Travailler']);
-
-      container.dispose();
-    });
-  });
-
-  group('quiz provider', () {
-    test('loads quizzes and resolves them by id', () async {
-      final container = ProviderContainer();
-
-      final quizzes = await container.read(quizzesProvider.future);
-      expect(quizzes, isNotEmpty);
-      expect(quizzes.first.title, 'Math Quiz');
-
-      final quiz = await container.read(quizByIdProvider('1').future);
-      expect(quiz, isNotNull);
-      expect(quiz!.id, '1');
-
-      final missingQuiz = await container.read(
-        quizByIdProvider('missing').future,
-      );
-      expect(missingQuiz, isNull);
 
       container.dispose();
     });

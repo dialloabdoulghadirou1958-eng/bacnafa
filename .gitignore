@@ -46,3 +46,5 @@ Thumbs.db
 *.pem
 *.key
 *.back
+# Widget Preview related
+.widget_preview/
