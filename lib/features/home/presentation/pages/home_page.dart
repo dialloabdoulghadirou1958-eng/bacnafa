@@ -138,47 +138,92 @@ class _HomeHero extends StatelessWidget {
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.parallax,
         background: Container(
-          color: AppColors.heroDeep,
-          child: SafeArea(
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(24, 26, 24, 12),
-              child: Align(
-                alignment: Alignment.bottomCenter,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 1020),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.end,
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    mainAxisSize: MainAxisSize.min,
-                    children: [
-                      Text(
-                        'BONJOUR, ${userName.split(' ').first.toUpperCase()}',
-                        style: AppTextStyles.labelSmall.copyWith(
-                          color: Colors.white.withValues(alpha: 0.76),
-                          letterSpacing: 1.2,
-                          fontWeight: FontWeight.w700,
-                        ),
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
+          decoration: const BoxDecoration(
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [AppColors.heroDeep, AppColors.heroMiddle],
+            ),
+          ),
+          child: Stack(
+            children: [
+              // Halo décoratif — cercle concentrique discret.
+              Positioned(
+                top: -46,
+                right: -38,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 168,
+                    height: 168,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.06),
+                        width: 18,
                       ),
-                      const SizedBox(height: 7),
-                      Text(
-                        'Prêt pour ta prochaine révision ?',
-                        style: AppTextStyles.displaySmall.copyWith(
-                          color: Colors.white,
-                          fontWeight: FontWeight.w800,
-                          height: 1.04,
-                        ),
-                        maxLines: 2,
-                        overflow: TextOverflow.ellipsis,
-                      ),
-                      const SizedBox(height: 10),
-                      _ProgressSummary(progress: progress, onResume: onResume),
-                    ],
+                    ),
                   ),
                 ),
               ),
-            ),
+              Positioned(
+                bottom: -30,
+                right: 96,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 86,
+                    height: 86,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: AppColors.tertiary.withValues(alpha: 0.16),
+                    ),
+                  ),
+                ),
+              ),
+              SafeArea(
+                child: Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 26, 24, 12),
+                  child: Align(
+                    alignment: Alignment.bottomCenter,
+                    child: ConstrainedBox(
+                      constraints: const BoxConstraints(maxWidth: 1020),
+                      child: Column(
+                        mainAxisAlignment: MainAxisAlignment.end,
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            'BONJOUR, ${userName.split(' ').first.toUpperCase()}',
+                            style: AppTextStyles.labelSmall.copyWith(
+                              color: Colors.white.withValues(alpha: 0.76),
+                              letterSpacing: 1.2,
+                              fontWeight: FontWeight.w700,
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 7),
+                          Text(
+                            'Prêt pour ta prochaine révision ?',
+                            style: AppTextStyles.displaySmall.copyWith(
+                              color: Colors.white,
+                              fontWeight: FontWeight.w800,
+                              height: 1.04,
+                            ),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                          ),
+                          const SizedBox(height: 10),
+                          _ProgressSummary(
+                            progress: progress,
+                            onResume: onResume,
+                          ),
+                        ],
+                      ),
+                    ),
+                  ),
+                ),
+              ),
+            ],
           ),
         ),
       ),
@@ -427,7 +472,11 @@ class _MotivationCard extends StatelessWidget {
       child: Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: AppColors.heroDeep,
+          gradient: const LinearGradient(
+            begin: Alignment.topLeft,
+            end: Alignment.bottomRight,
+            colors: [AppColors.heroEnd, AppColors.primary],
+          ),
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Row(
@@ -442,7 +491,7 @@ class _MotivationCard extends StatelessWidget {
               ),
               child: const Icon(
                 Icons.local_fire_department_rounded,
-                color: Colors.white,
+                color: AppColors.tertiaryContainer,
                 size: 24,
               ),
             ),

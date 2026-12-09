@@ -87,8 +87,19 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
               child: AnimatedContainer(
                 duration: MediaQuery.of(context).disableAnimations
                     ? Duration.zero
-                    : const Duration(milliseconds: 250),
-                color: AppColors.heroDeep,
+                    : const Duration(milliseconds: 450),
+                curve: Curves.easeOutCubic,
+                decoration: BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topLeft,
+                    end: Alignment.bottomRight,
+                    colors: _currentPage == 0
+                        ? [AppColors.heroDeep, AppColors.heroMiddle]
+                        : _currentPage == 1
+                        ? [AppColors.heroMiddle, AppColors.heroEnd]
+                        : [const Color(0xFF4C1D95), AppColors.heroEnd],
+                  ),
+                ),
               ),
             ),
             SafeArea(
@@ -466,10 +477,20 @@ class _OnboardingCard extends StatelessWidget {
         child: Row(
           children: [
             if (icon != null) ...[
-              Icon(
-                icon,
-                color: isSelected ? AppColors.primary : Colors.white70,
-                size: 24,
+              Container(
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(
+                  color: isSelected
+                      ? AppColors.primaryContainer
+                      : Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(AppRadius.medium),
+                ),
+                child: Icon(
+                  icon,
+                  color: isSelected ? AppColors.primary : Colors.white70,
+                  size: 24,
+                ),
               ),
               const SizedBox(width: 14),
             ],
@@ -493,11 +514,19 @@ class _OnboardingCard extends StatelessWidget {
                 child: FadeTransition(opacity: animation, child: child),
               ),
               child: isSelected
-                  ? Icon(
-                      Icons.check_circle_rounded,
+                  ? Container(
                       key: const ValueKey('check'),
-                      color: AppColors.primary,
-                      size: 24,
+                      width: 28,
+                      height: 28,
+                      decoration: const BoxDecoration(
+                        color: AppColors.primary,
+                        shape: BoxShape.circle,
+                      ),
+                      child: const Icon(
+                        Icons.check_rounded,
+                        color: Colors.white,
+                        size: 18,
+                      ),
                     )
                   : const SizedBox.shrink(key: ValueKey('empty')),
             ),

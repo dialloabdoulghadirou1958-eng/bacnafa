@@ -84,18 +84,18 @@ class _ExamPapersPageState extends ConsumerState<ExamPapersPage> {
                         filled: true,
                         fillColor: AppColors.surface,
                         border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: AppColors.borderSubtle),
                         ),
                         enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: BorderSide(color: AppColors.borderSubtle),
                         ),
                         focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
+                          borderRadius: BorderRadius.circular(16),
                           borderSide: const BorderSide(
                             color: AppColors.primary,
-                            width: 1.5,
+                            width: 1.8,
                           ),
                         ),
                       ),
@@ -323,6 +323,7 @@ class _EmptyExams extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Center(
       child: Column(
         mainAxisSize: MainAxisSize.min,
@@ -331,12 +332,12 @@ class _EmptyExams extends StatelessWidget {
             width: 72,
             height: 72,
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainer,
+              color: palette.surfaceContainer,
               borderRadius: BorderRadius.circular(24),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.search_off_rounded,
-              color: AppColors.textTertiary,
+              color: palette.textTertiary,
               size: 34,
             ),
           ),
@@ -345,7 +346,9 @@ class _EmptyExams extends StatelessWidget {
           const SizedBox(height: 5),
           Text(
             'Essaie un autre terme ou retire le filtre.',
-            style: AppTextStyles.bodySmall,
+            style: AppTextStyles.bodySmall.copyWith(
+              color: palette.textTertiary,
+            ),
           ),
         ],
       ),

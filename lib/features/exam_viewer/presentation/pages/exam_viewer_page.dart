@@ -70,20 +70,36 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
       body: examAsync.when(
         data: (exam) {
           if (exam == null) {
+            final palette = context.colors;
             return Center(
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 children: [
-                  const Icon(
-                    Icons.search_off_rounded,
-                    color: AppColors.textTertiary,
-                    size: 56,
+                  Container(
+                    width: 72,
+                    height: 72,
+                    decoration: BoxDecoration(
+                      color: palette.surfaceContainer,
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Icon(
+                      Icons.search_off_rounded,
+                      color: palette.textTertiary,
+                      size: 34,
+                    ),
                   ),
-                  const SizedBox(height: 12),
+                  const SizedBox(height: 14),
                   Text(
                     'Sujet non trouvé',
                     style: AppTextStyles.titleMedium.copyWith(
-                      color: AppColors.textSecondary,
+                      color: palette.textSecondary,
+                    ),
+                  ),
+                  const SizedBox(height: 6),
+                  Text(
+                    'Ce sujet n’est plus disponible dans la bibliothèque.',
+                    style: AppTextStyles.bodySmall.copyWith(
+                      color: palette.textTertiary,
                     ),
                   ),
                 ],
@@ -188,7 +204,7 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
             child: Center(
               child: AppParticleBurst(
                 trigger: becameFavorite,
-                color: Colors.amber,
+                color: AppColors.warning,
                 size: 72,
               ),
             ),
@@ -221,7 +237,7 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
                     : Icons.star_outline_rounded,
                 key: ValueKey(widget.isFavorite),
                 color: widget.isFavorite
-                    ? Colors.amber
+                    ? AppColors.warning
                     : AppColors.textSecondary,
               ),
             ),

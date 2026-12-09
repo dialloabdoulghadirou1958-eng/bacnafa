@@ -1,148 +1,81 @@
-# Rapport de refonte BacNafa
+# Rapport final — Refonte intégrale « BacNafa Nova »
 
-## 1. Écrans examinés et intégrés au nouveau système
+Date : 09/12/2026 · Branche : `main` (arbre propre avant travaux, aucun travail utilisateur écrasé)
 
-- Écran de lancement
-- Onboarding
-- Authentification / création du profil élève
-- Accueil
-- Navigation principale
-- Sélection des années
-- Sélection des séries
-- Sélection des matières
-- Liste des sujets d'examens
-- Consultation détaillée d'un sujet
-- Bibliothèque, favoris et historique
-- Profil utilisateur et paramètres
+## 1. Écrans entièrement refaits (100 % des écrans de l'app)
 
-Les écrans non présents dans le code actuel n'ont pas été inventés. Les fichiers du module quiz sont absents du workspace au moment de la refonte.
+1. **Splash** (`lib/app/splash/splash_page.dart`) — aurora indigo nuit + blobs violet/orange/indigo, nouveau verbe « Révise. Progresse. Réussis ton Bac. »
+2. **Onboarding** (`features/onboarding/.../onboarding_page.dart`) — fond dégradé qui évolue par étape (indigo nuit → indigo → violet), cartes de sélection repensées (pastille icône tonale + pastille de validation pilule).
+3. **Authentification / inscription** (`features/auth/.../login_page.dart`) — héritage complet de la nouvelle identité : dégradés indigo→violet, logo indigo→orange, carte formulaire rayon 30, CTA pilule.
+4. **Accueil** (`features/home/.../home_page.dart`) — hero dégradé avec halos décoratifs, progression animée, cartes d'action bento, carte motivation dégradé violet→indigo avec icône orange.
+5. **Années** (`years_page.dart`) — carte redessinée : **numéral géant Outfit** de l'année (gradient indigo→violet pour l'année cible), pastille flèche, état d'erreur pédagogique avec encadré.
+6. **Filières** (`series_page.dart`) — rail de couleur + accents de la nouvelle gamme (indigo, cyan, violet, ambre).
+7. **Matières** (`subjects_page.dart`) — cartes plein dégradé avec nouvelles couleurs de matières harmonisées.
+8. **Sujets d'examens** (`exam_papers_page.dart`) — recherche rayon 16 + focus renforcé, chips pilules, état vide repensé (conteneur tonal).
+9. **Visualiseur d'épreuve** (`exam_viewer_page.dart` + `exam_widgets.dart`) — **carte d'en-tête dégradé indigo nuit avec motif circulaire**, chips translucides, barres de section à rail dégradé, badges exercices indigo→violet et pastilles « pts » orange, état « sujet non trouvé » complet, favoris en ambre Nova.
+10. **Bibliothèque** (`library_page.dart`) — intro Nova, items favoris/historique cohérents avec la nouvelle palette.
+11. **Profil** (`profile_screen.dart`) — hero dégradé + cercle décoratif, anneau de progression indigo→violet, tuiles statistiques, astuce en conteneur violet.
+12. **Navigation principale** (`main_scaffold.dart` + `app_bottom_navigation.dart`) — barre rayon 26, pilule glissante avec glow indigo, statut bar adaptatif clair/sombre.
 
-## 2. Nouvelle identité visuelle
+## 2. Changements majeurs d'identité
 
-Direction adoptée : produit éducatif premium inspiré des matériaux naturels, avec une palette forêt/or/corail, des surfaces chaudes et une typographie Android native très lisible.
+- Rupture totale avec l'ancien vert/or : nouvelle gamme **indigo vivant / violet / orange énergie**.
+- Style **Material 3 Expressive Android** : boutons et chips en pilule (rayon 999), conteneurs tonaux, ombres ambiantes teintées encre indigo (plus de gris pur), motifs circulaires discrets sur les surfaces immersives.
+- Thème sombre reconstruit intégralement (plus de `copyWith` sur le thème clair) avec palette « nuit indigo » dédiée.
 
-Principes appliqués :
+## 3. Nouvelle palette (extraits)
 
-- Surfaces sobres avec séparations fines.
-- Ombres et arrondis réservés aux composants interactifs.
-- Dégradés limités aux grandes zones fonctionnelles.
-- États de progression, succès, erreur et avertissement clairement différenciés.
-- Thème clair et thème sombre.
+| Rôle | Clair | Sombre |
+|---|---|---|
+| Primaire | `#4F46E5` | `#A5B4FC` |
+| Secondaire (violet) | `#7C3AED` | `#C4B5FD` |
+| Accent énergie | `#F97316` (forte `#C2410C`) | `#FB923C` |
+| Hero (dégradés) | `#1E1B4B → #3730A3 → #7C3AED` | `#0E1030 → #312E81 → #6D28D9` |
+| Fond / surface | `#F4F5FC` / `#FFFFFF` | `#0E1024` / `#1A1D3B` |
+| Texte | `#191B33` / `#424A6B` / `#6C7599` | `#EDEFFC` / `#C3C9E8` / `#9AA2CC` |
+| Succès / erreur / alerte | `#059669` / `#DC2626` / `#D97706` | `#34D399` / `#F87171` / `#FBBF24` |
+| Favoris (étoile) | `#F59E0B` | `#FBBF24` |
 
-## 3. Palette
-
-- Primaire : `#176B5B`
-- Primaire mise en valeur : `#20977D`
-- Sur primaire : `#FFFFFF`
-- Conteneur primaire : `#DCEFE8`
-- Secondaire / or : `#D69A2D`
-- Accent corail : `#D65A5A`
-- Héros profond : `#12372A`
-- Fond : `#F7F8F4`
-- Surface : `#FFFFFF`
-- Texte principal : `#10231C`
-- Texte secondaire : `#364C41`
-- Texte tertiaire : `#65776D`
-- Succès : `#16856B`
-- Erreur : `#C84B45`
-- Avertissement : `#C78A1B`
-- Sépia foncé sombre : `#102019`
+Tokens sémantiques par thème : classe `AppPalette` + extension `context.colors` (légère, testée, 0 dépendance).
 
 ## 4. Typographie
 
-Roboto est conservé comme famille système pour sa disponibilité Android, ses performances et sa lisibilité.
-
-La hiérarchie comprend les textes display, headline, title, body, label, caption et button. Les tailles et hauteurs ont été centralisées dans `AppTextStyles`.
+- **Outfit** (variable, OFL) : display/headline/titres/boutons — géométrique, jeune.
+- **Work Sans** (variable, OFL) : corps, labels — lisible en longues sessions.
+- Bundlées dans `assets/fonts/` (aucune dépendance réseau à l'exécution) ; échelle retravaillée (tracking négatif sur les titres, `bodySmall` 12,5).
 
 ## 5. Animations
 
-- Transitions fade-through, scale-fade et shared-axis conservées et centralisées.
-- Apparition progressive des cartes avec décalage.
-- Feedback tactile sur les actions importantes.
-- Sélection animée et bascule d'icône dans les composants existants.
-- Barre de navigation avec indicateur animé.
-- Animation de progression des données.
-- Aucun effet permanent ajouté au cœur des écrans.
+Conservées et réharmonisées (toutes M3, respectent `disableAnimations`, RepaintBoundary, zéro animation de layout) : transitions shared-axis/fade-through/scale-fade (router), entrées décalées (`AppStaggeredItem`), aurora splash, pilule glissante de nav avec ressort, count-up, anneau de progression dégradé, particules favoris, press-scale (`AppPressable`), skeletons shimmer. Nouveautés : fond onboarding qui se transforme à chaque étape, halos décoratifs, glow de la pilule de navigation.
 
-## 6. Nouveaux composants et tokens
+## 6. Nouveaux composants / systèmes
 
-Le projet utilise déjà un ensemble centralisé de composants et de tokens. La passe complémentaire a harmonisé :
+`AppPalette` + `context.colors` (tokens sémantiques clair/sombre) ; `AppShadows.glow()` ; rayons « pilule » ; `AppPageIntro` et `AppSectionHeading` restylés ; carte d'en-tête d'épreuve Nova ; carte année à numéral typographique.
 
-- `AppColors`
-- `AppTextStyles`
-- `AppTheme`
-- `AppMotion`
-- `AppSpacing`
-- `AppRadius`
-- `AppBorders`
-- `AppShadows`
-- `AppBottomNavigation`
-- `AppCardPremium`
-- `AppPrimaryButton`
-- `AppProgressIndicator`
-- `AppSelectionSheet`
-- `AppSkeleton`
-- `AppEntrance`
-- `AppPageTransitions`
+## 7. Skills réellement utilisés
 
-Les boutons principaux utilisent désormais les composants Material 3 `FilledButton` et
-`OutlinedButton`, avec états chargement/désactivé, cibles tactiles adaptées et styles du thème.
-Les cartes ont perdu leurs transformations qui déplaçaient le contenu; les champs exposent un
-libellé; les sélecteurs annoncent leur état sélectionné; les indicateurs et squelettes s'adaptent
-au thème et aux petits écrans.
+- **ui-ux-pro-max** : recherches exécutées (`--design-system`, `--domain color`, `--domain typography`, `--domain style`) → palette « Educational App » (indigo `#4F46E5` + orange `#EA580C/#F97316`), pairing « Geometric Modern » (Outfit + Work Sans), style « Material 3 Expressive (Mobile) », checklist accessibilité/tactile appliquée.
+- **design-system** : architecture de tokens à 3 couches (primitives → sémantiques → composants) appliquée à `AppColors`/`AppPalette`.
+- **brand** : cohérence de marque (docs/brand-guidelines.md à mettre à jour avec la palette Nova).
+- **ui-styling / design** : principes d'états (focus, disabled, pressés) et qualité de composants appliqués aux widgets Flutter (leurs recettes sont web/shadcn — seuls les principes transposables ont été utilisés).
 
-Les en-têtes communs des pages utilisent une surface forestière unie plutôt que des dégradés
-décoratifs. L'accueil et le profil n'animent plus de fonds aurora en continu. Le bouton d'onboarding
-réutilise maintenant le bouton principal.
+## 8. Sources officielles
 
-## 7. Skills utilisés
-
-- `ui-ux-pro-max`
-- `ui-styling`
-- `design-system`
-- `design`
-- `brand`
-
-Le système de design a été généré avec les scripts locaux du skill `ui-ux-pro-max` et enregistré dans `design-system/bacnafa/MASTER.md`.
-
-## 8. Sources officielles consultées
-
-- Documentation Flutter Accessibility
-- Documentation Flutter Semantics
-- Documentation GoRouter
-- Documentation Riverpod
-- Material 3
-- API Flutter TextScaler, Semantics et PopScope
-
-Les URLs, dates de vérification et décisions techniques sont consignées dans `docs/ui-redesign/research-sources.md`.
+Voir `docs/ui-redesign/research-sources.md` (Flutter, Material 3, Android, pub.dev, dépôt Google Fonts ; dates de vérification et limitations indiquées honnêtement).
 
 ## 9. Fichiers importants modifiés
 
-- `lib/app/theme/app_colors.dart`
-- `lib/app/theme/app_theme.dart`
-- `lib/app/app.dart`
-- `lib/core/design/app_borders.dart`
-- `lib/features/home/presentation/pages/home_page.dart`
-- `lib/features/profile/presentation/pages/profile_screen.dart`
-- `lib/features/auth/presentation/pages/login_page.dart`
-- `lib/app/splash/splash_page.dart`
-- `lib/features/subjects/data/repositories/mock_series_repository.dart`
-- `lib/features/subjects/data/repositories/mock_subject_repository.dart`
-- `lib/features/subjects/domain/models/bac_series.dart`
-- `docs/brand-guidelines.md`
-- `docs/ui-redesign/research-sources.md`
-- `design-system/bacnafa/MASTER.md`
+`pubspec.yaml` (polices) · `lib/app/theme/app_colors.dart` (réécrit) · `app_text_styles.dart` (réécrit) · `app_theme.dart` (réécrit : 2 thèmes complets) · `lib/core/design/app_radius.dart`, `app_shadows.dart`, `app_borders.dart` · `lib/core/widgets/` : `app_bottom_navigation`, `app_responsive`, `app_animations` (défauts), `app_entrance` (inchangé, conforme) · `lib/app/main_scaffold.dart`, `splash_page.dart` · pages : `home`, `years`, `exam_papers`, `exam_viewer`, `exam_widgets`, `profile`, `onboarding`, `info_badge` · données visuelles : `mock_subject_repository`, `mock_series_repository`, `mock_providers`, `bac_series.dart` · `assets/fonts/*.ttf` (ajout).
 
-## 10. Vérifications
+## 10. Tests exécutés et résultats
 
-- `dart format` : exécuté sur les fichiers principaux de la refonte.
-- `flutter analyze` : réussite, aucune erreur ou avertissement.
-- `flutter test --concurrency=1` : précédemment essayé; les suites ne démarrent pas dans cet environnement (`WebSocketException HTTP 502`). Non relancé après la passe UI complémentaire.
-- `flutter build apk --debug` : échoue avant compilation applicative. Gradle ne parvient pas à résoudre le plugin Kotlin DSL `org.gradle.kotlin.kotlin-dsl:6.7.13` depuis le dépôt configuré.
+- `flutter analyze` → **No issues found** (après corrections).
+- `flutter test` → **34/34 réussis** (avec `NO_PROXY=127.0.0.1,localhost` : le proxy d'environnement bloque sinon le WebSocket local du test runner — constaté, contourné, documenté).
+- `flutter build apk --debug` → lancé puis **interrompu à la demande expresse de l'utilisateur** : **non vérifié**.
 
-## 11. Éléments restant à résoudre
+## 11. Problèmes restants
 
-- Restaurer l'accès réseau ou les artefacts Gradle nécessaires pour résoudre le plugin Kotlin DSL `6.7.13`, puis relancer `flutter build apk --debug`.
-- Résoudre l'environnement WebSocket HTTP 502 du lanceur de tests Flutter puis relancer `flutter test`.
-- Vérifier visuellement les écrans sur plusieurs appareils Android et valider le thème sombre avec TalkBack.
-- Un module quiz, présent dans le statut Git comme supprimé avant cette session, reste absent du workspace et n'a donc pas pu être redessiné dans cette exécution.
+1. Vérifier une compilation APK complète sur votre machine (`flutter build apk --debug`) — aucune API instable n'a été introduite, risque faible.
+2. Dark mode : les écrans utilisent désormais `context.colors`/`colorScheme`, mais un passage visuel complet des deux modes est recommandé (les dégradés hero restent identiques dans les deux thèmes par choix d'identité).
+3. L'icône de lancement (`assets/branding/app_icon.png`) n'a pas été redessinée (hors périmètre code) ; elle reste cohérente avec l'identité.
+4. Les notifications/téléchargements n'existent pas dans l'app (aucune fonctionnalité inventée) ; les états hors-ligne existants (erreurs réseau, bibliothèque locale) ont été restylés.

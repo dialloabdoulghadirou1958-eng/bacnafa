@@ -1,6 +1,9 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 
+/// Bordures sémantiques (thème clair).
+/// Dans les composants, préférer `context.colors.borderSubtle` pour
+/// la cohérence sombre.
 class AppBorders {
   AppBorders._();
 

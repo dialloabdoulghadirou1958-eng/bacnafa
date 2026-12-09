@@ -10,12 +10,18 @@ class InfoBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Icon(icon, size: 14, color: AppColors.textSecondary),
-        SizedBox(width: 4),
-        Text(text, style: AppTextStyles.bodySmall),
+        Icon(icon, size: 14, color: palette.textSecondary),
+        const SizedBox(width: 4),
+        Text(
+          text,
+          style: AppTextStyles.bodySmall.copyWith(
+            color: palette.textTertiary,
+          ),
+        ),
       ],
     );
   }

@@ -322,7 +322,6 @@ class AppParticleBurst extends StatefulWidget {
     this.size = 96,
     this.particleCount = 14,
   });
-
   @override
   State<AppParticleBurst> createState() => _AppParticleBurstState();
 }
@@ -449,7 +448,7 @@ class AppGradientProgressRing extends StatelessWidget {
     required this.progress,
     this.size = 88,
     this.strokeWidth = 9,
-    this.colors = const [AppColors.primaryHighlight, AppColors.tertiary],
+    this.colors = const [AppColors.primaryHighlight, AppColors.secondary],
     this.trackColor = AppColors.primaryContainer,
     this.center,
   });

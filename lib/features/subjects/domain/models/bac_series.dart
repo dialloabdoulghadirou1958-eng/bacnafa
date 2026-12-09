@@ -12,7 +12,7 @@ class BacSeries {
     required this.name,
     required this.description,
     this.icon = Icons.category_rounded,
-    this.accentColor = const Color(0xFF176B5B),
+    this.accentColor = const Color(0xFF4F46E5),
   });
 
   BacSeries copyWith({

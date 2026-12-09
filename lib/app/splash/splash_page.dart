@@ -77,13 +77,13 @@ class _SplashPageState extends ConsumerState<SplashPage>
           base: AppColors.heroDeep,
           blobs: [
             const AppAuroraBlob(
-              color: Color(0x595F46E5),
+              color: Color(0x6B4F46E5),
               origin: Alignment(-0.55, -0.75),
               radiusFactor: 0.62,
               periodSeconds: 11,
             ),
             const AppAuroraBlob(
-              color: Color(0x52D69A2D),
+              color: Color(0x667C3AED),
               origin: Alignment(0.85, 0.55),
               radiusFactor: 0.58,
               periodSeconds: 14,
@@ -91,14 +91,14 @@ class _SplashPageState extends ConsumerState<SplashPage>
               driftY: 0.10,
             ),
             const AppAuroraBlob(
-              color: Color(0x4DD65A5A),
+              color: Color(0x4DF97316),
               origin: Alignment(0.55, -0.85),
               radiusFactor: 0.4,
               periodSeconds: 9,
               driftX: 0.12,
             ),
             const AppAuroraBlob(
-              color: Color(0x3D20977D),
+              color: Color(0x4D6366F1),
               origin: Alignment(-0.85, 0.9),
               radiusFactor: 0.46,
               periodSeconds: 16,
@@ -138,7 +138,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
                     _DelayedSlideUp(
                       delay: const Duration(milliseconds: 560),
                       child: Text(
-                        'Ton succès commence ici',
+                        'Révise. Progresse. Réussis ton Bac.',
                         style: AppTextStyles.bodyLarge.copyWith(
                           color: Colors.white.withValues(alpha: 0.85),
                           fontSize: 15,

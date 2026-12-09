@@ -4,7 +4,7 @@ import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 
-/// Keeps page content comfortable on phones, tablets and desktop windows.
+/// Maintient un contenu confortable sur téléphones, tablettes et desktop.
 class AppResponsiveContent extends StatelessWidget {
   final Widget child;
   final double maxWidth;
@@ -38,6 +38,10 @@ class AppResponsiveContent extends StatelessWidget {
   }
 }
 
+/// Bannière d'introduction « Nova » des pages de parcours.
+///
+/// Panneau dégradé indigo → violet avec motif décoratif discret : annonce
+/// l'étape du parcours et le contexte courant (année, série, matière).
 class AppPageIntro extends StatelessWidget {
   final String eyebrow;
   final String title;
@@ -58,7 +62,7 @@ class AppPageIntro extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
+    final palette = context.colors;
 
     return LayoutBuilder(
       builder: (context, constraints) {
@@ -70,63 +74,109 @@ class AppPageIntro extends StatelessWidget {
           clipBehavior: Clip.antiAlias,
           padding: EdgeInsets.all(padding),
           decoration: BoxDecoration(
-            color: scheme.primary,
-            borderRadius: BorderRadius.circular(AppRadius.dialog),
-            border: Border.all(color: scheme.onPrimary.withValues(alpha: 0.14)),
+            gradient: LinearGradient(
+              begin: Alignment.topLeft,
+              end: Alignment.bottomRight,
+              colors: [
+                palette.heroDeep,
+                palette.heroMiddle,
+                palette.heroEnd,
+              ],
+              stops: const [0.0, 0.55, 1.0],
+            ),
+            borderRadius: BorderRadius.circular(AppRadius.xl),
             boxShadow: AppShadows.premium,
           ),
-          child: Row(
-            crossAxisAlignment: CrossAxisAlignment.start,
+          child: Stack(
             children: [
-              Container(
-                width: iconSize,
-                height: iconSize,
-                decoration: BoxDecoration(
-                  color: accent.withValues(alpha: 0.22),
-                  borderRadius: BorderRadius.circular(AppRadius.medium),
-                  border: Border.all(color: accent.withValues(alpha: 0.32)),
-                ),
-                child: Icon(
-                  icon,
-                  color: scheme.onPrimary,
-                  size: iconSize * 0.5,
+              // Motif décoratif — cercles concentriques, très discrets.
+              Positioned(
+                top: -34,
+                right: -26,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 118,
+                    height: 118,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.07),
+                        width: 14,
+                      ),
+                    ),
+                  ),
                 ),
               ),
-              SizedBox(width: compact ? 13 : 16),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      eyebrow.toUpperCase(),
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: scheme.onPrimary.withValues(alpha: 0.76),
-                        fontWeight: FontWeight.w700,
-                        letterSpacing: 1.1,
-                      ),
+              Positioned(
+                bottom: -52,
+                right: 46,
+                child: IgnorePointer(
+                  child: Container(
+                    width: 96,
+                    height: 96,
+                    decoration: BoxDecoration(
+                      shape: BoxShape.circle,
+                      color: accent.withValues(alpha: 0.22),
                     ),
-                    const SizedBox(height: 5),
-                    Text(
-                      title,
-                      style: AppTextStyles.headlineSmall.copyWith(
-                        color: scheme.onPrimary,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                    const SizedBox(height: 6),
-                    Text(
-                      description,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: scheme.onPrimary.withValues(alpha: 0.88),
-                        height: 1.45,
-                      ),
-                    ),
-                    if (trailing != null) ...[
-                      const SizedBox(height: 14),
-                      trailing!,
-                    ],
-                  ],
+                  ),
                 ),
+              ),
+              Row(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Container(
+                    width: iconSize,
+                    height: iconSize,
+                    decoration: BoxDecoration(
+                      color: Colors.white.withValues(alpha: 0.14),
+                      borderRadius: BorderRadius.circular(AppRadius.medium),
+                      border: Border.all(
+                        color: Colors.white.withValues(alpha: 0.20),
+                      ),
+                    ),
+                    child: Icon(
+                      icon,
+                      color: Colors.white,
+                      size: iconSize * 0.5,
+                    ),
+                  ),
+                  SizedBox(width: compact ? 13 : 16),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          eyebrow.toUpperCase(),
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: Colors.white.withValues(alpha: 0.76),
+                            fontWeight: FontWeight.w700,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        const SizedBox(height: 5),
+                        Text(
+                          title,
+                          style: AppTextStyles.headlineSmall.copyWith(
+                            color: Colors.white,
+                            fontWeight: FontWeight.w700,
+                          ),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          description,
+                          style: AppTextStyles.bodySmall.copyWith(
+                            color: Colors.white.withValues(alpha: 0.86),
+                            height: 1.45,
+                          ),
+                        ),
+                        if (trailing != null) ...[
+                          const SizedBox(height: 14),
+                          trailing!,
+                        ],
+                      ],
+                    ),
+                  ),
+                ],
               ),
             ],
           ),
@@ -156,12 +206,17 @@ class AppSectionHeading extends StatelessWidget {
     return Row(
       crossAxisAlignment: CrossAxisAlignment.end,
       children: [
+        // Repère visuel : barre dégradée indigo → violet.
         Container(
           width: 4,
           height: subtitle == null ? 22 : 38,
           decoration: BoxDecoration(
-            color: scheme.primary,
-            borderRadius: BorderRadius.circular(AppRadius.circular),
+            gradient: LinearGradient(
+              begin: Alignment.topCenter,
+              end: Alignment.bottomCenter,
+              colors: [scheme.primary, scheme.secondary],
+            ),
+            borderRadius: BorderRadius.circular(AppRadius.pill),
           ),
         ),
         const SizedBox(width: 10),
@@ -172,7 +227,12 @@ class AppSectionHeading extends StatelessWidget {
               Text(title, style: AppTextStyles.headlineSmall),
               if (subtitle != null) ...[
                 const SizedBox(height: 3),
-                Text(subtitle!, style: AppTextStyles.bodySmall),
+                Text(
+                  subtitle!,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: context.colors.textTertiary,
+                  ),
+                ),
               ],
             ],
           ),

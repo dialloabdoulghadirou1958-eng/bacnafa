@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import 'package:go_router/go_router.dart';
-import 'theme/app_theme.dart';
 import '../../core/widgets/app_bottom_navigation.dart';
 
-/// Mobile-first shell: the bottom navigation is always present, exactly as
-/// on a phone. L'application cible Android/iOS ; le contenu reste simplement
-/// centré (maxWidth) sur les grands écrans via AppResponsiveContent.
+/// Shell mobile-first : la barre de navigation est toujours présente, comme
+/// sur un téléphone. Le contenu est simplement centré (maxWidth) sur les
+/// grands écrans via AppResponsiveContent.
 class MainScaffold extends StatelessWidget {
   final StatefulNavigationShell navigationShell;
 
@@ -14,8 +13,27 @@ class MainScaffold extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.lightStatusBar,
+      value: isDark
+          ? SystemUiOverlayStyle.light.copyWith(
+              systemNavigationBarColor: Theme.of(
+                context,
+              ).colorScheme.surfaceContainerLow,
+              systemNavigationBarIconBrightness: Brightness.light,
+              systemNavigationBarDividerColor: Theme.of(
+                context,
+              ).colorScheme.outlineVariant,
+            )
+          : SystemUiOverlayStyle.dark.copyWith(
+              systemNavigationBarColor: Theme.of(
+                context,
+              ).colorScheme.surfaceContainerLow,
+              systemNavigationBarIconBrightness: Brightness.dark,
+              systemNavigationBarDividerColor: Theme.of(
+                context,
+              ).colorScheme.outlineVariant,
+            ),
       child: Scaffold(
         body: navigationShell,
         bottomNavigationBar: AppBottomNavigation(

@@ -115,29 +115,36 @@ class _YearCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return AppCardPremium(
       onTap: onTap,
       padding: const EdgeInsets.all(16),
       child: Row(
         children: [
+          // Numéral géant — identité typographique Outfit.
           Container(
-            width: 50,
-            height: 50,
+            width: 76,
+            height: 62,
+            alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: isCurrent
-                    ? [AppColors.primary, AppColors.secondary]
-                    : [
-                        AppColors.surfaceContainer,
-                        AppColors.surfaceContainerHigh,
-                      ],
-              ),
+              gradient: isCurrent
+                  ? const LinearGradient(
+                      begin: Alignment.topLeft,
+                      end: Alignment.bottomRight,
+                      colors: [AppColors.primary, AppColors.secondary],
+                    )
+                  : null,
+              color: isCurrent ? null : palette.surfaceContainer,
               borderRadius: BorderRadius.circular(AppRadius.medium),
             ),
-            child: Icon(
-              Icons.school_rounded,
-              color: isCurrent ? Colors.white : AppColors.primary,
-              size: 25,
+            child: Text(
+              '${year.year}',
+              style: AppTextStyles.headlineSmall.copyWith(
+                color: isCurrent ? Colors.white : palette.textSecondary,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 0.2,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
             ),
           ),
           const SizedBox(width: 14),
@@ -149,21 +156,33 @@ class _YearCard extends StatelessWidget {
                 Text(
                   'BAC ${year.year}',
                   style: AppTextStyles.titleLarge.copyWith(
-                    fontWeight: FontWeight.w800,
+                    fontWeight: FontWeight.w700,
                   ),
                 ),
                 const SizedBox(height: 4),
                 Text(
                   isCurrent ? 'Ton année cible' : 'Voir les épreuves',
-                  style: AppTextStyles.bodySmall,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: palette.textTertiary,
+                  ),
                 ),
               ],
             ),
           ),
-          Icon(
-            Icons.arrow_forward_rounded,
-            color: isCurrent ? AppColors.primary : AppColors.textTertiary,
-            size: 20,
+          Container(
+            width: 34,
+            height: 34,
+            decoration: BoxDecoration(
+              color: isCurrent
+                  ? AppColors.primary.withValues(alpha: 0.10)
+                  : palette.surfaceContainer,
+              shape: BoxShape.circle,
+            ),
+            child: Icon(
+              Icons.arrow_forward_rounded,
+              color: isCurrent ? AppColors.primary : palette.textTertiary,
+              size: 18,
+            ),
           ),
         ],
       ),
@@ -210,26 +229,37 @@ class _SubjectsError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const Icon(
-              Icons.cloud_off_rounded,
-              color: AppColors.error,
-              size: 44,
+            Container(
+              width: 64,
+              height: 64,
+              decoration: BoxDecoration(
+                color: AppColors.errorContainer,
+                borderRadius: BorderRadius.circular(20),
+              ),
+              child: const Icon(
+                Icons.cloud_off_rounded,
+                color: AppColors.error,
+                size: 30,
+              ),
             ),
-            const SizedBox(height: 12),
+            const SizedBox(height: 14),
             Text(
               'Impossible de charger les sujets',
               style: AppTextStyles.titleMedium,
             ),
-            const SizedBox(height: 4),
+            const SizedBox(height: 6),
             Text(
-              message,
-              style: AppTextStyles.bodySmall,
+              'Vérifie ta connexion puis réessaie. Les sujets déjà consultés restent dans ta bibliothèque.',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: palette.textTertiary,
+              ),
               textAlign: TextAlign.center,
             ),
           ],

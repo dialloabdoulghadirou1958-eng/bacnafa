@@ -11,7 +11,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.calculate_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/math.svg',
-      accentColor: Color(0xFF176B5B),
+      accentColor: Color(0xFF4F46E5),
     ),
     const Subject(
       id: 'sub_2',
@@ -20,7 +20,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.science_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/physique.svg',
-      accentColor: Color(0xFF3D7A93),
+      accentColor: Color(0xFF0891B2),
     ),
     const Subject(
       id: 'sub_3',
@@ -29,7 +29,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.biotech_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/svt.svg',
-      accentColor: Color(0xFF16856B),
+      accentColor: Color(0xFF059669),
     ),
     const Subject(
       id: 'sub_4',
@@ -38,7 +38,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.menu_book_rounded,
       category: 'Lettres',
       svgAsset: 'assets/subjects/philosophie.svg',
-      accentColor: Color(0xFFD69A2D),
+      accentColor: Color(0xFF7C3AED),
     ),
     const Subject(
       id: 'sub_5',
@@ -47,7 +47,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.translate_rounded,
       category: 'Lettres',
       svgAsset: 'assets/subjects/francais.svg',
-      accentColor: Color(0xFFD65A5A),
+      accentColor: Color(0xFFE11D48),
     ),
     const Subject(
       id: 'sub_6',
@@ -56,7 +56,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.language_rounded,
       category: 'Lettres',
       svgAsset: 'assets/subjects/anglais.svg',
-      accentColor: Color(0xFF6C7F54),
+      accentColor: Color(0xFF0D9488),
     ),
     const Subject(
       id: 'sub_7',
@@ -65,7 +65,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.public_rounded,
       category: 'Sciences Humaines',
       svgAsset: 'assets/subjects/histoire.svg',
-      accentColor: Color(0xFFC78A1B),
+      accentColor: Color(0xFFD97706),
     ),
   ];
 

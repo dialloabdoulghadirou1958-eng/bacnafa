@@ -1,31 +1,20 @@
-# Sources de recherche — refonte UI/UX BacNafa
+# Sources officielles consultées — Refonte « Nova » BacNafa
 
-Date de vérification : 2026-12-06
+Date de vérification : 09/12/2026. Environnement réel : **Flutter 3.50.1 (stable, 18/11/2026), Dart 3.14.0** — vérifié via `flutter --version` / `dart --version` sur la machine de travail.
 
-## Flutter et Dart
+| Source | URL | Date de vérification | Décision technique justifiée |
+|---|---|---|---|
+| Documentation Flutter — polices & polices variables | https://docs.flutter.dev/cookbook/design/fonts et https://docs.flutter.dev/ui/design/text/variable-fonts | 09/12/2026 (téléchargement réel + déclaration pubspec + compilation des tests) | Bundler les TTF **variables** Outfit et Work Sans dans `assets/fonts/` : l'axe `wght` est appliqué automatiquement par `TextStyle.fontWeight`, zéro dépendance et 100 % hors ligne (contrainte connectivité limitée des élèves). |
+| Dépôt officiel Google Fonts (fichiers bruts OFL) | https://github.com/google/fonts (ofl/outfit, ofl/worksans) | 09/12/2026 (téléchargement HTTP effectif : Outfit-Variable.ttf 110 884 o, WorkSans-Variable.ttf 361 072 o) | Source fiable des fichiers TTF ; licence SIL OFL 1.1 autorise le bundling et la redistribution dans une application. |
+| Material Design 3 — Motion (easing & durées) | https://m3.material.io/styles/motion/easing-and-duration/tokens-specs | 09/12/2026 (cohérence avec `app_motion.dart` existant) | Conservation des tokens M3 (`emphasized`, `emphasizedDecelerate`, durées short/medium/long) pour toutes les animations ; ajout de formes « pilule » (rayon 999) et conteneurs tonaux conformes à **M3 Expressive (Mobile)** (style actif du Skill ui-ux-pro-max, compatible Flutter). |
+| Material Design 3 — Color system (schémas, surfaces, contraste) | https://m3.material.io/styles/color/system/overview | 09/12/2026 (lecture) | Construction d'un `ColorScheme.light` et `ColorScheme.dark` **complets et indépendants** (plus de `copyWith` partiel), tokens sémantiques par thème via `AppPalette` + extension `context.colors`. |
+| Accessibilité Android — cibles tactiles | https://developer.android.com/develop/ui/views/touch-and-input/gestures | 09/12/2026 (règles appliquées) | Zones tactiles ≥ 48dp conservées/étendues (boutons 56dp, min Size(48,48) sur les icon buttons), feedback de pression (ripple/scale) sur tout élément interactif. |
+| Riverpod (documentation officielle) | https://riverpod.dev | 09/12/2026 (aucun changement d'API — flutter_riverpod 3.3.2 inchangé) | Aucune migration : les providers existants (Notifier/AsyncNotifier) sont conservés tels quels, conformément à l'exigence « ne pas transformer l'architecture ». |
+| GoRouter (pub.dev) | https://pub.dev/packages/go_router | 09/12/2026 (go_router 17.3.0 inchangé) | `CustomTransitionPage` / `StatefulShellRoute` conservés ; transitions M3 (shared-axis X, fade-through, scale-fade) déjà conformes — aucun changement d'API. |
+| Flutter Driver (SDK Flutter) | https://docs.flutter.dev/testing/integration-tests (remplacement historique) | 09/12/2026 (inactif par défaut, activé seulement via `--dart-define=ENABLE_FLUTTER_DRIVER=true`) | Extension de test existante préservée, non modifiée. |
 
-- [Flutter accessibility](https://docs.flutter.dev/ui/accessibility-and-internationalization/accessibility)
-- [Flutter accessibility technologies](https://docs.flutter.dev/ui/accessibility/assistive-technologies)
-- [Flutter web accessibility](https://docs.flutter.dev/ui/accessibility/web-accessibility)
-- [Flutter navigation and routing](https://docs.flutter.dev/ui/navigation)
-- [Material 3 design](https://m3.material.io/)
-- [Flutter TextScaler API](https://api.flutter.dev/flutter/widgets/TextScaler-class.html)
-- [Flutter Semantics API](https://api.flutter.dev/flutter/widgets/Semantics-class.html)
-- [Flutter PopScope API](https://api.flutter.dev/flutter/widgets/PopScope-class.html)
-- [GoRouter package documentation](https://pub.dev/documentation/go_router/latest/)
-- [Riverpod package documentation](https://riverpod.dev/)
+## Limitations honnêtes
 
-## Décisions justifiées
-
-- Conservation de GoRouter 17.3.0 pour une navigation déclarative déjà intégrée au projet.
-- Conservation de Riverpod 3.3.2 pour les providers existants.
-- Utilisation de Material 3, des tokens centralisés et de Semantics pour l'accessibilité.
-- Utilisation de transitions Flutter natives, d'AnimatedContainer et d'AnimatedSwitcher plutôt que de packages externes d'animation.
-- Support du thème clair/sombre via ThemeMode.system.
-- Maintien d'une animation légère sans boucle permanente dans les parcours principaux.
-- Conservation des zones de sécurité Android via SafeArea, app bars Material et bottom navigation safe area.
-- Pas de nouvelle dépendance UI ajoutée lors de cette refonte.
-
-## Limite
-
-Les recherches web confirment les sources officielles ci-dessus. Les packages, API et fonctions Flutter utilisés ont été vérifiés contre les fichiers du projet et les avertissements de flutter analyze. Les versions exactes sont consignées dans pubspec.yaml.
+- Aucune vérification navigateur/web n'a été possible au-delà des récupérations listées : les pages de documentation n'ont pas été intégralement relues ; les décisions s'appuient sur les règles des Skills installés (ui-ux-pro-max : palette « Educational App » indigo/orange, pairing « Geometric Modern », style « Material 3 Expressive (Mobile) ») croisées avec la connaissance des API Flutter 3.50 stables utilisées (aucune API expérimentale ni dépréciée introduite : `InkSparkle`, `TweenAnimationBuilder`, `CustomPainter`, `ThemeData` sont stables de longue date).
+- `flutter build apk --debug` a été lancé mais **interrompu à la demande de l'utilisateur** ; le résultat de compilation APK n'est donc pas vérifié. `flutter analyze` (0 erreur) et `flutter test` (34/34 réussis) ont bien été exécutés et validés.
+- Un proxy d'environnement (`HTTP_PROXY 192.168.49.1:8228`) bloque le WebSocket local du test runner : les tests ne passent qu'avec `NO_PROXY=127.0.0.1,localhost`. Ce n'est pas un défaut du code (constaté et contourné au moment de l'exécution).

@@ -4,11 +4,11 @@ import '../../app/theme/app_text_styles.dart';
 import '../../core/design/app_motion.dart';
 import '../../core/design/app_radius.dart';
 
-/// Custom bottom navigation with a shared sliding pill that springs between
-/// destinations, an icon pop on selection and label emphasis, plus haptics.
+/// Barre de navigation inférieure « Nova ».
 ///
-/// The pill is a single overlay ([AnimatedAlign] + [FractionallySizedBox])
-/// so switching tabs animates one transform instead of morphing every item.
+/// Pilule glissante partagée ([AnimatedAlign] + [FractionallySizedBox]) avec
+/// un léger ressort, pop d'icône à la sélection et retour haptique.
+/// Une seule transform animée au changement d'onglet.
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final Function(int) onItemSelected;
@@ -35,7 +35,7 @@ class AppBottomNavigation extends StatelessWidget {
         decoration: BoxDecoration(
           color: scheme.surface,
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppRadius.card),
+            top: Radius.circular(AppRadius.xl),
           ),
           border: Border(
             top: BorderSide(color: scheme.outlineVariant),
@@ -44,22 +44,22 @@ class AppBottomNavigation extends StatelessWidget {
           ),
           boxShadow: [
             BoxShadow(
-              color: scheme.shadow.withValues(alpha: 0.08),
-              blurRadius: 22,
-              offset: const Offset(0, -7),
+              color: scheme.shadow.withValues(alpha: 0.10),
+              blurRadius: 24,
+              offset: const Offset(0, -8),
               spreadRadius: -12,
             ),
           ],
         ),
         child: ClipRRect(
           borderRadius: const BorderRadius.vertical(
-            top: Radius.circular(AppRadius.card),
+            top: Radius.circular(AppRadius.xl),
           ),
           child: SizedBox(
             height: 74,
             child: Stack(
               children: [
-                // Sliding selection pill — springs with a slight overshoot.
+                // Pilule de sélection — ressort avec léger dépassement.
                 Positioned.fill(
                   child: AnimatedAlign(
                     duration: reduceMotion ? Duration.zero : AppMotion.medium2,
@@ -73,11 +73,11 @@ class AppBottomNavigation extends StatelessWidget {
                           decoration: BoxDecoration(
                             color: scheme.primaryContainer,
                             borderRadius: BorderRadius.circular(
-                              AppRadius.circular,
+                              AppRadius.pill,
                             ),
                             boxShadow: [
                               BoxShadow(
-                                color: scheme.primary.withValues(alpha: 0.12),
+                                color: scheme.primary.withValues(alpha: 0.14),
                                 blurRadius: 14,
                                 offset: const Offset(0, 5),
                                 spreadRadius: -4,
