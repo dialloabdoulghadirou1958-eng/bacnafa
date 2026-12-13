@@ -1,20 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
-import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_motion.dart';
 import 'package:bac_nafa/core/services/exam_actions.dart';
-import 'package:bac_nafa/core/widgets/app_animations.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
+import 'package:bac_nafa/core/widgets/app_headers.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
-import 'package:bac_nafa/core/widgets/app_skeleton.dart';
-import 'package:bac_nafa/features/exam_viewer/models/exam_content.dart';
+import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/exam_viewer/presentation/widgets/exam_widgets.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:bac_nafa/features/exam_viewer/providers/exam_providers.dart';
 
+/// Lecteur d'épreuve : lecture confortable, exercice par exercice.
+/// Le sujet est ajouté à l'historique à l'ouverture, l'étoile met en favori.
 class ExamViewerPage extends ConsumerStatefulWidget {
   final String examId;
+
   const ExamViewerPage({super.key, required this.examId});
 
   @override
@@ -52,7 +53,6 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
     return Scaffold(
       appBar: AppBar(
         title: const Text('Sujet'),
-        scrolledUnderElevation: 1,
         actions: [
           _FavoriteButton(
             isFavorite: isFavorite,
@@ -65,45 +65,16 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
               }
             },
           ),
+          const SizedBox(width: 6),
         ],
       ),
       body: examAsync.when(
         data: (exam) {
           if (exam == null) {
-            final palette = context.colors;
-            return Center(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Container(
-                    width: 72,
-                    height: 72,
-                    decoration: BoxDecoration(
-                      color: palette.surfaceContainer,
-                      borderRadius: BorderRadius.circular(24),
-                    ),
-                    child: Icon(
-                      Icons.search_off_rounded,
-                      color: palette.textTertiary,
-                      size: 34,
-                    ),
-                  ),
-                  const SizedBox(height: 14),
-                  Text(
-                    'Sujet non trouvé',
-                    style: AppTextStyles.titleMedium.copyWith(
-                      color: palette.textSecondary,
-                    ),
-                  ),
-                  const SizedBox(height: 6),
-                  Text(
-                    'Ce sujet n’est plus disponible dans la bibliothèque.',
-                    style: AppTextStyles.bodySmall.copyWith(
-                      color: palette.textTertiary,
-                    ),
-                  ),
-                ],
-              ),
+            return const AppEmptyState(
+              icon: Icons.search_off_rounded,
+              title: 'Sujet non trouvé',
+              message: 'Ce sujet n’est plus disponible dans la bibliothèque.',
             );
           }
 
@@ -121,19 +92,17 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
                       title: exam.subjectName,
                       description:
                           'Prends le temps de lire chaque partie et avance exercice par exercice.',
-                      icon: Icons.auto_stories_rounded,
-                      accent: AppColors.secondary,
-                      trailing: _ExamContext(exam: exam),
+                      icon: Icons.menu_book_rounded,
                     ).withStaggeredEntrance(index: 0),
-                    const SizedBox(height: 20),
+                    const SizedBox(height: 16),
                     ExamHeaderCard(exam: exam).withStaggeredEntrance(index: 1),
-                    const SizedBox(height: 26),
+                    const SizedBox(height: 24),
                     AppSectionHeading(
                       title: 'Énoncé du sujet',
                       subtitle:
                           '${exam.sections.length} partie${exam.sections.length > 1 ? 's' : ''} à parcourir',
                     ).withStaggeredEntrance(index: 2),
-                    const SizedBox(height: 14),
+                    const SizedBox(height: 12),
                     ...exam.sections.indexed.map(
                       (record) => Padding(
                         padding: const EdgeInsets.only(bottom: 16),
@@ -152,19 +121,10 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
           padding: EdgeInsets.all(16),
           child: AppSkeletonList(itemCount: 4),
         ),
-        error: (err, _) => Center(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              const Icon(Icons.error_outline, color: AppColors.error, size: 48),
-              const SizedBox(height: 12),
-              Text(
-                '$err',
-                style: AppTextStyles.bodyMedium,
-                textAlign: TextAlign.center,
-              ),
-            ],
-          ),
+        error: (err, _) => AppErrorState(
+          title: 'Impossible de charger le sujet',
+          message: 'Vérifie ta connexion puis réessaie.',
+          onRetry: () => ref.invalidate(examContentProvider(widget.examId)),
         ),
       ),
     );
@@ -175,19 +135,22 @@ class _FavoriteButton extends StatefulWidget {
   final bool isFavorite;
   final Future<void> Function() onPressed;
 
-  const _FavoriteButton({required this.isFavorite, required this.onPressed});
+  const _FavoriteButton({
+    required this.isFavorite,
+    required this.onPressed,
+  });
 
   @override
   State<_FavoriteButton> createState() => _FavoriteButtonState();
 }
 
 class _FavoriteButtonState extends State<_FavoriteButton> {
-  bool _pressed = false;
   bool _burst = false;
 
   @override
   Widget build(BuildContext context) {
-    // Remember the last state so the burst only fires on the activate edge.
+    final palette = context.colors;
+    // Mémorise l'état pour ne déclencher la particule qu'au bord activant.
     final becameFavorite = widget.isFavorite != _burst && widget.isFavorite;
     if (widget.isFavorite != _burst) {
       WidgetsBinding.instance.addPostFrameCallback((_) {
@@ -204,7 +167,7 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
             child: Center(
               child: AppParticleBurst(
                 trigger: becameFavorite,
-                color: AppColors.warning,
+                color: palette.star,
                 size: 72,
               ),
             ),
@@ -212,34 +175,24 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
         ),
         IconButton(
           onPressed: () {
-            if (!widget.isFavorite) {
-              HapticFeedback.mediumImpact();
-            }
-            setState(() => _pressed = true);
-            widget.onPressed().whenComplete(() {
-              if (mounted) setState(() => _pressed = false);
-            });
+            if (!widget.isFavorite) HapticFeedback.mediumImpact();
+            widget.onPressed();
           },
-          icon: AnimatedScale(
-            scale: _pressed ? 1.0 : 1,
-            duration: AppMotion.short4,
-            curve: AppMotion.emphasizedDecelerate,
-            child: AnimatedSwitcher(
-              duration: AppMotion.medium2,
-              switchInCurve: AppMotion.bouncy,
-              transitionBuilder: (child, animation) => ScaleTransition(
-                scale: animation,
-                child: FadeTransition(opacity: animation, child: child),
-              ),
-              child: Icon(
-                widget.isFavorite
-                    ? Icons.star_rounded
-                    : Icons.star_outline_rounded,
-                key: ValueKey(widget.isFavorite),
-                color: widget.isFavorite
-                    ? AppColors.warning
-                    : AppColors.textSecondary,
-              ),
+          icon: AnimatedSwitcher(
+            duration: MediaQuery.of(context).disableAnimations
+                ? Duration.zero
+                : AppMotion.base,
+            switchInCurve: AppMotion.bouncy,
+            transitionBuilder: (child, animation) => ScaleTransition(
+              scale: animation,
+              child: FadeTransition(opacity: animation, child: child),
+            ),
+            child: Icon(
+              widget.isFavorite
+                  ? Icons.star_rounded
+                  : Icons.star_outline_rounded,
+              key: ValueKey(widget.isFavorite),
+              color: widget.isFavorite ? palette.star : palette.textSecondary,
             ),
           ),
           tooltip: widget.isFavorite
@@ -247,38 +200,6 @@ class _FavoriteButtonState extends State<_FavoriteButton> {
               : 'Ajouter aux favoris',
         ),
       ],
-    );
-  }
-}
-
-class _ExamContext extends StatelessWidget {
-  final ExamContent exam;
-
-  const _ExamContext({required this.exam});
-
-  @override
-  Widget build(BuildContext context) {
-    return Wrap(
-      spacing: 6,
-      runSpacing: 6,
-      children: [exam.year, exam.session]
-          .map(
-            (label) => Container(
-              padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.14),
-                borderRadius: BorderRadius.circular(9),
-              ),
-              child: Text(
-                label,
-                style: AppTextStyles.labelSmall.copyWith(
-                  color: Colors.white,
-                  fontWeight: FontWeight.w700,
-                ),
-              ),
-            ),
-          )
-          .toList(),
     );
   }
 }

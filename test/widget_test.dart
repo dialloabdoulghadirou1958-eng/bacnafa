@@ -6,7 +6,7 @@
 // tree, read text, and verify that the values of widget properties are correct.
 
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
-import 'package:bac_nafa/core/widgets/app_primary_button.dart';
+import 'package:bac_nafa/core/widgets/app_button.dart';
 import 'package:flutter/gestures.dart';
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_test/flutter_test.dart';

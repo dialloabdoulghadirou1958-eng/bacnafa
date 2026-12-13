@@ -1,23 +1,22 @@
+/// BacNafa « Émeraude » — dimensions structurelles.
 class AppDimensions {
   AppDimensions._();
 
-  static const double buttonHeight = 56.0;
-  static const double buttonMinWidth = 120.0;
-  static const double inputHeight = 56.0;
+  /// Zone tactile minimale Android.
+  static const double touchTarget = 48;
 
-  static const double iconSmall = 20.0;
-  static const double iconMedium = 24.0;
-  static const double iconLarge = 32.0;
-  static const double iconXLarge = 48.0;
+  /// Hauteur des champs de saisie.
+  static const double fieldHeight = 54;
 
-  static const double avatarSmall = 40.0;
-  static const double avatarMedium = 56.0;
-  static const double avatarLarge = 80.0;
-  static const double avatarXLarge = 100.0;
+  /// Hauteur de la barre de navigation inférieure.
+  static const double navHeight = 68;
 
-  static const double cardMinHeight = 120.0;
+  /// Largeur maximale du contenu sur grands écrans.
+  static const double contentMaxWidth = 620;
 
-  static const double strokeThin = 1.0;
-  static const double strokeDefault = 1.5;
-  static const double strokeThick = 2.0;
+  /// Largeur maximale des formulaires.
+  static const double formMaxWidth = 520;
+
+  /// Padding horizontal standard d'une page.
+  static const double pagePadding = 20;
 }

@@ -11,7 +11,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.calculate_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/math.svg',
-      accentColor: Color(0xFF4F46E5),
+      accentColor: Color(0xFF0F766E),
     ),
     const Subject(
       id: 'sub_2',
@@ -29,7 +29,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.biotech_rounded,
       category: 'Sciences',
       svgAsset: 'assets/subjects/svt.svg',
-      accentColor: Color(0xFF059669),
+      accentColor: Color(0xFF16A34A),
     ),
     const Subject(
       id: 'sub_4',
@@ -56,7 +56,7 @@ class MockSubjectRepository implements SubjectRepository {
       icon: Icons.language_rounded,
       category: 'Lettres',
       svgAsset: 'assets/subjects/anglais.svg',
-      accentColor: Color(0xFF0D9488),
+      accentColor: Color(0xFF2563EB),
     ),
     const Subject(
       id: 'sub_7',

@@ -2,146 +2,150 @@ import 'package:material_ui/material_ui.dart';
 import 'package:go_router/go_router.dart';
 import 'app_motion.dart';
 
-/// Page transitions built on the Material 3 motion spec.
+/// BacNafa « Émeraude » — transitions de navigation.
 ///
-/// - Entering elements use [AppMotion.emphasizedDecelerate] (fast start,
-///   gentle rest) so pages "arrive".
-/// - Exiting elements use [AppMotion.emphasizedAccelerate] so they leave
-///   quickly without stealing attention.
-/// - Forward navigation slides with a subtle parallax on the covered page.
+/// Vocabulaire :
+///   - fadeThrough : changement de niveau (onglets, entrée principale).
+///   - slideFromRight : progression dans un parcours (drill-down).
+///   - slideUp : ouverture d'un flux immersif (formulaire).
+///   - scaleFade : lancement / retour au hub.
 class AppPageTransitions {
   AppPageTransitions._();
 
-  static CustomTransitionPage<T> fade<T>({
+  static CustomTransitionPage<void> _page({
     required Widget child,
     required GoRouterState state,
+    required Widget Function(
+      BuildContext,
+      Animation<double>,
+      Animation<double>,
+      Widget,
+    )
+    builder,
+    LocalKey? key,
   }) {
-    return CustomTransitionPage<T>(
-      key: state.pageKey,
+    return CustomTransitionPage<void>(
+      key: key,
       child: child,
-      transitionDuration: AppMotion.medium2,
-      reverseTransitionDuration: AppMotion.short4,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        return FadeTransition(opacity: animation, child: child);
-      },
+      transitionsBuilder:
+          (
+            BuildContext context,
+            Animation<double> animation,
+            Animation<double> secondaryAnimation,
+            Widget child,
+          ) => builder(context, animation, secondaryAnimation, child),
+      transitionDuration: AppMotion.base,
+      reverseTransitionDuration: AppMotion.fast,
     );
   }
 
-  /// M3 fade-through: the outgoing page fades out and zooms slightly while
-  /// the incoming page fades in from a small scale.
-  static CustomTransitionPage<T> fadeThrough<T>({
+  /// Entrée principale : léger zoom arrière + fondu.
+  static CustomTransitionPage<void> scaleFade({
     required Widget child,
     required GoRouterState state,
   }) {
-    return CustomTransitionPage<T>(
-      key: state.pageKey,
+    return _page(
       child: child,
-      transitionDuration: AppMotion.medium4,
-      reverseTransitionDuration: AppMotion.medium4,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final fadeIn = CurvedAnimation(
+      state: state,
+      builder: (context, animation, secondary, child) {
+        final curved = CurvedAnimation(
           parent: animation,
-          curve: const Interval(0.35, 1, curve: AppMotion.emphasizedDecelerate),
+          curve: AppMotion.emphasizedDecelerate,
         );
-        final zoomIn = Tween<double>(begin: 0.92, end: 1.0).animate(fadeIn);
         return FadeTransition(
-          opacity: fadeIn,
-          child: ScaleTransition(scale: zoomIn, child: child),
+          opacity: curved,
+          child: ScaleTransition(
+            scale: Tween<double>(begin: 0.96, end: 1.0).animate(curved),
+            child: child,
+          ),
         );
       },
     );
   }
 
-  static CustomTransitionPage<T> slideUp<T>({
+  /// Changement de niveau : fondu + micro-curseur vertical.
+  static CustomTransitionPage<void> fadeThrough({
     required Widget child,
     required GoRouterState state,
   }) {
-    return CustomTransitionPage<T>(
-      key: state.pageKey,
+    return _page(
       child: child,
-      transitionDuration: AppMotion.medium4,
-      reverseTransitionDuration: AppMotion.medium2,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final slide =
-            Tween<Offset>(
-              begin: const Offset(0, 0.10),
-              end: Offset.zero,
-            ).animate(
-              CurvedAnimation(
-                parent: animation,
-                curve: AppMotion.emphasizedDecelerate,
-              ),
-            );
+      state: state,
+      builder: (context, animation, secondary, child) {
+        final inCurve = CurvedAnimation(
+          parent: animation,
+          curve: const Interval(0.2, 1, curve: AppMotion.standardDecelerate),
+        );
         return FadeTransition(
-          opacity: animation,
-          child: SlideTransition(position: slide, child: child),
+          opacity: inCurve,
+          child: SlideTransition(
+            position: Tween<Offset>(
+              begin: const Offset(0, 0.015),
+              end: Offset.zero,
+            ).animate(inCurve),
+            child: child,
+          ),
         );
       },
     );
   }
 
-  /// M3 shared-axis X: the new page slides in from the right while the
-  /// covered page parallaxes slightly to the left.
-  static CustomTransitionPage<T> slideFromRight<T>({
+  /// Drill-down : la page arrive de la droite.
+  static CustomTransitionPage<void> slideFromRight({
     required Widget child,
     required GoRouterState state,
   }) {
-    return CustomTransitionPage<T>(
-      key: state.pageKey,
+    return _page(
       child: child,
-      transitionDuration: AppMotion.medium4,
-      reverseTransitionDuration: AppMotion.medium2,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final slideIn =
-            Tween<Offset>(
-              begin: const Offset(0.12, 0),
-              end: Offset.zero,
-            ).animate(
-              CurvedAnimation(
-                parent: animation,
-                curve: AppMotion.emphasizedDecelerate,
-              ),
-            );
-        final parallax =
-            Tween<Offset>(
-              begin: Offset.zero,
-              end: const Offset(-0.05, 0),
-            ).animate(
-              CurvedAnimation(
-                parent: secondaryAnimation,
-                curve: AppMotion.emphasized,
-              ),
-            );
+      state: state,
+      builder: (context, animation, secondary, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: AppMotion.emphasizedDecelerate,
+        );
+        final parallax = CurvedAnimation(
+          parent: secondary,
+          curve: AppMotion.standardDecelerate,
+        );
         return SlideTransition(
-          position: parallax,
-          child: FadeTransition(
-            opacity: animation,
-            child: SlideTransition(position: slideIn, child: child),
+          position: Tween<Offset>(
+            begin: const Offset(0.12, 0),
+            end: Offset.zero,
+          ).animate(curved),
+          child: SlideTransition(
+            // La page couverte glisse légèrement vers la gauche pendant
+            // l'arrivée de la nouvelle (parallaxe). À l'entrée, secondary vaut
+            // zéro : la page courante reste exactement en place.
+            position: Tween<Offset>(
+              begin: Offset.zero,
+              end: const Offset(-0.08, 0),
+            ).animate(parallax),
+            child: FadeTransition(opacity: curved, child: child),
           ),
         );
       },
     );
   }
 
-  static CustomTransitionPage<T> scaleFade<T>({
+  /// Flux modal : la page monte du bas.
+  static CustomTransitionPage<void> slideUp({
     required Widget child,
     required GoRouterState state,
   }) {
-    return CustomTransitionPage<T>(
-      key: state.pageKey,
+    return _page(
       child: child,
-      transitionDuration: AppMotion.medium3,
-      reverseTransitionDuration: AppMotion.medium2,
-      transitionsBuilder: (context, animation, secondaryAnimation, child) {
-        final scale = Tween<double>(begin: 0.94, end: 1.0).animate(
-          CurvedAnimation(
-            parent: animation,
-            curve: AppMotion.emphasizedDecelerate,
-          ),
+      state: state,
+      builder: (context, animation, secondary, child) {
+        final curved = CurvedAnimation(
+          parent: animation,
+          curve: AppMotion.emphasizedDecelerate,
         );
-        return FadeTransition(
-          opacity: animation,
-          child: ScaleTransition(scale: scale, child: child),
+        return SlideTransition(
+          position: Tween<Offset>(
+            begin: const Offset(0, 0.08),
+            end: Offset.zero,
+          ).animate(curved),
+          child: FadeTransition(opacity: curved, child: child),
         );
       },
     );

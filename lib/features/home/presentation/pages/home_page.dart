@@ -9,13 +9,19 @@ import 'package:bac_nafa/core/design/app_borders.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/models/subject.dart';
-import 'package:bac_nafa/core/providers/mock_providers.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
+import 'package:bac_nafa/core/providers/mock_providers.dart';
 import 'package:bac_nafa/core/services/library_counts.dart';
+import 'package:bac_nafa/core/widgets/app_backdrop.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
+import 'package:bac_nafa/core/widgets/app_headers.dart';
+import 'package:bac_nafa/core/widgets/app_progress.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
+import 'package:bac_nafa/core/widgets/app_states.dart';
 
+/// Accueil — la mission de BacNafa en un écran : reprendre ses révisions,
+/// accéder aux matières, retrouver ses favoris, suivre sa progression.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -23,14 +29,21 @@ class HomePage extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final userAsync = ref.watch(currentUserProvider);
     return userAsync.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (_, _) =>
-          const Scaffold(body: Center(child: Text('Profil indisponible'))),
+      loading: () => const Scaffold(body: Center(child: AppLaunchLoader())),
+      error: (_, _) => const Scaffold(
+        body: AppErrorState(
+          title: 'Profil indisponible',
+          message:
+              'Ton profil n’a pas pu être chargé. Ferme puis rouvre l’application.',
+        ),
+      ),
       data: (user) {
         if (user == null) {
           return const Scaffold(
-            body: Center(child: Text('Profil indisponible')),
+            body: AppErrorState(
+              title: 'Profil indisponible',
+              message: 'Crée ton profil pour commencer tes révisions.',
+            ),
           );
         }
         final subjects = ref.watch(subjectsProvider);
@@ -48,11 +61,10 @@ class HomePage extends ConsumerWidget {
               SliverToBoxAdapter(
                 child: AppResponsiveContent(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(0, 24, 0, 36),
+                    padding: const EdgeInsets.fromLTRB(0, 22, 0, 32),
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const SizedBox(height: 4),
                         const AppSectionHeading(
                           title: 'Ton plan de révision',
                           subtitle: 'Des raccourcis pour avancer aujourd’hui',
@@ -61,21 +73,21 @@ class HomePage extends ConsumerWidget {
                         _DailyActions(
                           favoritesCount: favoritesCount,
                           onSubjectsTap: () => context.push(AppRoutes.subjects),
-                          onLibraryTap: () => context.push('/library'),
+                          onLibraryTap: () => context.push(AppRoutes.library),
                         ).withStaggeredEntrance(index: 0),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 26),
                         AppSectionHeading(
                           title: 'Tes matières',
                           subtitle: 'Continue là où tu t’es arrêté',
                           actionLabel: 'Tout voir',
                           onAction: () => context.push(AppRoutes.subjects),
                         ),
-                        const SizedBox(height: 14),
+                        const SizedBox(height: 12),
                         _SubjectCollection(
                           subjects: subjects,
                           onTap: () => context.push(AppRoutes.subjects),
                         ).withStaggeredEntrance(index: 1),
-                        const SizedBox(height: 28),
+                        const SizedBox(height: 26),
                         _MotivationCard(
                           progress: user.progress,
                           onTap: () => context.push(AppRoutes.profile),
@@ -93,6 +105,7 @@ class HomePage extends ConsumerWidget {
   }
 }
 
+/// Héros émeraude : salutation + progression globale.
 class _HomeHero extends StatelessWidget {
   final String userName;
   final double progress;
@@ -108,7 +121,7 @@ class _HomeHero extends StatelessWidget {
   Widget build(BuildContext context) {
     return SliverAppBar(
       pinned: true,
-      expandedHeight: 244,
+      expandedHeight: 236,
       backgroundColor: AppColors.heroDeep,
       foregroundColor: Colors.white,
       elevation: 0,
@@ -127,103 +140,63 @@ class _HomeHero extends StatelessWidget {
           child: IconButton.filledTonal(
             onPressed: () => context.push(AppRoutes.profile),
             style: IconButton.styleFrom(
-              backgroundColor: Colors.white.withValues(alpha: 0.16),
+              backgroundColor: Colors.white.withValues(alpha: 0.15),
               foregroundColor: Colors.white,
             ),
-            icon: const Icon(Icons.person_rounded, size: 21),
+            icon: const Icon(Icons.person_rounded, size: 20),
             tooltip: 'Mon profil',
           ),
         ),
       ],
       flexibleSpace: FlexibleSpaceBar(
         collapseMode: CollapseMode.parallax,
-        background: Container(
-          decoration: const BoxDecoration(
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [AppColors.heroDeep, AppColors.heroMiddle],
+        background: AppBackdrop(
+          shapePositions: const [
+            Alignment(-0.7, -0.8),
+            Alignment(0.95, 0.5),
+            Alignment(-0.3, 1.1),
+          ],
+          child: SafeArea(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(24, 24, 24, 12),
+              child: Align(
+                alignment: Alignment.bottomCenter,
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 620),
+                  child: Column(
+                    mainAxisAlignment: MainAxisAlignment.end,
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Text(
+                        'BONJOUR, ${userName.split(' ').first.toUpperCase()}',
+                        style: AppTextStyles.eyebrow.copyWith(
+                          color: AppColors.primaryStrong,
+                          letterSpacing: 1.3,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 6),
+                      Text(
+                        'Ta prochaine révision t’attend.',
+                        style: AppTextStyles.displaySmall.copyWith(
+                          color: Colors.white,
+                        ),
+                        maxLines: 2,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                      const SizedBox(height: 12),
+                      _ProgressSummary(
+                        progress: progress,
+                        onResume: onResume,
+                      ),
+                      const SizedBox(height: 6),
+                    ],
+                  ),
+                ),
+              ),
             ),
-          ),
-          child: Stack(
-            children: [
-              // Halo décoratif — cercle concentrique discret.
-              Positioned(
-                top: -46,
-                right: -38,
-                child: IgnorePointer(
-                  child: Container(
-                    width: 168,
-                    height: 168,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.06),
-                        width: 18,
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-              Positioned(
-                bottom: -30,
-                right: 96,
-                child: IgnorePointer(
-                  child: Container(
-                    width: 86,
-                    height: 86,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      color: AppColors.tertiary.withValues(alpha: 0.16),
-                    ),
-                  ),
-                ),
-              ),
-              SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 26, 24, 12),
-                  child: Align(
-                    alignment: Alignment.bottomCenter,
-                    child: ConstrainedBox(
-                      constraints: const BoxConstraints(maxWidth: 1020),
-                      child: Column(
-                        mainAxisAlignment: MainAxisAlignment.end,
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          Text(
-                            'BONJOUR, ${userName.split(' ').first.toUpperCase()}',
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.76),
-                              letterSpacing: 1.2,
-                              fontWeight: FontWeight.w700,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 7),
-                          Text(
-                            'Prêt pour ta prochaine révision ?',
-                            style: AppTextStyles.displaySmall.copyWith(
-                              color: Colors.white,
-                              fontWeight: FontWeight.w800,
-                              height: 1.04,
-                            ),
-                            maxLines: 2,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                          const SizedBox(height: 10),
-                          _ProgressSummary(
-                            progress: progress,
-                            onResume: onResume,
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ),
-            ],
           ),
         ),
       ),
@@ -240,16 +213,16 @@ class _ProgressSummary extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.fromLTRB(12, 10, 12, 11),
+      padding: const EdgeInsets.fromLTRB(13, 11, 10, 12),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.13),
-        borderRadius: BorderRadius.circular(AppRadius.medium),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.18)),
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.16)),
       ),
       child: Row(
         children: [
           const Icon(Icons.insights_rounded, color: Colors.white, size: 18),
-          const SizedBox(width: 9),
+          const SizedBox(width: 10),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -257,54 +230,36 @@ class _ProgressSummary extends StatelessWidget {
                 Text(
                   'Progression globale',
                   style: AppTextStyles.labelMedium.copyWith(
-                    color: Colors.white.withValues(alpha: 0.78),
+                    color: Colors.white.withValues(alpha: 0.80),
                   ),
                 ),
-                const SizedBox(height: 5),
-                ClipRRect(
-                  borderRadius: BorderRadius.circular(10),
-                  child: TweenAnimationBuilder<double>(
-                    tween: Tween(begin: 0, end: progress),
-                    duration: MediaQuery.of(context).disableAnimations
-                        ? Duration.zero
-                        : const Duration(milliseconds: 500),
-                    curve: Curves.easeOutCubic,
-                    builder: (context, value, _) => LinearProgressIndicator(
-                      value: value,
-                      minHeight: 7,
-                      backgroundColor: Colors.white.withValues(alpha: 0.18),
-                      valueColor: const AlwaysStoppedAnimation<Color>(
-                        Colors.white,
-                      ),
-                    ),
-                  ),
+                const SizedBox(height: 6),
+                AppLinearMeter(
+                  value: progress,
+                  height: 7,
+                  color: Colors.white,
+                  trackColor: Colors.white.withValues(alpha: 0.2),
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 14),
-          TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: progress),
-            duration: MediaQuery.of(context).disableAnimations
-                ? Duration.zero
-                : const Duration(milliseconds: 500),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, _) => Text(
-              '${(value * 100).round()}%',
-              style: AppTextStyles.titleMedium.copyWith(
-                color: Colors.white,
-                fontWeight: FontWeight.w800,
-              ),
+          const SizedBox(width: 12),
+          AppProgressLabel(
+            progress: progress,
+            style: AppTextStyles.titleMedium.copyWith(
+              color: Colors.white,
+              fontWeight: FontWeight.w800,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
           ),
-          const SizedBox(width: 8),
+          const SizedBox(width: 6),
           IconButton(
             onPressed: onResume,
             tooltip: 'Reprendre ma révision',
             style: IconButton.styleFrom(
               backgroundColor: Colors.white.withValues(alpha: 0.16),
               foregroundColor: Colors.white,
-              minimumSize: const Size(48, 48),
+              minimumSize: const Size(46, 46),
             ),
             icon: const Icon(Icons.arrow_forward_rounded, size: 18),
           ),
@@ -332,14 +287,14 @@ class _DailyActions extends StatelessWidget {
         icon: Icons.description_rounded,
         label: 'Un sujet',
         detail: 'Lire & comprendre',
-        color: AppColors.secondary,
+        color: context.colors.primary,
         onTap: onSubjectsTap,
       ),
       _PlanAction(
-        icon: Icons.bookmark_rounded,
+        icon: Icons.star_rounded,
         label: 'Mes favoris',
         detail: '$favoritesCount enregistré${favoritesCount > 1 ? 's' : ''}',
-        color: AppColors.warning,
+        color: context.colors.star,
         onTap: onLibraryTap,
       ),
     ];
@@ -347,10 +302,8 @@ class _DailyActions extends StatelessWidget {
     return LayoutBuilder(
       builder: (context, constraints) {
         if (constraints.maxWidth >= 640) {
-          // Hauteur bornée : les cartes contiennent des Spacer, impossible
-          // dans une hauteur non contrainte (CustomScrollView → infini).
           return SizedBox(
-            height: 112,
+            height: 110,
             child: Row(
               children: actions
                   .map(
@@ -369,14 +322,14 @@ class _DailyActions extends StatelessWidget {
         }
 
         return SizedBox(
-          height: 112,
+          height: 110,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             itemCount: actions.length,
             separatorBuilder: (_, _) => const SizedBox(width: 10),
             itemBuilder: (context, index) => SizedBox(
-              width: 158,
+              width: 164,
               child: _PlanActionCard(action: actions[index]),
             ),
           ),
@@ -409,27 +362,22 @@ class _PlanActionCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return AppCardPremium(
       onTap: action.onTap,
       padding: const EdgeInsets.all(13),
-      shadows: AppShadows.subtle,
-      border: AppBorders.subtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                width: 34,
-                height: 34,
-                decoration: BoxDecoration(
-                  color: action.color.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(11),
-                ),
-                child: Icon(action.icon, color: action.color, size: 18),
-              ),
+              AppIconTile(icon: action.icon, color: action.color, size: 34, iconSize: 17),
               const Spacer(),
-              Icon(Icons.arrow_outward_rounded, color: action.color, size: 17),
+              Icon(
+                Icons.arrow_outward_rounded,
+                color: palette.textTertiary,
+                size: 16,
+              ),
             ],
           ),
           const Spacer(),
@@ -444,9 +392,7 @@ class _PlanActionCard extends StatelessWidget {
           const SizedBox(height: 2),
           Text(
             action.detail,
-            style: AppTextStyles.labelSmall.copyWith(
-              color: AppColors.textTertiary,
-            ),
+            style: AppTextStyles.labelSmall,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
           ),
@@ -470,30 +416,22 @@ class _MotivationCard extends StatelessWidget {
       shadows: AppShadows.medium,
       border: AppBorders.none,
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(17),
         decoration: BoxDecoration(
           gradient: const LinearGradient(
             begin: Alignment.topLeft,
             end: Alignment.bottomRight,
-            colors: [AppColors.heroEnd, AppColors.primary],
+            colors: [AppColors.heroMiddle, AppColors.primaryDeep],
           ),
           borderRadius: BorderRadius.circular(AppRadius.card),
         ),
         child: Row(
           children: [
-            Container(
-              width: 46,
-              height: 46,
-              decoration: BoxDecoration(
-                color: Colors.white.withValues(alpha: 0.15),
-                borderRadius: BorderRadius.circular(14),
-                border: Border.all(color: Colors.white.withValues(alpha: 0.22)),
-              ),
-              child: const Icon(
-                Icons.local_fire_department_rounded,
-                color: AppColors.tertiaryContainer,
-                size: 24,
-              ),
+            AppIconTile(
+              icon: Icons.local_fire_department_rounded,
+              color: context.colors.accent,
+              size: 46,
+              iconSize: 23,
             ),
             const SizedBox(width: 13),
             Expanded(
@@ -549,7 +487,7 @@ class _SubjectCollection extends StatelessWidget {
             itemCount: subjects.length,
             gridDelegate: const SliverGridDelegateWithMaxCrossAxisExtent(
               maxCrossAxisExtent: 240,
-              mainAxisExtent: 126,
+              mainAxisExtent: 122,
               crossAxisSpacing: 12,
               mainAxisSpacing: 12,
             ),
@@ -559,14 +497,14 @@ class _SubjectCollection extends StatelessWidget {
         }
 
         return SizedBox(
-          height: 126,
+          height: 122,
           child: ListView.separated(
             scrollDirection: Axis.horizontal,
             physics: const BouncingScrollPhysics(),
             itemCount: subjects.length,
             separatorBuilder: (_, _) => const SizedBox(width: 12),
             itemBuilder: (context, index) => SizedBox(
-              width: 158,
+              width: 160,
               child: _SubjectCard(subject: subjects[index], onTap: onTap),
             ),
           ),
@@ -584,28 +522,25 @@ class _SubjectCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return AppCardPremium(
       onTap: onTap,
       padding: const EdgeInsets.all(12),
-      shadows: AppShadows.soft,
-      border: AppBorders.subtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: subject.color.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(12),
-                ),
-                child: Icon(subject.icon, color: subject.color, size: 20),
+              AppIconTile(
+                icon: subject.icon,
+                color: subject.color,
+                size: 36,
+                iconSize: 18,
               ),
               const Spacer(),
-              const Icon(
+              Icon(
                 Icons.chevron_right_rounded,
-                color: AppColors.textTertiary,
+                color: palette.textTertiary,
                 size: 20,
               ),
             ],
@@ -623,14 +558,10 @@ class _SubjectCard extends StatelessWidget {
           Row(
             children: [
               Expanded(
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
-                  child: LinearProgressIndicator(
-                    value: subject.progress,
-                    minHeight: 5,
-                    backgroundColor: AppColors.surfaceContainer,
-                    valueColor: AlwaysStoppedAnimation<Color>(subject.color),
-                  ),
+                child: AppLinearMeter(
+                  value: subject.progress,
+                  height: 5,
+                  color: subject.color,
                 ),
               ),
               const SizedBox(width: 8),
@@ -638,7 +569,7 @@ class _SubjectCard extends StatelessWidget {
                 '${(subject.progress * 100).round()}%',
                 style: AppTextStyles.labelSmall.copyWith(
                   color: subject.color,
-                  fontWeight: FontWeight.w700,
+                  fontWeight: FontWeight.w800,
                 ),
               ),
             ],
@@ -648,3 +579,6 @@ class _SubjectCard extends StatelessWidget {
     );
   }
 }
+
+/// Loader de lancement interne (chargement du profil) : AppLaunchLoader
+/// est fourni par app_states.dart.

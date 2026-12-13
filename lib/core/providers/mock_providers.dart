@@ -22,7 +22,7 @@ const _allSubjects = [
     description: 'Mécanique, Électricité et Chimie organique',
     icon: Icons.science,
     progress: 0.30,
-    color: Color(0xFF0891B2),
+    color: AppColors.info,
   ),
   CoreSubject(
     id: 'sub_3',
@@ -38,6 +38,6 @@ const _allSubjects = [
     description: 'Réflexion critique et méthodologie',
     icon: Icons.menu_book,
     progress: 0.20,
-    color: AppColors.secondary,
+    color: AppColors.accent,
   ),
 ];

@@ -2,6 +2,7 @@ class AppRoutes {
   AppRoutes._();
 
   static const home = '/home';
+  static const library = '/library';
   static const subjects = '/subjects';
   static String series(String yearId) => '/subjects/$yearId/series';
   static String subjectsOf(String yearId, String seriesId) =>

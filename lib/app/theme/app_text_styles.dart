@@ -1,168 +1,184 @@
 import 'package:material_ui/material_ui.dart';
 import 'app_colors.dart';
 
-/// BacNafa « Nova » — échelle typographique.
+/// BacNafa « Émeraude » — échelle typographique.
 ///
-/// Pairing « Geometric Modern » (ui-ux-pro-max) :
-/// - **Outfit** : titres, chiffres, boutons — géométrique, jeune, affirmé.
-/// - **Work Sans** : textes courants — très lisible en longues sessions.
-///
-/// Les deux polices sont des TTF variables bundlées (100 % hors ligne) ;
-/// Flutter applique l'axe `wght` pour chaque [TextStyle.fontWeight].
+/// **Plus Jakarta Sans** (variable, OFL 1.1, 100 % hors ligne) : une
+/// grotesque géométrique-humaniste, jeune et chaleureuse, excellente
+/// lisibilité en lecture longue comme en gros titres. Une seule famille
+/// pour une identité unifiée ; la hiérarchie vient des graisses et tailles.
 class AppTextStyles {
   AppTextStyles._();
 
-  static const String _heading = 'Outfit';
-  static const String _body = 'Work Sans';
+  static const String family = 'Plus Jakarta Sans';
 
-  // ── Display — moments d'accueil et de célébration ─────────────────────
+  // ── Display — accueil, célébration, splash ────────────────────────────
   static const TextStyle displayLarge = TextStyle(
-    fontFamily: _heading,
-    fontSize: 36,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    letterSpacing: -1.0,
+    fontFamily: family,
+    fontSize: 34,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
+    letterSpacing: -0.9,
     height: 1.08,
   );
 
   static const TextStyle displayMedium = TextStyle(
-    fontFamily: _heading,
-    fontSize: 30,
-    fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    letterSpacing: -0.8,
+    fontFamily: family,
+    fontSize: 28,
+    fontWeight: FontWeight.w800,
+    color: AppColors.ink,
+    letterSpacing: -0.7,
     height: 1.12,
   );
 
   static const TextStyle displaySmall = TextStyle(
-    fontFamily: _heading,
-    fontSize: 25,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
+    fontFamily: family,
+    fontSize: 24,
+    fontWeight: FontWeight.w700,
+    color: AppColors.ink,
     letterSpacing: -0.5,
     height: 1.16,
   );
 
-  // ── Headlines — titres de pages et de sections majeures ───────────────
+  // ── Headlines — titres de pages / sections majeures ───────────────────
   static const TextStyle headlineLarge = TextStyle(
-    fontFamily: _heading,
-    fontSize: 22,
+    fontFamily: family,
+    fontSize: 21,
     fontWeight: FontWeight.w700,
-    color: AppColors.textPrimary,
-    letterSpacing: -0.4,
-    height: 1.2,
+    color: AppColors.ink,
+    letterSpacing: -0.3,
+    height: 1.22,
   );
 
   static const TextStyle headlineSmall = TextStyle(
-    fontFamily: _heading,
-    fontSize: 19,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
+    fontFamily: family,
+    fontSize: 18.5,
+    fontWeight: FontWeight.w700,
+    color: AppColors.ink,
     letterSpacing: -0.2,
-    height: 1.25,
+    height: 1.26,
   );
 
   // ── Titles — cartes, listes, composants ───────────────────────────────
   static const TextStyle titleLarge = TextStyle(
-    fontFamily: _heading,
-    fontSize: 18,
-    fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
+    fontFamily: family,
+    fontSize: 17,
+    fontWeight: FontWeight.w700,
+    color: AppColors.ink,
     letterSpacing: -0.2,
     height: 1.3,
   );
 
   static const TextStyle titleMedium = TextStyle(
-    fontFamily: _heading,
-    fontSize: 16,
+    fontFamily: family,
+    fontSize: 15.5,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
+    color: AppColors.ink,
     letterSpacing: -0.1,
     height: 1.35,
   );
 
   static const TextStyle titleSmall = TextStyle(
-    fontFamily: _heading,
+    fontFamily: family,
     fontSize: 14,
     fontWeight: FontWeight.w600,
-    color: AppColors.textPrimary,
+    color: AppColors.ink,
     letterSpacing: 0.0,
     height: 1.35,
   );
 
-  // ── Body — Work Sans, lecture confortable ─────────────────────────────
+  // ── Body — lecture confortable, longues sessions ──────────────────────
   static const TextStyle bodyLarge = TextStyle(
-    fontFamily: _body,
-    fontSize: 16,
+    fontFamily: family,
+    fontSize: 15.5,
     fontWeight: FontWeight.w400,
-    color: AppColors.textPrimary,
+    color: AppColors.ink,
     letterSpacing: 0.0,
-    height: 1.55,
+    height: 1.6,
   );
 
   static const TextStyle bodyMedium = TextStyle(
-    fontFamily: _body,
+    fontFamily: family,
     fontSize: 14,
     fontWeight: FontWeight.w400,
-    color: AppColors.textSecondary,
+    color: AppColors.inkSoft,
     letterSpacing: 0.1,
     height: 1.55,
   );
 
   static const TextStyle bodySmall = TextStyle(
-    fontFamily: _body,
+    fontFamily: family,
     fontSize: 12.5,
     fontWeight: FontWeight.w400,
-    color: AppColors.textTertiary,
+    color: AppColors.inkMuted,
     letterSpacing: 0.15,
     height: 1.5,
   );
 
-  // ── Labels — badges, métadonnées ──────────────────────────────────────
+  // ── Labels — badges, métadonnées, sur-titres ──────────────────────────
   static const TextStyle labelLarge = TextStyle(
-    fontFamily: _body,
-    fontSize: 14,
+    fontFamily: family,
+    fontSize: 13.5,
     fontWeight: FontWeight.w600,
-    color: AppColors.primary,
+    color: AppColors.primaryDeep,
     letterSpacing: 0.1,
     height: 1.35,
   );
 
   static const TextStyle labelMedium = TextStyle(
-    fontFamily: _body,
+    fontFamily: family,
     fontSize: 12,
     fontWeight: FontWeight.w500,
-    color: AppColors.textSecondary,
-    letterSpacing: 0.3,
+    color: AppColors.inkSoft,
+    letterSpacing: 0.2,
     height: 1.35,
   );
 
   static const TextStyle labelSmall = TextStyle(
-    fontFamily: _body,
-    fontSize: 10.5,
-    fontWeight: FontWeight.w500,
-    color: AppColors.textSecondary,
+    fontFamily: family,
+    fontSize: 11,
+    fontWeight: FontWeight.w600,
+    color: AppColors.inkMuted,
     letterSpacing: 0.5,
     height: 1.3,
   );
 
-  // ── Boutons — Outfit, lisible et affirmé ──────────────────────────────
+  /// Sur-titre en capitales (eyebrow) — signature visuelle Émeraude.
+  static const TextStyle eyebrow = TextStyle(
+    fontFamily: family,
+    fontSize: 11,
+    fontWeight: FontWeight.w700,
+    color: AppColors.primaryDeep,
+    letterSpacing: 1.1,
+    height: 1.2,
+  );
+
+  // ── Boutons ────────────────────────────────────────────────────────────
   static const TextStyle buttonText = TextStyle(
-    fontFamily: _heading,
-    fontSize: 15.5,
-    fontWeight: FontWeight.w600,
+    fontFamily: family,
+    fontSize: 15,
+    fontWeight: FontWeight.w700,
     color: AppColors.onPrimary,
-    letterSpacing: 0.2,
+    letterSpacing: 0.15,
     height: 1.0,
   );
 
+  static const TextStyle tabLabel = TextStyle(
+    fontFamily: family,
+    fontSize: 11.5,
+    fontWeight: FontWeight.w600,
+    color: AppColors.inkMuted,
+    letterSpacing: 0.1,
+    height: 1.2,
+  );
+
   static const TextStyle caption = TextStyle(
-    fontFamily: _body,
-    fontSize: 11,
+    fontFamily: family,
+    fontSize: 11.5,
     fontWeight: FontWeight.w400,
-    color: AppColors.textTertiary,
+    color: AppColors.inkMuted,
     letterSpacing: 0.2,
-    height: 1.4,
+    height: 1.45,
   );
 
   static TextTheme get textTheme => const TextTheme(

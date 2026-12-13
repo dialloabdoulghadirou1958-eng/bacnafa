@@ -8,15 +8,17 @@ import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
+import 'package:bac_nafa/core/widgets/app_headers.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
-import 'package:bac_nafa/core/widgets/app_skeleton.dart';
+import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/subjects/domain/models/bac_series.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
-class SeriesPageAsSeries extends ConsumerWidget {
+/// Étape 2 du parcours : « Quelle filière ? » — le fil d'Ariane en tête.
+class SeriesPage extends ConsumerWidget {
   final String yearId;
 
-  const SeriesPageAsSeries({super.key, required this.yearId});
+  const SeriesPage({super.key, required this.yearId});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -41,17 +43,17 @@ class SeriesPageAsSeries extends ConsumerWidget {
                     description:
                         'Chaque parcours ouvre une sélection de sujets pensée pour tes matières fortes.',
                     icon: Icons.route_rounded,
-                    accent: AppColors.secondary,
-                    trailing: _SelectionHint(
-                      text: 'BAC ${selectedYear?.year ?? yearId}',
-                    ),
+                    accent: AppColors.accent,
+                    trailing: selectedYear == null
+                        ? null
+                        : _ContextTag(label: 'BAC ${selectedYear.year}'),
                   ),
-                  const SizedBox(height: 28),
+                  const SizedBox(height: 26),
                   AppSectionHeading(
                     title: 'Les parcours',
                     subtitle: 'Sélectionne celui qui te ressemble',
                   ),
-                  const SizedBox(height: 14),
+                  const SizedBox(height: 12),
                   GridView.builder(
                     shrinkWrap: true,
                     physics: const NeverScrollableScrollPhysics(),
@@ -59,7 +61,7 @@ class SeriesPageAsSeries extends ConsumerWidget {
                     gridDelegate:
                         const SliverGridDelegateWithMaxCrossAxisExtent(
                           maxCrossAxisExtent: 380,
-                          mainAxisExtent: 150,
+                          mainAxisExtent: 148,
                           crossAxisSpacing: 14,
                           mainAxisSpacing: 14,
                         ),
@@ -83,10 +85,39 @@ class SeriesPageAsSeries extends ConsumerWidget {
           padding: EdgeInsets.all(20),
           child: AppSkeletonGrid(itemCount: 4),
         ),
-        error: (error, _) => Center(
-          child: Text('Erreur : $error', style: AppTextStyles.bodyMedium),
+        error: (error, _) => AppErrorState(
+          title: 'Impossible de charger les filières',
+          message: 'Vérifie ta connexion puis réessaie.',
+          onRetry: () => ref.invalidate(seriesListProvider),
         ),
       ),
+    );
+  }
+}
+
+class _ContextTag extends StatelessWidget {
+  final String label;
+
+  const _ContextTag({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: palette.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+        child: Text(
+          label,
+          style: AppTextStyles.labelSmall.copyWith(
+            color: palette.onPrimaryContainer,
+            fontWeight: FontWeight.w800,
+          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+        ),
     );
   }
 }
@@ -99,62 +130,40 @@ class _SeriesCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     final accent = series.accentColor;
     return AppCardPremium(
       onTap: onTap,
       padding: EdgeInsets.zero,
-      shadows: AppShadows.soft,
-      border: BorderSide(color: accent.withValues(alpha: 0.16)),
+      shadows: AppShadows.none,
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: Stack(
           children: [
+            // Motif discret de la filière.
             Positioned(
-              top: -28,
-              right: -18,
+              top: -26,
+              right: -16,
               child: Icon(
                 series.icon,
-                size: 126,
+                size: 118,
                 color: accent.withValues(alpha: 0.08),
               ),
             ),
-            Positioned(
-              left: 0,
-              top: 0,
-              bottom: 0,
-              child: Container(width: 5, color: accent),
-            ),
-            Container(
-              padding: const EdgeInsets.fromLTRB(16, 12, 14, 11),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [Colors.white, accent.withValues(alpha: 0.045)],
-                ),
-              ),
+            // Barre latérale identitaire.
+            Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: accent)),
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Row(
                     children: [
-                      Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(
-                          gradient: LinearGradient(
-                            colors: [accent, accent.withValues(alpha: 0.68)],
-                          ),
-                          borderRadius: BorderRadius.circular(AppRadius.medium),
-                          boxShadow: [
-                            BoxShadow(
-                              color: accent.withValues(alpha: 0.22),
-                              blurRadius: 10,
-                              offset: const Offset(0, 5),
-                            ),
-                          ],
-                        ),
-                        child: Icon(series.icon, color: Colors.white, size: 19),
+                      AppIconTile(
+                        icon: series.icon,
+                        color: accent,
+                        size: 38,
+                        iconSize: 19,
                       ),
                       const SizedBox(width: 10),
                       Expanded(
@@ -167,12 +176,6 @@ class _SeriesCard extends StatelessWidget {
                           overflow: TextOverflow.ellipsis,
                         ),
                       ),
-                      const SizedBox(width: 8),
-                      Icon(
-                        Icons.arrow_outward_rounded,
-                        color: accent,
-                        size: 18,
-                      ),
                     ],
                   ),
                   const SizedBox(height: 8),
@@ -180,12 +183,13 @@ class _SeriesCard extends StatelessWidget {
                     child: Text(
                       series.description,
                       style: AppTextStyles.bodySmall.copyWith(
-                        color: AppColors.textTertiary,
+                        color: palette.textTertiary,
                       ),
-                      maxLines: 1,
+                      maxLines: 2,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
+                  const SizedBox(height: 6),
                   Row(
                     children: [
                       Text(
@@ -215,30 +219,6 @@ class _SeriesCard extends StatelessWidget {
               ),
             ),
           ],
-        ),
-      ),
-    );
-  }
-}
-
-class _SelectionHint extends StatelessWidget {
-  final String text;
-
-  const _SelectionHint({required this.text});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Text(
-        text,
-        style: AppTextStyles.labelSmall.copyWith(
-          color: Colors.white,
-          fontWeight: FontWeight.w700,
         ),
       ),
     );

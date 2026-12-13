@@ -8,27 +8,36 @@ import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
+import 'package:bac_nafa/core/widgets/app_headers.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
-import 'package:bac_nafa/core/widgets/app_skeleton.dart';
-import 'package:bac_nafa/features/subjects/domain/models/bac_year.dart';
+import 'package:bac_nafa/core/widgets/app_states.dart';import 'package:bac_nafa/features/subjects/domain/models/bac_year.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
-class YearsPageAsYears extends ConsumerWidget {
-  const YearsPageAsYears({super.key});
+/// Étape 1 du parcours : « Quelle année ? ».
+/// L'année cible du profil est mise en évidence pour ancrer l'élève.
+class YearsPage extends ConsumerWidget {
+  const YearsPage({super.key});
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final yearsAsync = ref.watch(yearsListProvider);
     final userAsync = ref.watch(currentUserProvider);
     return userAsync.when(
-      loading: () =>
-          const Scaffold(body: Center(child: CircularProgressIndicator())),
-      error: (_, _) =>
-          const Scaffold(body: Center(child: Text('Profil indisponible'))),
+      loading: () => const Scaffold(body: Center(child: AppLaunchLoader())),
+      error: (_, _) => const Scaffold(
+        body: AppErrorState(
+          title: 'Profil indisponible',
+          message:
+              'Ton profil n’a pas pu être chargé. Ferme puis rouvre l’application.',
+        ),
+      ),
       data: (user) {
         if (user == null) {
           return const Scaffold(
-            body: Center(child: Text('Profil indisponible')),
+            body: AppErrorState(
+              title: 'Profil indisponible',
+              message: 'Crée ton profil pour accéder aux sujets.',
+            ),
           );
         }
 
@@ -50,18 +59,14 @@ class YearsPageAsYears extends ConsumerWidget {
                         description:
                             'Retrouve les épreuves et corrections qui correspondent à ton objectif.',
                         icon: Icons.calendar_month_rounded,
-                        accent: AppColors.primary,
-                        trailing: _IntroBadge(
-                          label: 'Cible ${user.bacYear}',
-                          icon: Icons.flag_rounded,
-                        ),
+                        trailing: _TargetBadge(label: 'Cible ${user.bacYear}'),
                       ),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 26),
                       AppSectionHeading(
                         title: 'Années disponibles',
                         subtitle: '${years.length} sessions à explorer',
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       GridView.builder(
                         shrinkWrap: true,
                         physics: const NeverScrollableScrollPhysics(),
@@ -69,7 +74,7 @@ class YearsPageAsYears extends ConsumerWidget {
                         gridDelegate:
                             const SliverGridDelegateWithMaxCrossAxisExtent(
                               maxCrossAxisExtent: 360,
-                              mainAxisExtent: 136,
+                              mainAxisExtent: 132,
                               crossAxisSpacing: 14,
                               mainAxisSpacing: 14,
                             ),
@@ -79,7 +84,9 @@ class YearsPageAsYears extends ConsumerWidget {
                             year: year,
                             isCurrent: year.year == user.bacYear,
                             onTap: () {
-                              ref.read(selectedYearProvider.notifier).set(year);
+                              ref
+                                  .read(selectedYearProvider.notifier)
+                                  .set(year);
                               context.push(AppRoutes.series(year.id));
                             },
                           ).withStaggeredEntrance(index: index);
@@ -94,10 +101,51 @@ class YearsPageAsYears extends ConsumerWidget {
               padding: EdgeInsets.all(20),
               child: AppSkeletonGrid(itemCount: 4),
             ),
-            error: (error, _) => _SubjectsError(message: '$error'),
+            error: (error, _) => AppErrorState(
+              title: 'Impossible de charger les années',
+              message:
+                  'Vérifie ta connexion puis réessaie. Les sujets déjà consultés restent dans ta bibliothèque.',
+              onRetry: () => ref.invalidate(yearsListProvider),
+            ),
           ),
         );
       },
+    );
+  }
+}
+
+class _TargetBadge extends StatelessWidget {
+  final String label;
+
+  const _TargetBadge({required this.label});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.colors;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      decoration: BoxDecoration(
+        color: palette.primaryContainer,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+      ),
+      child: Row(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Icon(Icons.flag_rounded, size: 14, color: palette.primaryDeep),
+          const SizedBox(width: 5),
+          Flexible(
+            child: Text(
+              label,
+              style: AppTextStyles.labelSmall.copyWith(
+                color: palette.onPrimaryContainer,
+                fontWeight: FontWeight.w800,
+              ),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+            ),
+          ),
+        ],
+      ),
     );
   }
 }
@@ -118,30 +166,26 @@ class _YearCard extends StatelessWidget {
     final palette = context.colors;
     return AppCardPremium(
       onTap: onTap,
-      padding: const EdgeInsets.all(16),
+      padding: const EdgeInsets.all(15),
+      border: isCurrent
+          ? BorderSide(color: palette.primary.withValues(alpha: 0.5), width: 1.6)
+          : BorderSide(color: palette.borderSubtle),
       child: Row(
         children: [
-          // Numéral géant — identité typographique Outfit.
+          // Numéral géant — l'année comme objet visuel.
           Container(
-            width: 76,
-            height: 62,
+            width: 74,
+            height: 60,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              gradient: isCurrent
-                  ? const LinearGradient(
-                      begin: Alignment.topLeft,
-                      end: Alignment.bottomRight,
-                      colors: [AppColors.primary, AppColors.secondary],
-                    )
-                  : null,
-              color: isCurrent ? null : palette.surfaceContainer,
-              borderRadius: BorderRadius.circular(AppRadius.medium),
+              color: isCurrent ? palette.primary : palette.surfaceContainer,
+              borderRadius: BorderRadius.circular(AppRadius.md),
             ),
             child: Text(
               '${year.year}',
               style: AppTextStyles.headlineSmall.copyWith(
-                color: isCurrent ? Colors.white : palette.textSecondary,
-                fontWeight: FontWeight.w700,
+                color: isCurrent ? palette.onPrimary : palette.textSecondary,
+                fontWeight: FontWeight.w800,
                 letterSpacing: 0.2,
                 fontFeatures: const [FontFeature.tabularFigures()],
               ),
@@ -156,15 +200,34 @@ class _YearCard extends StatelessWidget {
                 Text(
                   'BAC ${year.year}',
                   style: AppTextStyles.titleLarge.copyWith(
-                    fontWeight: FontWeight.w700,
+                    fontWeight: FontWeight.w800,
                   ),
                 ),
                 const SizedBox(height: 4),
-                Text(
-                  isCurrent ? 'Ton année cible' : 'Voir les épreuves',
-                  style: AppTextStyles.bodySmall.copyWith(
-                    color: palette.textTertiary,
-                  ),
+                Row(
+                  children: [
+                    if (isCurrent) ...[
+                      Icon(
+                        Icons.verified_rounded,
+                        size: 14,
+                        color: palette.primary,
+                      ),
+                      const SizedBox(width: 4),
+                    ],
+                    Flexible(
+                      child: Text(
+                        isCurrent ? 'Ton année cible' : 'Voir les épreuves',
+                        style: AppTextStyles.bodySmall.copyWith(
+                          color: isCurrent
+                              ? palette.primaryDeep
+                              : palette.textTertiary,
+                          fontWeight: isCurrent ? FontWeight.w700 : null,
+                        ),
+                        maxLines: 1,
+                        overflow: TextOverflow.ellipsis,
+                      ),
+                    ),
+                  ],
                 ),
               ],
             ),
@@ -174,96 +237,17 @@ class _YearCard extends StatelessWidget {
             height: 34,
             decoration: BoxDecoration(
               color: isCurrent
-                  ? AppColors.primary.withValues(alpha: 0.10)
+                  ? palette.primary.withValues(alpha: 0.10)
                   : palette.surfaceContainer,
               shape: BoxShape.circle,
             ),
             child: Icon(
               Icons.arrow_forward_rounded,
-              color: isCurrent ? AppColors.primary : palette.textTertiary,
+              color: isCurrent ? palette.primaryDeep : palette.textTertiary,
               size: 18,
             ),
           ),
         ],
-      ),
-    );
-  }
-}
-
-class _IntroBadge extends StatelessWidget {
-  final String label;
-  final IconData icon;
-
-  const _IntroBadge({required this.label, required this.icon});
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
-      decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(10),
-      ),
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Icon(icon, color: Colors.white, size: 15),
-          const SizedBox(width: 6),
-          Text(
-            label,
-            style: AppTextStyles.labelSmall.copyWith(
-              color: Colors.white,
-              fontWeight: FontWeight.w700,
-            ),
-          ),
-        ],
-      ),
-    );
-  }
-}
-
-class _SubjectsError extends StatelessWidget {
-  final String message;
-
-  const _SubjectsError({required this.message});
-
-  @override
-  Widget build(BuildContext context) {
-    final palette = context.colors;
-    return Center(
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            Container(
-              width: 64,
-              height: 64,
-              decoration: BoxDecoration(
-                color: AppColors.errorContainer,
-                borderRadius: BorderRadius.circular(20),
-              ),
-              child: const Icon(
-                Icons.cloud_off_rounded,
-                color: AppColors.error,
-                size: 30,
-              ),
-            ),
-            const SizedBox(height: 14),
-            Text(
-              'Impossible de charger les sujets',
-              style: AppTextStyles.titleMedium,
-            ),
-            const SizedBox(height: 6),
-            Text(
-              'Vérifie ta connexion puis réessaie. Les sujets déjà consultés restent dans ta bibliothèque.',
-              style: AppTextStyles.bodySmall.copyWith(
-                color: palette.textTertiary,
-              ),
-              textAlign: TextAlign.center,
-            ),
-          ],
-        ),
       ),
     );
   }

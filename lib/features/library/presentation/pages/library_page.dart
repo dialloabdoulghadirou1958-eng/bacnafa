@@ -6,11 +6,14 @@ import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
+import 'package:bac_nafa/core/widgets/app_headers.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
-import 'package:bac_nafa/core/widgets/app_skeleton.dart';
+import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/library/domain/models/library_models.dart';
 import 'package:bac_nafa/features/library/providers/library_providers.dart';
 
+/// Bibliothèque : favoris + consultations récentes.
+/// Tout ce qui est enregistré reste accessible hors connexion.
 class LibraryPage extends ConsumerWidget {
   const LibraryPage({super.key});
 
@@ -40,13 +43,13 @@ class LibraryPage extends ConsumerWidget {
                   description:
                       'Tes favoris et tes dernières consultations restent accessibles en un geste.',
                   icon: Icons.bookmark_rounded,
-                  accent: AppColors.tertiary,
+                  accent: AppColors.accent,
                   trailing: _LibrarySummary(
                     favorites: favorites.length,
                     history: history.length,
                   ),
                 ),
-                const SizedBox(height: 28),
+                const SizedBox(height: 26),
                 AppSectionHeading(
                   title: 'Mes favoris',
                   subtitle:
@@ -60,6 +63,7 @@ class LibraryPage extends ConsumerWidget {
                   )
                 else if (favorites.isEmpty)
                   const _LibraryEmptySlot(
+                    icon: Icons.star_outline_rounded,
                     message:
                         'Ajoute une étoile à un sujet pour le retrouver ici.',
                   )
@@ -69,7 +73,7 @@ class LibraryPage extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _LibraryItem(
                         icon: Icons.star_rounded,
-                        color: AppColors.warning,
+                        color: context.colors.star,
                         title: record.$2.title,
                         subtitle: 'Sujet sauvegardé',
                         onTap: () => context.push('/exam/${record.$2.itemId}'),
@@ -85,6 +89,7 @@ class LibraryPage extends ConsumerWidget {
                 const SizedBox(height: 12),
                 if (history.isEmpty)
                   const _LibraryEmptySlot(
+                    icon: Icons.history_rounded,
                     message: 'Tes sujets consultés apparaîtront ici.',
                   )
                 else
@@ -93,7 +98,7 @@ class LibraryPage extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 10),
                       child: _LibraryItem(
                         icon: Icons.history_rounded,
-                        color: AppColors.secondary,
+                        color: context.colors.primaryDeep,
                         title: record.$2.title,
                         subtitle:
                             '${record.$2.subjectName} • ${record.$2.year}',
@@ -118,19 +123,21 @@ class _LibrarySummary extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Row(
+    final palette = context.colors;
+    return Column(
       mainAxisSize: MainAxisSize.min,
+      crossAxisAlignment: CrossAxisAlignment.end,
       children: [
         _SummaryPill(
           icon: Icons.star_rounded,
           label: '$favorites',
-          color: Colors.white,
+          color: palette.star,
         ),
-        const SizedBox(width: 6),
+        const SizedBox(height: 4),
         _SummaryPill(
           icon: Icons.history_rounded,
           label: '$history',
-          color: Colors.white,
+          color: palette.primaryDeep,
         ),
       ],
     );
@@ -153,13 +160,13 @@ class _SummaryPill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(9),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, color: color, size: 14),
+          Icon(icon, size: 14, color: color),
           const SizedBox(width: 4),
           Text(
             label,
@@ -175,52 +182,43 @@ class _SummaryPill extends StatelessWidget {
 }
 
 class _LibraryEmptySlot extends StatelessWidget {
+  final IconData icon;
   final String message;
 
-  const _LibraryEmptySlot({required this.message});
+  const _LibraryEmptySlot({required this.icon, required this.message});
 
   @override
   Widget build(BuildContext context) {
-    return AppCardPremium(
-      padding: EdgeInsets.zero,
-      child: Container(
-        width: double.infinity,
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
-        decoration: BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [AppColors.surface, AppColors.surfaceGlow],
+    final palette = context.colors;
+    return Container(
+      width: double.infinity,
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(
+        color: palette.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(
+          color: palette.borderSubtle,
+        ),
+      ),
+      child: Row(
+        children: [
+          AppIconTile(
+            icon: icon,
+            color: palette.primaryDeep,
+            size: 40,
+            iconSize: 20,
           ),
-          borderRadius: BorderRadius.circular(AppRadius.card),
-        ),
-        child: Row(
-          children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(
-                color: AppColors.primaryContainer,
-                borderRadius: BorderRadius.circular(12),
-              ),
-              child: const Icon(
-                Icons.folder_open_rounded,
-                color: AppColors.primary,
-                size: 20,
+          const SizedBox(width: 12),
+          Expanded(
+            child: Text(
+              message,
+              style: AppTextStyles.bodySmall.copyWith(
+                color: palette.textSecondary,
+                height: 1.45,
               ),
             ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Text(
-                message,
-                style: AppTextStyles.bodySmall.copyWith(
-                  color: AppColors.textSecondary,
-                  height: 1.45,
-                ),
-              ),
-            ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }
@@ -243,28 +241,13 @@ class _LibraryItem extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return AppCardPremium(
       onTap: onTap,
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(13),
       child: Row(
         children: [
-          Container(
-            width: 44,
-            height: 44,
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-                colors: [
-                  color.withValues(alpha: 0.18),
-                  color.withValues(alpha: 0.08),
-                ],
-              ),
-              borderRadius: BorderRadius.circular(13),
-              border: Border.all(color: color.withValues(alpha: 0.12)),
-            ),
-            child: Icon(icon, color: color, size: 21),
-          ),
+          AppIconTile(icon: icon, color: color, size: 44, iconSize: 21),
           const SizedBox(width: 12),
           Expanded(
             child: Column(
@@ -292,12 +275,12 @@ class _LibraryItem extends StatelessWidget {
             width: 30,
             height: 30,
             decoration: BoxDecoration(
-              color: AppColors.surfaceContainer,
+              color: palette.surfaceContainer,
               borderRadius: BorderRadius.circular(10),
             ),
-            child: const Icon(
+            child: Icon(
               Icons.arrow_forward_rounded,
-              color: AppColors.textTertiary,
+              color: palette.textTertiary,
               size: 17,
             ),
           ),

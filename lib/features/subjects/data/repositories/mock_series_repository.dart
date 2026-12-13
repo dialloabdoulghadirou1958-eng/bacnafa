@@ -9,7 +9,7 @@ class MockSeriesRepository implements SeriesRepository {
       name: 'Sciences Mathématiques (SM)',
       description: 'Mathématiques, Physique-Chimie dominantes',
       icon: Icons.functions_rounded,
-      accentColor: Color(0xFF4F46E5),
+      accentColor: Color(0xFF0F766E),
     ),
     const BacSeries(
       id: 'ser_2',
