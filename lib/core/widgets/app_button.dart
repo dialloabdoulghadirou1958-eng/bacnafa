@@ -1,14 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../design/app_motion.dart';
-import '../design/app_radius.dart';
-import '../design/app_shadows.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// Bouton principal « Émeraude ».
-///
-/// Variantes : [variant] filled (émeraude pleine), tonal (teinte douce),
-/// outline (contour), ghost (texte seul). État chargement avec anneau.
+/// Bouton « Papier académique » : rectangulaire arrondi (14), bordure
+/// encre, ombre franche sur le variant filled.
 class AppPrimaryButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
@@ -34,6 +30,8 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     final disabled = onPressed == null || isLoading;
 
     final Color bg;
@@ -53,6 +51,7 @@ class AppPrimaryButton extends StatelessWidget {
         fg = foregroundColor ?? palette.primaryDeep;
     }
 
+    final bordered = variant != AppButtonVariant.ghost;
     final button = AnimatedOpacity(
       duration: AppMotion.instant,
       opacity: disabled ? 0.55 : 1.0,
@@ -62,13 +61,13 @@ class AppPrimaryButton extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(AppRadius.pill),
-          border: variant == AppButtonVariant.outline
-              ? Border.all(color: palette.borderMedium, width: 1.2)
-              : null,
+          borderRadius: BorderRadius.circular(14),
+          border: bordered ? Border.all(color: inkLine, width: 1.5) : null,
           boxShadow: disabled || variant != AppButtonVariant.filled
-              ? AppShadows.none
-              : AppShadows.glow(palette.primary, alpha: 0.22),
+              ? null
+              : [
+                  BoxShadow(color: inkLine, blurRadius: 0, offset: const Offset(3, 3)),
+                ],
         ),
         child: Row(
           mainAxisAlignment: MainAxisAlignment.center,
@@ -78,10 +77,7 @@ class AppPrimaryButton extends StatelessWidget {
               SizedBox(
                 width: 18,
                 height: 18,
-                child: CircularProgressIndicator(
-                  strokeWidth: 2.2,
-                  color: fg,
-                ),
+                child: CircularProgressIndicator(strokeWidth: 2.2, color: fg),
               )
             else ...[
               if (icon != null) ...[
@@ -121,10 +117,7 @@ class AppPrimaryButton extends StatelessWidget {
 
     return Semantics(
       container: true,
-      child: Material(
-        type: MaterialType.transparency,
-        child: semantics,
-      ),
+      child: Material(type: MaterialType.transparency, child: semantics),
     );
   }
 }

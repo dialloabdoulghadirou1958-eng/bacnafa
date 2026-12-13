@@ -142,41 +142,42 @@ class _LoginPageState extends ConsumerState<LoginPage> {
   Widget build(BuildContext context) {
     final authStatus = ref.watch(authProvider);
     final isLoading = authStatus == AuthStatus.loading;
+    final palette = context.colors;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.lightOnDarkStatusBar,
+      value: AppTheme.lightStatusBar,
       child: Scaffold(
-        body: Column(
-          children: [
-            // Hero compact : bienvenue + promesse.
-            AppBackdrop(
-              shapePositions: const [Alignment(-0.8, -0.9), Alignment(1.1, 0.5)],
-              child: SafeArea(
-                bottom: false,
-                child: Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 14, 24, 26),
+        body: AppBackdrop(
+          child: SafeArea(
+            child: Column(
+              children: [
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 6),
                   child: Row(
                     children: [
                       Container(
-                        width: 52,
-                        height: 52,
+                        width: 48,
+                        height: 48,
                         decoration: BoxDecoration(
-                          color: Colors.white,
-                          shape: BoxShape.circle,
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(14),
                           border: Border.all(
-                            color: Colors.white.withValues(alpha: 0.9),
-                            width: 2,
+                            color: Theme.of(context).brightness == Brightness.dark
+                                ? palette.borderMedium
+                                : AppColors.ink,
+                            width: 1.5,
                           ),
                           boxShadow: [
                             BoxShadow(
-                              color: Colors.black.withValues(alpha: 0.2),
-                              blurRadius: 18,
-                              offset: const Offset(0, 8),
-                              spreadRadius: -6,
+                              color: palette.primary,
+                              blurRadius: 0,
+                              offset: const Offset(3, 3),
                             ),
                           ],
                         ),
-                        child: ClipOval(
+                        padding: const EdgeInsets.all(6),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(9),
                           child: Image.asset(
                             'assets/branding/app_icon.png',
                             fit: BoxFit.cover,
@@ -190,17 +191,12 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           children: [
                             Text(
                               'Bienvenue sur BacNafa',
-                              style: AppTextStyles.displaySmall.copyWith(
-                                color: Colors.white,
-                                fontSize: 21,
-                              ),
+                              style: AppTextStyles.headlineSmall,
                             ),
                             const SizedBox(height: 3),
                             Text(
                               'Ton espace simple et motivant pour préparer le Bac.',
-                              style: AppTextStyles.bodySmall.copyWith(
-                                color: Colors.white.withValues(alpha: 0.78),
-                              ),
+                              style: AppTextStyles.bodySmall,
                             ),
                           ],
                         ),
@@ -208,22 +204,21 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                     ],
                   ),
                 ),
-              ),
-            ),
-            // Formulaire.
-            Expanded(
-              child: SingleChildScrollView(
-                physics: const BouncingScrollPhysics(),
-                padding: const EdgeInsets.fromLTRB(20, 22, 20, 24),
-                child: AppResponsiveContent(
-                  maxWidth: 520,
-                  padding: EdgeInsets.zero,
-                  child: _buildFormCard(isLoading: isLoading)
-                      .withStaggeredEntrance(index: 0),
+                Expanded(
+                  child: SingleChildScrollView(
+                    physics: const BouncingScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                    child: AppResponsiveContent(
+                      maxWidth: 520,
+                      padding: EdgeInsets.zero,
+                      child: _buildFormCard(isLoading: isLoading)
+                          .withStaggeredEntrance(index: 0),
+                    ),
+                  ),
                 ),
-              ),
+              ],
             ),
-          ],
+          ),
         ),
       ),
     );
@@ -231,6 +226,8 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   Widget _buildFormCard({required bool isLoading}) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     final cityMissing = _hasTriedSubmit && _selectedCity == null;
 
     return Container(
@@ -238,42 +235,17 @@ class _LoginPageState extends ConsumerState<LoginPage> {
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: palette.borderSubtle),
+        border: Border.all(color: inkLine, width: 1.5),
         boxShadow: AppShadows.soft,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              Container(
-                width: 38,
-                height: 38,
-                decoration: BoxDecoration(
-                  color: palette.primaryContainer,
-                  borderRadius: BorderRadius.circular(13),
-                ),
-                child: Icon(
-                  Icons.person_add_alt_1_rounded,
-                  color: palette.primaryDeep,
-                  size: 20,
-                ),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text('Ton profil élève', style: AppTextStyles.titleLarge),
-                    const SizedBox(height: 2),
-                    Text(
-                      'On personnalise ton parcours en 1 minute.',
-                      style: AppTextStyles.bodySmall,
-                    ),
-                  ],
-                ),
-              ),
-            ],
+          Text('TON PROFIL ÉLÈVE', style: AppTextStyles.eyebrow),
+          const SizedBox(height: 6),
+          Text(
+            'On personnalise ton parcours en 1 minute.',
+            style: AppTextStyles.headlineSmall,
           ),
           const SizedBox(height: 20),
           AppTextField(

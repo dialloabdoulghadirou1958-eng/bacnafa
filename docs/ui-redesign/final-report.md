@@ -1,6 +1,8 @@
 # Rapport final — Refonte intégrale « BacNafa Nova »
 
-Date : 09/12/2026 · Branche : `main` (arbre propre avant travaux, aucun travail utilisateur écrasé)
+Date : 13/12/2026 · Branche : `main`
+
+> **Addendum (13/12/2026)** : le commit correctif `403cd4e` (navigation/overflow) avait, sans le signaler, remplacé l'identité Nova par une identité « Émeraude » (palette verte, Plus Jakarta Sans). La palette et les polices Nova ont été **restaurées sur HEAD** en conservant les correctifs de `403cd4e` (API `AppPalette`/`AppTextStyles` actuelles, tailles typographiques inchangées) : seuls les valeurs de tokens, les familles de polices et les accents des mocks ont été ré-appliqués.
 
 ## 1. Écrans entièrement refaits (100 % des écrans de l'app)
 
@@ -70,7 +72,7 @@ Voir `docs/ui-redesign/research-sources.md` (Flutter, Material 3, Android, pub.d
 ## 10. Tests exécutés et résultats
 
 - `flutter analyze` → **No issues found** (après corrections).
-- `flutter test` → **34/34 réussis** (avec `NO_PROXY=127.0.0.1,localhost` : le proxy d'environnement bloque sinon le WebSocket local du test runner — constaté, contourné, documenté).
+- `flutter test` → **36/36 réussis** après restauration Nova sur HEAD (avec `NO_PROXY=127.0.0.1,localhost` : le proxy d'environnement bloque sinon le WebSocket local du test runner — constaté, contourné, documenté). Le compteur initial du commit Nova était de 34 ; les 2 tests supplémentaires proviennent des tests de debug/navigation ajoutés par `403cd4e`.
 - `flutter build apk --debug` → lancé puis **interrompu à la demande expresse de l'utilisateur** : **non vérifié**.
 
 ## 11. Problèmes restants

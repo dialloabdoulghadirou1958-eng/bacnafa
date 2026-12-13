@@ -35,6 +35,26 @@ class _SheetFrame extends StatelessWidget {
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppRadius.sheet),
           ),
+          border: Border(
+            top: BorderSide(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? context.colors.borderMedium
+                  : AppColors.ink,
+              width: 1.5,
+            ),
+            left: BorderSide(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? context.colors.borderMedium
+                  : AppColors.ink,
+              width: 1.5,
+            ),
+            right: BorderSide(
+              color: Theme.of(context).brightness == Brightness.dark
+                  ? context.colors.borderMedium
+                  : AppColors.ink,
+              width: 1.5,
+            ),
+          ),
         ),
         child: SafeArea(
           top: false,
@@ -49,7 +69,7 @@ class _SheetFrame extends StatelessWidget {
                     height: 4,
                     margin: const EdgeInsets.only(top: 10),
                     decoration: BoxDecoration(
-                      color: context.colors.borderMedium,
+                      color: context.colors.textPrimary,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -269,6 +289,9 @@ class _OptionRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: selected ? palette.primaryContainer : Colors.transparent,
           borderRadius: BorderRadius.circular(AppRadius.sm),
+          border: selected
+              ? Border.all(color: palette.primaryDeep, width: 1.4)
+              : Border.all(color: Colors.transparent, width: 1.4),
         ),
         child: Row(
           children: [

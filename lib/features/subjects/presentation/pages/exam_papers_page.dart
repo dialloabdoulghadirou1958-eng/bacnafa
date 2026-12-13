@@ -13,8 +13,8 @@ import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/subjects/domain/models/exam_paper.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
-/// Étape 4 : les épreuves de la matière choisie, avec recherche
-/// et filtre « avec correction ». L'élève voit le contexte en un coup d'œil.
+/// Étape 4 « Papier académique » : épreuves en fiches bordées,
+/// recherche et filtre « avec correction » inchangés fonctionnellement.
 class ExamPapersPage extends ConsumerStatefulWidget {
   const ExamPapersPage({super.key});
 
@@ -71,15 +71,12 @@ class _ExamPapersPageState extends ConsumerState<ExamPapersPage> {
                     accent: subject?.accentColor ?? AppColors.primary,
                     trailing: contextLabels.isEmpty
                         ? null
-                        : Column(
-                            mainAxisSize: MainAxisSize.min,
-                            crossAxisAlignment: CrossAxisAlignment.end,
+                        : Wrap(
+                            spacing: 8,
+                            runSpacing: 8,
                             children: [
-                              for (var i = 0; i < contextLabels.length; i++)
-                                Padding(
-                                  padding: const EdgeInsets.only(top: 4),
-                                  child: _MiniTag(label: contextLabels[i]),
-                                ),
+                              for (final label in contextLabels)
+                                _MiniTag(label: label),
                             ],
                           ),
                   ),
@@ -145,7 +142,7 @@ class _ExamPapersPageState extends ConsumerState<ExamPapersPage> {
                 return AppResponsiveContent(
                   child: ListView.separated(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 28),
+                    padding: const EdgeInsets.only(bottom: 112),
                     itemCount: exams.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
@@ -182,11 +179,16 @@ class _MiniTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: palette.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(
+          color: dark ? palette.borderMedium : AppColors.ink,
+          width: 1.4,
+        ),
       ),
       child: Text(
         label,
@@ -211,7 +213,7 @@ class _ExamCard extends StatelessWidget {
     final palette = context.colors;
     return AppCardPremium(
       onTap: () => context.push('/exam/${exam.id}'),
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -219,9 +221,9 @@ class _ExamCard extends StatelessWidget {
             icon: exam.hasCorrection
                 ? Icons.task_alt_rounded
                 : Icons.article_outlined,
-            color: exam.hasCorrection ? palette.success : palette.primary,
-            size: 46,
-            iconSize: 22,
+            color: exam.hasCorrection ? palette.success : palette.primaryDeep,
+            size: 48,
+            iconSize: 23,
           ),
           const SizedBox(width: 13),
           Expanded(
@@ -229,6 +231,7 @@ class _ExamCard extends StatelessWidget {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Row(
+                  crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Expanded(
                       child: Text(
@@ -238,6 +241,7 @@ class _ExamCard extends StatelessWidget {
                         ),
                       ),
                     ),
+                    const SizedBox(width: 8),
                     if (exam.hasCorrection)
                       AppStatusPill(
                         label: 'Corrigé',
@@ -246,7 +250,7 @@ class _ExamCard extends StatelessWidget {
                       ),
                   ],
                 ),
-                const SizedBox(height: 9),
+                const SizedBox(height: 10),
                 Wrap(
                   spacing: 6,
                   runSpacing: 6,
@@ -264,7 +268,7 @@ class _ExamCard extends StatelessWidget {
                     AppTag(
                       icon: Icons.grade_rounded,
                       label: 'Coef ${exam.coefficient.toStringAsFixed(0)}',
-                      color: palette.accent,
+                      color: palette.accentDeep,
                     ),
                   ],
                 ),

@@ -5,7 +5,6 @@ import 'package:bac_nafa/app/routes.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
-import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_headers.dart';
@@ -14,7 +13,7 @@ import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/subjects/domain/models/bac_series.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
-/// Étape 2 du parcours : « Quelle filière ? » — le fil d'Ariane en tête.
+/// Étape 2 « Papier académique » : les filières en lignes bordées.
 class SeriesPage extends ConsumerWidget {
   final String yearId;
 
@@ -30,7 +29,7 @@ class SeriesPage extends ConsumerWidget {
       body: seriesAsync.when(
         data: (series) => SingleChildScrollView(
           physics: const BouncingScrollPhysics(),
-          padding: const EdgeInsets.only(bottom: 32),
+          padding: const EdgeInsets.only(bottom: 112),
           child: AppResponsiveContent(
             child: Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -48,33 +47,23 @@ class SeriesPage extends ConsumerWidget {
                         ? null
                         : _ContextTag(label: 'BAC ${selectedYear.year}'),
                   ),
-                  const SizedBox(height: 26),
-                  AppSectionHeading(
+                  const SizedBox(height: 24),
+                  const AppSectionHeading(
                     title: 'Les parcours',
                     subtitle: 'Sélectionne celui qui te ressemble',
                   ),
-                  const SizedBox(height: 12),
-                  GridView.builder(
-                    shrinkWrap: true,
-                    physics: const NeverScrollableScrollPhysics(),
-                    itemCount: series.length,
-                    gridDelegate:
-                        const SliverGridDelegateWithMaxCrossAxisExtent(
-                          maxCrossAxisExtent: 380,
-                          mainAxisExtent: 148,
-                          crossAxisSpacing: 14,
-                          mainAxisSpacing: 14,
-                        ),
-                    itemBuilder: (context, index) {
-                      final item = series[index];
-                      return _SeriesCard(
-                        series: item,
+                  const SizedBox(height: 14),
+                  ...series.indexed.map(
+                    (record) => Padding(
+                      padding: const EdgeInsets.only(bottom: 12),
+                      child: _SeriesRow(
+                        series: record.$2,
                         onTap: () {
-                          ref.read(selectedSeriesProvider.notifier).set(item);
-                          context.push(AppRoutes.subjectsOf(yearId, item.id));
+                          ref.read(selectedSeriesProvider.notifier).set(record.$2);
+                          context.push(AppRoutes.subjectsOf(yearId, record.$2.id));
                         },
-                      ).withStaggeredEntrance(index: index);
-                    },
+                      ).withStaggeredEntrance(index: record.$1),
+                    ),
                   ),
                 ],
               ),
@@ -83,7 +72,7 @@ class SeriesPage extends ConsumerWidget {
         ),
         loading: () => const Padding(
           padding: EdgeInsets.all(20),
-          child: AppSkeletonGrid(itemCount: 4),
+          child: AppSkeletonList(itemCount: 4),
         ),
         error: (error, _) => AppErrorState(
           title: 'Impossible de charger les filières',
@@ -103,30 +92,33 @@ class _ContextTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 8),
       decoration: BoxDecoration(
         color: palette.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-      ),
-        child: Text(
-          label,
-          style: AppTextStyles.labelSmall.copyWith(
-            color: palette.onPrimaryContainer,
-            fontWeight: FontWeight.w800,
-          ),
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
+        border: Border.all(
+          color: dark ? palette.borderMedium : AppColors.ink,
+          width: 1.4,
         ),
+      ),
+      child: Text(
+        label,
+        style: AppTextStyles.labelSmall.copyWith(
+          color: palette.onPrimaryContainer,
+          fontWeight: FontWeight.w800,
+        ),
+      ),
     );
   }
 }
 
-class _SeriesCard extends StatelessWidget {
+class _SeriesRow extends StatelessWidget {
   final BacSeries series;
   final VoidCallback onTap;
 
-  const _SeriesCard({required this.series, required this.onTap});
+  const _SeriesRow({required this.series, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
@@ -134,92 +126,55 @@ class _SeriesCard extends StatelessWidget {
     final accent = series.accentColor;
     return AppCardPremium(
       onTap: onTap,
-      padding: EdgeInsets.zero,
-      shadows: AppShadows.none,
-      child: ClipRRect(
-        borderRadius: BorderRadius.circular(AppRadius.card),
-        child: Stack(
-          children: [
-            // Motif discret de la filière.
-            Positioned(
-              top: -26,
-              right: -16,
-              child: Icon(
-                series.icon,
-                size: 118,
-                color: accent.withValues(alpha: 0.08),
-              ),
-            ),
-            // Barre latérale identitaire.
-            Positioned(left: 0, top: 0, bottom: 0, child: Container(width: 5, color: accent)),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 14, 14, 12),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Row(
-                    children: [
-                      AppIconTile(
-                        icon: series.icon,
-                        color: accent,
-                        size: 38,
-                        iconSize: 19,
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: Text(
-                          series.name,
-                          style: AppTextStyles.titleMedium.copyWith(
-                            fontWeight: FontWeight.w800,
-                          ),
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                      ),
-                    ],
+      padding: const EdgeInsets.fromLTRB(16, 15, 14, 13),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          AppIconTile(icon: series.icon, color: accent, size: 48, iconSize: 23),
+          const SizedBox(width: 14),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  series.name,
+                  style: AppTextStyles.titleMedium.copyWith(
+                    fontWeight: FontWeight.w800,
                   ),
-                  const SizedBox(height: 8),
-                  Expanded(
-                    child: Text(
-                      series.description,
-                      style: AppTextStyles.bodySmall.copyWith(
-                        color: palette.textTertiary,
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 4),
+                Text(
+                  series.description,
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: palette.textTertiary,
+                  ),
+                  maxLines: 2,
+                  overflow: TextOverflow.ellipsis,
+                ),
+                const SizedBox(height: 10),
+                Row(
+                  children: [
+                    Text(
+                      'Explorer la filière',
+                      style: AppTextStyles.labelLarge.copyWith(
+                        color: palette.primaryDeep,
+                        fontWeight: FontWeight.w800,
                       ),
-                      maxLines: 2,
-                      overflow: TextOverflow.ellipsis,
                     ),
-                  ),
-                  const SizedBox(height: 6),
-                  Row(
-                    children: [
-                      Text(
-                        'Explorer la filière',
-                        style: AppTextStyles.labelLarge.copyWith(
-                          color: accent,
-                          fontWeight: FontWeight.w800,
-                        ),
-                      ),
-                      const Spacer(),
-                      Container(
-                        width: 28,
-                        height: 28,
-                        decoration: BoxDecoration(
-                          color: accent.withValues(alpha: 0.10),
-                          shape: BoxShape.circle,
-                        ),
-                        child: Icon(
-                          Icons.arrow_forward_rounded,
-                          color: accent,
-                          size: 16,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ),
+                    const Spacer(),
+                    Icon(
+                      Icons.arrow_forward_rounded,
+                      color: palette.primaryDeep,
+                      size: 18,
+                    ),
+                  ],
+                ),
+              ],
             ),
-          ],
-        ),
+          ),
+        ],
       ),
     );
   }

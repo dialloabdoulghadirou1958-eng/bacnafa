@@ -1,20 +1,15 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
-import '../design/app_dimensions.dart';
 import '../design/app_motion.dart';
-import '../design/app_radius.dart';
-import '../design/app_shadows.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// Onglets du shell BacNafa.
-enum AppTab { home, subjects, profile }
+/// Onglets du shell BacNafa (4 branches).
+enum AppTab { home, subjects, library, profile }
 
-/// Barre de navigation inférieure « Émeraude ».
-///
-/// Custom au lieu de NavigationBar : pastille animée qui glisse sous
-/// l'onglet actif, libellés compacts, zones tactiles 48dp+, barre système
-/// gérée par le shell. Aucune animation permanente (coût au repos : zéro).
+/// Barre de navigation flottante « Papier académique » : plaquette encre
+/// détachée du bas de l'écran, ombre franche orange, onglet actif en
+/// pastille crème. Posée en overlay par `MainScaffold`.
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onItemSelected;
@@ -28,52 +23,63 @@ class AppBottomNavigation extends StatelessWidget {
   static const _items = <(AppTab, IconData, IconData, String)>[
     (AppTab.home, Icons.home_outlined, Icons.home_rounded, 'Accueil'),
     (AppTab.subjects, Icons.menu_book_outlined, Icons.menu_book_rounded, 'Sujets'),
+    (
+      AppTab.library,
+      Icons.bookmark_outline_rounded,
+      Icons.bookmark_rounded,
+      'Bibliothèque',
+    ),
     (AppTab.profile, Icons.person_outline_rounded, Icons.person_rounded, 'Profil'),
   ];
 
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final isDark = Theme.of(context).brightness == Brightness.dark;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final barColor = dark ? palette.surfaceContainerHigh : AppColors.ink;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: isDark
-          ? SystemUiOverlayStyle.light.copyWith(
-              systemNavigationBarColor: palette.surface,
-              systemNavigationBarIconBrightness: Brightness.light,
-            )
-          : SystemUiOverlayStyle.dark.copyWith(
-              systemNavigationBarColor: palette.surface,
-              systemNavigationBarIconBrightness: Brightness.dark,
-            ),
+      value: SystemUiOverlayStyle(
+        statusBarColor: Colors.transparent,
+        statusBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+        systemNavigationBarColor: Colors.transparent,
+        systemNavigationBarIconBrightness: dark ? Brightness.light : Brightness.dark,
+        systemNavigationBarDividerColor: Colors.transparent,
+      ),
       child: Container(
+        height: 66,
         decoration: BoxDecoration(
-          color: palette.surface,
-          border: Border(top: BorderSide(color: palette.borderSubtle)),
-          boxShadow: AppShadows.bar,
-        ),
-        child: SafeArea(
-          top: false,
-          child: SizedBox(
-            height: AppDimensions.navHeight,
-            child: Row(
-              children: List.generate(_items.length, (index) {
-                final (_, outlined, filled, label) = _items[index];
-                final selected = index == currentIndex;
-                return Expanded(
-                  child: _NavItem(
-                    label: label,
-                    icon: selected ? filled : outlined,
-                    selected: selected,
-                    onTap: () {
-                      HapticFeedback.selectionClick();
-                      onItemSelected(index);
-                    },
-                  ),
-                );
-              }),
-            ),
+          color: barColor,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(
+            color: dark ? palette.borderMedium : AppColors.ink,
+            width: 1.5,
           ),
+          boxShadow: [
+            BoxShadow(
+              color: palette.primary,
+              blurRadius: 0,
+              offset: const Offset(0, 4),
+            ),
+          ],
+        ),
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        child: Row(
+          children: List.generate(_items.length, (index) {
+            final (_, outlined, filled, label) = _items[index];
+            final selected = index == currentIndex;
+            return Expanded(
+              child: _NavItem(
+                label: label,
+                icon: selected ? filled : outlined,
+                selected: selected,
+                onTap: () {
+                  HapticFeedback.selectionClick();
+                  onItemSelected(index);
+                },
+              ),
+            );
+          }),
         ),
       ),
     );
@@ -96,7 +102,11 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final color = selected ? palette.primaryDeep : palette.textTertiary;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final activeBg = dark ? palette.primary : AppColors.background;
+    final activeFg = dark ? palette.onPrimary : AppColors.ink;
+    final idleFg = (dark ? palette.textSecondary : AppColors.background)
+        .withValues(alpha: 0.72);
 
     return Semantics(
       button: true,
@@ -105,38 +115,32 @@ class _NavItem extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         behavior: HitTestBehavior.opaque,
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Stack(
-              alignment: Alignment.center,
-              children: [
-                // Pastille tonale animée derrière l'icône.
-                AnimatedContainer(
-                  duration: AppMotion.base,
-                  curve: AppMotion.standardDecelerate,
-                  width: selected ? 56 : 0,
-                  height: 30,
-                  decoration: BoxDecoration(
-                    color: selected
-                        ? palette.primaryContainer
-                        : Colors.transparent,
-                    borderRadius: BorderRadius.circular(AppRadius.pill),
-                  ),
+        child: AnimatedContainer(
+          duration: AppMotion.fast,
+          curve: AppMotion.standardDecelerate,
+          decoration: BoxDecoration(
+            color: selected ? activeBg : Colors.transparent,
+            borderRadius: BorderRadius.circular(14),
+          ),
+          padding: const EdgeInsets.symmetric(vertical: 7),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(icon, size: 21, color: selected ? activeFg : idleFg),
+              const SizedBox(height: 3),
+              Text(
+                label,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AppTextStyles.tabLabel.copyWith(
+                  color: selected ? activeFg : idleFg,
+                  fontSize: 10.5,
+                  fontWeight: selected ? FontWeight.w800 : FontWeight.w500,
                 ),
-                Icon(icon, size: 22, color: color),
-              ],
-            ),
-            const SizedBox(height: 3),
-            AnimatedDefaultTextStyle(
-              duration: AppMotion.fast,
-              style: AppTextStyles.tabLabel.copyWith(
-                color: color,
-                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
-              child: Text(label),
-            ),
-          ],
+            ],
+          ),
         ),
       ),
     );

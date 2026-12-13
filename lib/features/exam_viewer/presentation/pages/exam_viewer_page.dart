@@ -80,7 +80,7 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
 
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 32),
+            padding: const EdgeInsets.only(bottom: 112),
             child: AppResponsiveContent(
               child: Padding(
                 padding: const EdgeInsets.only(top: 8),

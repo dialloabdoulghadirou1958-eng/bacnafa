@@ -5,11 +5,8 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import 'app_button.dart';
 
-/// États d'interface « Émeraude » : squelettes de chargement,
-/// erreurs avec réessai, contenus vides.
-///
-/// Les squelettes sont un simple fondu doux (pas de shimmer GPU-coûteux) ;
-/// le fondu s'arrête automatiquement (pas de boucle permanente inutile).
+/// États d'interface « papier » : squelettes bordés, erreurs et vides
+/// en fiches bordées encre.
 
 class AppSkeletonLine extends StatefulWidget {
   final double width;
@@ -41,8 +38,6 @@ class _AppSkeletonLineState extends State<AppSkeletonLine>
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
-    // L'accès aux inherited widgets est interdit dans initState ;
-    // il se fait ici, après la première construction des dépendances.
     if (!_started) {
       _started = true;
       if (!MediaQuery.of(context).disableAnimations) {
@@ -68,11 +63,7 @@ class _AppSkeletonLineState extends State<AppSkeletonLine>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: Color.lerp(
-              palette.surfaceContainer,
-              palette.surfaceContainerHigh,
-              t,
-            ),
+            color: Color.lerp(palette.surfaceContainer, palette.surfaceContainerHigh, t),
             borderRadius: BorderRadius.circular(widget.radius),
           ),
         );
@@ -87,16 +78,20 @@ class AppSkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: palette.borderSubtle),
+        border: Border.all(
+          color: dark ? palette.borderMedium : AppColors.ink,
+          width: 1.5,
+        ),
       ),
       child: Row(
         children: [
-          AppSkeletonLine(width: 46, height: 46, radius: 14),
+          AppSkeletonLine(width: 46, height: 46, radius: 12),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
@@ -153,9 +148,7 @@ class AppSkeletonGrid extends StatelessWidget {
                   final index = row * columns + column;
                   return Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(
-                        right: column < columns - 1 ? 12 : 0,
-                      ),
+                      padding: EdgeInsets.only(right: column < columns - 1 ? 12 : 0),
                       child: index < itemCount
                           ? const AppSkeletonCard()
                           : const SizedBox.shrink(),
@@ -171,20 +164,19 @@ class AppSkeletonGrid extends StatelessWidget {
   }
 }
 
-/// Loader circulaire standard de l'app (chargements de profil / listes).
 class AppLaunchLoader extends StatelessWidget {
   const AppLaunchLoader({super.key});
 
   @override
   Widget build(BuildContext context) {
-    return const CircularProgressIndicator(
+    return CircularProgressIndicator(
       strokeWidth: 2.4,
       strokeCap: StrokeCap.round,
+      color: context.colors.primary,
     );
   }
 }
 
-/// Erreur explicite avec réessai — jamais un message technique brut.
 class AppErrorState extends StatelessWidget {
   final String title;
   final String message;
@@ -200,6 +192,7 @@ class AppErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -211,22 +204,18 @@ class AppErrorState extends StatelessWidget {
               height: 64,
               decoration: BoxDecoration(
                 color: palette.errorContainer,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(
+                  color: dark ? palette.borderMedium : AppColors.ink,
+                  width: 1.5,
+                ),
               ),
-              child: Icon(
-                Icons.cloud_off_rounded,
-                color: palette.error,
-                size: 28,
-              ),
+              child: Icon(Icons.cloud_off_rounded, color: palette.error, size: 28),
             ),
             const SizedBox(height: 16),
-            Text(title, style: AppTextStyles.titleMedium),
+            Text(title, style: AppTextStyles.headlineSmall, textAlign: TextAlign.center),
             const SizedBox(height: 6),
-            Text(
-              message,
-              style: AppTextStyles.bodySmall,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
             if (onRetry != null) ...[
               const SizedBox(height: 18),
               AppPrimaryButton(
@@ -244,7 +233,6 @@ class AppErrorState extends StatelessWidget {
   }
 }
 
-/// Contenu vide avec guidance positive.
 class AppEmptyState extends StatelessWidget {
   final IconData icon;
   final String title;
@@ -260,6 +248,7 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -271,18 +260,18 @@ class AppEmptyState extends StatelessWidget {
               height: 64,
               decoration: BoxDecoration(
                 color: palette.surfaceContainer,
-                borderRadius: BorderRadius.circular(20),
+                borderRadius: BorderRadius.circular(AppRadius.card),
+                border: Border.all(
+                  color: dark ? palette.borderMedium : AppColors.ink,
+                  width: 1.5,
+                ),
               ),
               child: Icon(icon, color: palette.textTertiary, size: 28),
             ),
             const SizedBox(height: 16),
-            Text(title, style: AppTextStyles.titleMedium),
+            Text(title, style: AppTextStyles.headlineSmall, textAlign: TextAlign.center),
             const SizedBox(height: 6),
-            Text(
-              message,
-              style: AppTextStyles.bodySmall,
-              textAlign: TextAlign.center,
-            ),
+            Text(message, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
           ],
         ),
       ),

@@ -84,13 +84,19 @@ flutter:
   # For details regarding adding assets from package dependencies, see
   # https://flutter.dev/to/asset-from-package
 
-  # Custom font — bundled so the app stays 100% offline.
-  # Plus Jakarta Sans is a variable TTF (OFL 1.1); Flutter applies the
+  # Custom fonts — bundled so the app stays 100% offline.
+  # Outfit & Work Sans are variable TTFs (OFL 1.1); Flutter applies the
   # wght axis automatically for each TextStyle fontWeight.
   fonts:
-    - family: Plus Jakarta Sans
+    - family: Playfair Display
       fonts:
-        - asset: assets/fonts/PlusJakartaSans-Variable.ttf
+        - asset: assets/fonts/PlayfairDisplay-Variable.ttf
+    - family: Outfit
+      fonts:
+        - asset: assets/fonts/Outfit-Variable.ttf
+    - family: Work Sans
+      fonts:
+        - asset: assets/fonts/WorkSans-Variable.ttf
 
   # To add custom fonts to your application, add a fonts section here,
   # in this "flutter" section. Each entry in this list should have a

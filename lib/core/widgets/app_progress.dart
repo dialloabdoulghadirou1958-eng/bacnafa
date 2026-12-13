@@ -24,7 +24,7 @@ class AppLinearMeter extends StatelessWidget {
     final palette = context.colors;
     final reduced = MediaQuery.of(context).disableAnimations;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(height),
+      borderRadius: BorderRadius.circular(4),
       child: SizedBox(
         height: height,
         child: TweenAnimationBuilder<double>(
@@ -116,7 +116,7 @@ class _RingPainter extends CustomPainter {
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.round
+        ..strokeCap = StrokeCap.square
         ..shader = LinearGradient(
           colors: colors,
           begin: Alignment.topLeft,

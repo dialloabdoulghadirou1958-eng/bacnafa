@@ -97,6 +97,10 @@ final goRouter = GoRouter(
                     state: state,
                   ),
             ),
+          ],
+        ),
+        StatefulShellBranch(
+          routes: [
             GoRoute(
               path: '/library',
               pageBuilder: (context, state) => AppPageTransitions.fadeThrough(

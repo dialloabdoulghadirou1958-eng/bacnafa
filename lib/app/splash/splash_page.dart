@@ -1,5 +1,4 @@
 import 'dart:async';
-import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
@@ -10,11 +9,12 @@ import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/app/theme/app_theme.dart';
 import 'package:bac_nafa/core/design/app_motion.dart';
+import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/widgets/app_backdrop.dart';
 
-/// Lancement : le logo « éclat » sur toile émeraude, la promesse
-/// de l'app en une ligne, puis routage vers l'onboarding ou l'accueil.
+/// Lancement « Papier académique » : fiche crème bordée, titre serif,
+/// puis routage vers l'onboarding ou l'accueil.
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
@@ -33,7 +33,7 @@ class _SplashPageState extends ConsumerState<SplashPage>
   void initState() {
     super.initState();
     _controller = AnimationController(vsync: this, duration: AppMotion.slowest);
-    _scale = Tween<double>(begin: 0.8, end: 1.0).animate(
+    _scale = Tween<double>(begin: 0.92, end: 1.0).animate(
       CurvedAnimation(
         parent: _controller,
         curve: const Interval(0, 0.9, curve: AppMotion.emphasizedDecelerate),
@@ -67,8 +67,11 @@ class _SplashPageState extends ConsumerState<SplashPage>
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.lightOnDarkStatusBar,
+      value: AppTheme.lightStatusBar,
       child: Scaffold(
         body: AppBackdrop(
           child: Center(
@@ -76,179 +79,63 @@ class _SplashPageState extends ConsumerState<SplashPage>
               opacity: _fade,
               child: ScaleTransition(
                 scale: _scale,
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    const _LogoMark(),
-                    const SizedBox(height: 24),
-                    Text(
-                      'BacNafa',
-                      style: AppTextStyles.displayLarge.copyWith(
-                        color: Colors.white,
-                        fontSize: 36,
-                        fontWeight: FontWeight.w800,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 32),
+                  child: Column(
+                    mainAxisSize: MainAxisSize.min,
+                    children: [
+                      Container(
+                        width: 112,
+                        height: 112,
+                        decoration: BoxDecoration(
+                          color: palette.surface,
+                          borderRadius: BorderRadius.circular(AppRadius.xl),
+                          border: Border.all(color: inkLine, width: 1.5),
+                          boxShadow: [
+                            BoxShadow(
+                              color: palette.primary,
+                              blurRadius: 0,
+                              offset: const Offset(5, 5),
+                            ),
+                          ],
+                        ),
+                        padding: const EdgeInsets.all(12),
+                        child: ClipRRect(
+                          borderRadius: BorderRadius.circular(14),
+                          child: Image.asset(
+                            'assets/branding/app_icon.png',
+                            fit: BoxFit.cover,
+                          ),
+                        ),
                       ),
-                    ),
-                    const SizedBox(height: 8),
-                    Text(
-                      'Révise. Progresse. Réussis ton Bac.',
-                      style: AppTextStyles.bodyLarge.copyWith(
-                        color: Colors.white.withValues(alpha: 0.82),
-                        fontSize: 14.5,
-                        letterSpacing: 0.3,
+                      const SizedBox(height: 28),
+                      Text(
+                        'BacNafa',
+                        style: AppTextStyles.displayLarge.copyWith(fontSize: 42),
                       ),
-                      textAlign: TextAlign.center,
-                    ),
-                    const SizedBox(height: 44),
-                    const _LaunchLoader(),
-                  ],
+                      const SizedBox(height: 8),
+                      Text(
+                        'TON SUCCÈS COMMENCE ICI',
+                        style: AppTextStyles.eyebrow.copyWith(letterSpacing: 2.4),
+                        textAlign: TextAlign.center,
+                      ),
+                      const SizedBox(height: 40),
+                      SizedBox(
+                        width: 26,
+                        height: 26,
+                        child: CircularProgressIndicator(
+                          strokeWidth: 2.4,
+                          strokeCap: StrokeCap.round,
+                          color: palette.primary,
+                        ),
+                      ),
+                    ],
+                  ),
                 ),
               ),
             ),
           ),
         ),
-      ),
-    );
-  }
-}
-
-/// Logo : icône de l'app dans un disque clair, cerclé d'un anneau
-/// en rotation lente (la seule animation d'ambiance, limitée au splash).
-class _LogoMark extends StatefulWidget {
-  const _LogoMark();
-
-  @override
-  State<_LogoMark> createState() => _LogoMarkState();
-}
-
-class _LogoMarkState extends State<_LogoMark> with TickerProviderStateMixin {
-  late final AnimationController _spin;
-
-  @override
-  void initState() {
-    super.initState();
-    _spin = AnimationController(
-      vsync: this,
-      duration: const Duration(milliseconds: 5200),
-    )..repeat();
-  }
-
-  @override
-  void dispose() {
-    _spin.dispose();
-    super.dispose();
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final logo = Container(
-      width: 104,
-      height: 104,
-      decoration: BoxDecoration(
-        color: Colors.white,
-        shape: BoxShape.circle,
-        border: Border.all(color: Colors.white, width: 2),
-        boxShadow: [
-          BoxShadow(
-            color: Colors.black.withValues(alpha: 0.22),
-            blurRadius: 28,
-            offset: const Offset(0, 14),
-            spreadRadius: -8,
-          ),
-        ],
-      ),
-      child: ClipOval(
-        child: Image.asset('assets/branding/app_icon.png', fit: BoxFit.cover),
-      ),
-    );
-
-    if (MediaQuery.of(context).disableAnimations) return logo;
-
-    return RepaintBoundary(
-      child: AnimatedBuilder(
-        animation: _spin,
-        builder: (context, child) {
-          return SizedBox(
-            width: 132,
-            height: 132,
-            child: Stack(
-              alignment: Alignment.center,
-              children: [
-                Transform.rotate(
-                  angle: _spin.value * 2 * math.pi,
-                  child: CustomPaint(
-                    size: const Size.square(128),
-                    painter: _RingPainter(progress: _spin.value),
-                  ),
-                ),
-                child!,
-              ],
-            ),
-          );
-        },
-        child: logo,
-      ),
-    );
-  }
-}
-
-class _RingPainter extends CustomPainter {
-  final double progress;
-
-  const _RingPainter({required this.progress});
-
-  @override
-  void paint(Canvas canvas, Size size) {
-    final center = Offset(size.width / 2, size.height / 2);
-    final radius = size.width / 2 - 2;
-
-    final track = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..color = Colors.white.withValues(alpha: 0.10);
-    canvas.drawCircle(center, radius, track);
-
-    final sweep = SweepGradient(
-      colors: [
-        Colors.white.withValues(alpha: 0),
-        AppColors.primaryStrong.withValues(alpha: 0.8),
-        Colors.white,
-      ],
-      stops: const [0, 0.75, 1],
-    );
-    final paint = Paint()
-      ..style = PaintingStyle.stroke
-      ..strokeWidth = 3
-      ..strokeCap = StrokeCap.round
-      ..shader = sweep.createShader(
-        Rect.fromCircle(center: center, radius: radius),
-      );
-    canvas.drawArc(
-      Rect.fromCircle(center: center, radius: radius),
-      progress * 2 * math.pi - math.pi / 2,
-      math.pi * 0.8,
-      false,
-      paint,
-    );
-  }
-
-  @override
-  bool shouldRepaint(covariant _RingPainter oldDelegate) =>
-      oldDelegate.progress != progress;
-}
-
-class _LaunchLoader extends StatelessWidget {
-  const _LaunchLoader();
-
-  @override
-  Widget build(BuildContext context) {
-    return SizedBox(
-      width: 26,
-      height: 26,
-      child: CircularProgressIndicator(
-        strokeWidth: 2.4,
-        strokeCap: StrokeCap.round,
-        color: Colors.white.withValues(alpha: 0.75),
       ),
     );
   }

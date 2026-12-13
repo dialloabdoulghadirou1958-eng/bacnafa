@@ -11,10 +11,11 @@ import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/widgets/app_backdrop.dart';
 import 'package:bac_nafa/core/widgets/app_button.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
+import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
 
-/// Accueil des nouveaux élèves : la promesse, le niveau, la série.
-/// Trois écrans courts, un seul objectif par écran.
+/// Accueil des nouveaux élèves « Papier académique » : trois pages
+/// numérotées en serif géant (01 / 02 / 03) sur fond crème.
 class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
 
@@ -86,111 +87,114 @@ class _OnboardingPageState extends ConsumerState<OnboardingPage> {
   @override
   Widget build(BuildContext context) {
     final data = ref.watch(onboardingProvider);
+    final palette = context.colors;
     final reduce = MediaQuery.of(context).disableAnimations;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
-      value: AppTheme.lightOnDarkStatusBar,
+      value: AppTheme.lightStatusBar,
       child: Scaffold(
         body: AppBackdrop(
           child: SafeArea(
-            child: Column(
-              children: [
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 6, 16, 0),
-                  child: Row(
-                    children: [
-                      AnimatedSwitcher(
-                        duration: reduce ? Duration.zero : AppMotion.fast,
-                        child: _currentPage > 0
-                            ? IconButton(
-                                key: const ValueKey('back'),
-                                icon: const Icon(
-                                  Icons.arrow_back_rounded,
-                                  color: Colors.white,
-                                ),
-                                onPressed: () => _goToPage(_currentPage - 1),
-                                tooltip: 'Retour',
-                              )
-                            : const SizedBox.shrink(key: ValueKey('none')),
-                      ),
-                      const Spacer(),
-                      if (_currentPage < _steps.length - 1)
-                        TextButton(
-                          onPressed: _nextPage,
-                          style: TextButton.styleFrom(
-                            foregroundColor: Colors.white.withValues(
-                              alpha: 0.85,
-                            ),
-                          ),
-                          child: const Text('Passer'),
+            child: AppResponsiveContent(
+              maxWidth: 560,
+              child: Column(
+                children: [
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 6, 16, 0),
+                    child: Row(
+                      children: [
+                        AnimatedSwitcher(
+                          duration: reduce ? Duration.zero : AppMotion.fast,
+                          child: _currentPage > 0
+                              ? IconButton(
+                                  key: const ValueKey('back'),
+                                  icon: Icon(
+                                    Icons.arrow_back_rounded,
+                                    color: palette.textPrimary,
+                                  ),
+                                  onPressed: () => _goToPage(_currentPage - 1),
+                                  tooltip: 'Retour',
+                                )
+                              : const SizedBox.shrink(key: ValueKey('none')),
                         ),
-                    ],
+                        const Spacer(),
+                        Text(
+                          'BACNAFA',
+                          style: AppTextStyles.labelSmall.copyWith(
+                            color: palette.textTertiary,
+                            letterSpacing: 2,
+                          ),
+                        ),
+                        const Spacer(),
+                        if (_currentPage < _steps.length - 1)
+                          TextButton(
+                            onPressed: _nextPage,
+                            child: const Text('Passer'),
+                          )
+                        else
+                          const SizedBox(width: 48),
+                      ],
+                    ),
                   ),
-                ),
-                Expanded(
-                  child: PageView(
-                    controller: _pageController,
-                    physics: const BouncingScrollPhysics(),
-                    onPageChanged: (i) => setState(() => _currentPage = i),
-                    children: [
-                      _IntroStep(step: _steps[0]),
-                      _ChoiceStep(
-                        step: _steps[1],
-                        options: _classes
-                            .map(
-                              (value) => _Choice(
-                                label: value,
-                                icon: Icons.school_rounded,
-                              ),
-                            )
-                            .toList(),
-                        selected: data.selectedClass,
-                        onSelect: (value) => ref
-                            .read(onboardingProvider.notifier)
-                            .updateClass(value),
-                      ),
-                      _ChoiceStep(
-                        step: _steps[2],
-                        options: _series
-                            .map(
-                              (item) => _Choice(
-                                label: item.$1,
-                                icon: item.$2,
-                              ),
-                            )
-                            .toList(),
-                        selected: data.selectedSeries,
-                        onSelect: (value) => ref
-                            .read(onboardingProvider.notifier)
-                            .updateSeries(value),
-                      ),
-                    ],
+                  Expanded(
+                    child: PageView(
+                      controller: _pageController,
+                      physics: const BouncingScrollPhysics(),
+                      onPageChanged: (i) => setState(() => _currentPage = i),
+                      children: [
+                        _IntroStep(step: _steps[0], number: '01'),
+                        _ChoiceStep(
+                          step: _steps[1],
+                          number: '02',
+                          options: _classes
+                              .map(
+                                (value) => _Choice(
+                                  label: value,
+                                  icon: Icons.school_rounded,
+                                ),
+                              )
+                              .toList(),
+                          selected: data.selectedClass,
+                          onSelect: (value) => ref
+                              .read(onboardingProvider.notifier)
+                              .updateClass(value),
+                        ),
+                        _ChoiceStep(
+                          step: _steps[2],
+                          number: '03',
+                          options: _series
+                              .map(
+                                (item) => _Choice(label: item.$1, icon: item.$2),
+                              )
+                              .toList(),
+                          selected: data.selectedSeries,
+                          onSelect: (value) => ref
+                              .read(onboardingProvider.notifier)
+                              .updateSeries(value),
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 8, 24, 26),
-                  child: Column(
-                    children: [
-                      _StepIndicator(
-                        current: _currentPage,
-                        total: _steps.length,
-                      ),
-                      const SizedBox(height: 18),
-                      AppPrimaryButton(
-                        text: _currentPage == _steps.length - 1
-                            ? 'Commencer'
-                            : 'Continuer',
-                        backgroundColor: Colors.white,
-                        foregroundColor: AppColors.primaryDeep,
-                        icon: _currentPage == _steps.length - 1
-                            ? Icons.check_rounded
-                            : Icons.arrow_forward_rounded,
-                        onPressed: _nextPage,
-                      ),
-                    ],
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(24, 8, 24, 26),
+                    child: Column(
+                      children: [
+                        _StepIndicator(current: _currentPage, total: _steps.length),
+                        const SizedBox(height: 18),
+                        AppPrimaryButton(
+                          text: _currentPage == _steps.length - 1
+                              ? 'Commencer'
+                              : 'Continuer',
+                          icon: _currentPage == _steps.length - 1
+                              ? Icons.check_rounded
+                              : Icons.arrow_forward_rounded,
+                          onPressed: _nextPage,
+                        ),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
           ),
         ),
@@ -204,11 +208,7 @@ class _StepData {
   final String title;
   final String subtitle;
 
-  const _StepData({
-    required this.eyebrow,
-    required this.title,
-    required this.subtitle,
-  });
+  const _StepData({required this.eyebrow, required this.title, required this.subtitle});
 }
 
 class _Choice {
@@ -218,73 +218,64 @@ class _Choice {
   const _Choice({required this.label, required this.icon});
 }
 
-/// Étape d'introduction : promesse en trois lignes.
-class _IntroStep extends StatelessWidget {
-  final _StepData step;
+/// Numéro d'étape en serif géant, en retrait à droite.
+class _GiantNumber extends StatelessWidget {
+  final String number;
 
-  const _IntroStep({required this.step});
+  const _GiantNumber({required this.number});
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
+    final palette = context.colors;
+    return Text(
+      number,
+      style: AppTextStyles.displayLarge.copyWith(
+        fontSize: 96,
+        color: palette.primary.withValues(alpha: 0.16),
+        height: 1,
+      ),
+    );
+  }
+}
+
+class _IntroStep extends StatelessWidget {
+  final _StepData step;
+  final String number;
+
+  const _IntroStep({required this.step, required this.number});
+
+  @override
+  Widget build(BuildContext context) {
+    final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+    return SingleChildScrollView(
+      physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 28),
       child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Container(
-            width: 96,
-            height: 96,
-            decoration: BoxDecoration(
-              color: Colors.white.withValues(alpha: 0.12),
-              shape: BoxShape.circle,
-              border: Border.all(
-                color: Colors.white.withValues(alpha: 0.24),
-                width: 1.5,
-              ),
-            ),
-            child: const Icon(
-              Icons.emoji_events_rounded,
-              color: Colors.white,
-              size: 44,
-            ),
-          ),
-          const SizedBox(height: 30),
-          Text(
-            step.eyebrow.toUpperCase(),
-            style: AppTextStyles.eyebrow.copyWith(
-              color: AppColors.primaryStrong,
-              letterSpacing: 1.4,
-            ),
-          ),
+          Align(alignment: Alignment.centerRight, child: _GiantNumber(number: number)),
+          Text(step.eyebrow.toUpperCase(), style: AppTextStyles.eyebrow),
           const SizedBox(height: 8),
-          Text(
-            step.title,
-            style: AppTextStyles.displayMedium.copyWith(
-              color: Colors.white,
-              fontSize: 27,
-            ),
-            textAlign: TextAlign.center,
-          ),
+          Text(step.title, style: AppTextStyles.displayMedium),
           const SizedBox(height: 12),
           Text(
             step.subtitle,
-            style: AppTextStyles.bodyLarge.copyWith(
-              color: Colors.white.withValues(alpha: 0.82),
-              fontSize: 15,
-            ),
-            textAlign: TextAlign.center,
+            style: AppTextStyles.bodyLarge.copyWith(color: palette.textSecondary),
           ),
-          const SizedBox(height: 30),
+          const SizedBox(height: 24),
           Wrap(
             spacing: 8,
             runSpacing: 8,
-            alignment: WrapAlignment.center,
             children: const [
               _Pledge(icon: Icons.menu_book_rounded, label: 'Sujets réels'),
               _Pledge(icon: Icons.task_alt_rounded, label: 'Corrections'),
               _Pledge(icon: Icons.trending_up_rounded, label: 'Progression'),
             ],
           ),
+          const SizedBox(height: 28),
+          Divider(height: 2, thickness: 2, color: inkLine),
         ],
       ),
     );
@@ -299,23 +290,28 @@ class _Pledge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: Colors.white.withValues(alpha: 0.10),
-        borderRadius: BorderRadius.circular(AppRadius.pill),
-        border: Border.all(color: Colors.white.withValues(alpha: 0.14)),
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(
+          color: dark ? palette.borderMedium : AppColors.ink,
+          width: 1.4,
+        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
-          Icon(icon, size: 15, color: AppColors.primaryStrong),
+          Icon(icon, size: 15, color: palette.primaryDeep),
           const SizedBox(width: 6),
           Text(
             label,
             style: AppTextStyles.labelMedium.copyWith(
-              color: Colors.white.withValues(alpha: 0.9),
-              fontWeight: FontWeight.w600,
+              color: palette.textPrimary,
+              fontWeight: FontWeight.w700,
             ),
           ),
         ],
@@ -324,15 +320,16 @@ class _Pledge extends StatelessWidget {
   }
 }
 
-/// Étape de sélection : cartes à choix unique.
 class _ChoiceStep extends StatelessWidget {
   final _StepData step;
+  final String number;
   final List<_Choice> options;
   final String selected;
   final ValueChanged<String> onSelect;
 
   const _ChoiceStep({
     required this.step,
+    required this.number,
     required this.options,
     required this.selected,
     required this.onSelect,
@@ -340,31 +337,21 @@ class _ChoiceStep extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.fromLTRB(24, 8, 24, 0),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          const SizedBox(height: 8),
-          Text(
-            step.eyebrow.toUpperCase(),
-            style: AppTextStyles.eyebrow.copyWith(
-              color: AppColors.primaryStrong,
-              letterSpacing: 1.4,
-            ),
-          ),
+          Align(alignment: Alignment.centerRight, child: _GiantNumber(number: number)),
+          Text(step.eyebrow.toUpperCase(), style: AppTextStyles.eyebrow),
           const SizedBox(height: 6),
-          Text(
-            step.title,
-            style: AppTextStyles.displaySmall.copyWith(color: Colors.white),
-          ),
+          Text(step.title, style: AppTextStyles.displaySmall),
           const SizedBox(height: 6),
           Text(
             step.subtitle,
-            style: AppTextStyles.bodyMedium.copyWith(
-              color: Colors.white.withValues(alpha: 0.75),
-            ),
+            style: AppTextStyles.bodyMedium.copyWith(color: palette.textSecondary),
           ),
           const SizedBox(height: 26),
           ...options.asMap().entries.map(
@@ -392,17 +379,23 @@ class _ChoiceCard extends StatelessWidget {
   final bool isSelected;
   final VoidCallback onTap;
 
-  const _ChoiceCard({
-    required this.choice,
-    required this.isSelected,
-    required this.onTap,
-  });
+  const _ChoiceCard({required this.choice, required this.isSelected, required this.onTap});
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+    final fill = isSelected
+        ? (dark ? palette.surfaceContainerHigh : AppColors.ink)
+        : palette.surface;
+    final fg = isSelected
+        ? (dark ? palette.textPrimary : AppColors.background)
+        : palette.textPrimary;
+
     return AppPressable(
       onTap: onTap,
-      pressedScale: 0.97,
+      pressedScale: 0.98,
       child: AnimatedContainer(
         duration: MediaQuery.of(context).disableAnimations
             ? Duration.zero
@@ -410,68 +403,46 @@ class _ChoiceCard extends StatelessWidget {
         curve: Curves.easeOutCubic,
         padding: const EdgeInsets.all(16),
         decoration: BoxDecoration(
-          color: isSelected
-              ? Colors.white
-              : Colors.white.withValues(alpha: 0.10),
-          borderRadius: BorderRadius.circular(AppRadius.lg),
-          border: Border.all(
-            color: isSelected
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.22),
-            width: isSelected ? 2 : 1,
-          ),
+          color: fill,
+          borderRadius: BorderRadius.circular(AppRadius.md),
+          border: Border.all(color: inkLine, width: isSelected ? 2 : 1.5),
+          boxShadow: isSelected
+              ? [
+                  BoxShadow(
+                    color: palette.primary,
+                    blurRadius: 0,
+                    offset: const Offset(3, 3),
+                  ),
+                ]
+              : null,
         ),
         child: Row(
           children: [
-            Container(
-              width: 44,
-              height: 44,
-              decoration: BoxDecoration(
-                color: isSelected
-                    ? AppColors.primaryContainer
-                    : Colors.white.withValues(alpha: 0.12),
-                borderRadius: BorderRadius.circular(14),
-              ),
-              child: Icon(
-                choice.icon,
-                size: 22,
-                color: isSelected ? AppColors.primaryDeep : Colors.white,
-              ),
-            ),
+            Icon(choice.icon, size: 24, color: isSelected ? palette.primaryStrong : palette.primaryDeep),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
                 choice.label,
                 style: AppTextStyles.titleMedium.copyWith(
-                  color: isSelected ? AppColors.heroDeep : Colors.white,
+                  color: fg,
                   fontWeight: isSelected ? FontWeight.w800 : FontWeight.w600,
                 ),
               ),
             ),
-            AnimatedSwitcher(
-              duration: MediaQuery.of(context).disableAnimations
-                  ? Duration.zero
-                  : AppMotion.fast,
-              transitionBuilder: (child, animation) => ScaleTransition(
-                scale: animation,
-                child: FadeTransition(opacity: animation, child: child),
+            Container(
+              width: 26,
+              height: 26,
+              decoration: BoxDecoration(
+                color: isSelected ? palette.primary : Colors.transparent,
+                borderRadius: BorderRadius.circular(8),
+                border: Border.all(
+                  color: isSelected ? palette.primary : palette.borderMedium,
+                  width: 1.5,
+                ),
               ),
               child: isSelected
-                  ? Container(
-                      key: const ValueKey('check'),
-                      width: 26,
-                      height: 26,
-                      decoration: BoxDecoration(
-                        color: AppColors.primary,
-                        shape: BoxShape.circle,
-                      ),
-                      child: const Icon(
-                        Icons.check_rounded,
-                        color: Colors.white,
-                        size: 17,
-                      ),
-                    )
-                  : const SizedBox.shrink(key: ValueKey('empty')),
+                  ? Icon(Icons.check_rounded, color: palette.onPrimary, size: 17)
+                  : null,
             ),
           ],
         ),
@@ -480,7 +451,6 @@ class _ChoiceCard extends StatelessWidget {
   }
 }
 
-/// Indicateur de progression par segments.
 class _StepIndicator extends StatelessWidget {
   final int current;
   final int total;
@@ -489,6 +459,7 @@ class _StepIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(total, (index) {
@@ -498,14 +469,13 @@ class _StepIndicator extends StatelessWidget {
               ? Duration.zero
               : AppMotion.base,
           curve: Curves.easeOutCubic,
-          width: active ? 30 : 10,
-          height: 6,
+          width: active ? 34 : 12,
+          height: 8,
           margin: const EdgeInsets.symmetric(horizontal: 3),
           decoration: BoxDecoration(
-            color: active
-                ? Colors.white
-                : Colors.white.withValues(alpha: 0.28),
-            borderRadius: BorderRadius.circular(999),
+            color: active ? palette.primary : palette.surfaceContainerHigh,
+            borderRadius: BorderRadius.circular(4),
+            border: Border.all(color: palette.textPrimary.withValues(alpha: 0.5), width: 1),
           ),
         );
       }),

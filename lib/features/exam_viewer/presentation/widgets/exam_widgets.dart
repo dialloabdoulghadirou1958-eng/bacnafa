@@ -3,13 +3,12 @@ import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_borders.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
-import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_chips.dart';
 import 'package:bac_nafa/features/exam_viewer/models/exam_content.dart';
 
-/// Carte d'en-tête du sujet : identité de l'épreuve lisible d'un seul
-/// regard, sans grand décor — le contenu est le héros.
+/// En-tête du sujet « papier » : bandeau encre pleine largeur dans une
+/// fiche bordée, titre serif, métadonnées en pastilles bordées.
 class ExamHeaderCard extends StatelessWidget {
   final ExamContent exam;
 
@@ -18,52 +17,58 @@ class ExamHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    return AppCardPremium(
-      padding: EdgeInsets.zero,
-      shadows: AppShadows.soft,
-      border: AppBorders.none,
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+    return DecoratedBox(
+      decoration: BoxDecoration(
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(AppRadius.card),
+        border: Border.all(color: inkLine, width: 1.5),
+        boxShadow: const [
+          BoxShadow(color: Color(0xFFE85D1A), blurRadius: 0, offset: Offset(4, 4)),
+        ],
+      ),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(AppRadius.card),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            // Bandeau identitaire.
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-              color: palette.primary,
+              color: AppColors.ink,
               child: Row(
                 children: [
                   Icon(
                     Icons.auto_stories_rounded,
                     size: 18,
-                    color: palette.onPrimary,
+                    color: palette.primaryStrong,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
                     child: Text(
                       exam.subjectName.toUpperCase(),
                       style: AppTextStyles.labelSmall.copyWith(
-                        color: palette.onPrimary,
+                        color: AppColors.background,
                         fontWeight: FontWeight.w800,
-                        letterSpacing: 1.0,
+                        letterSpacing: 1.2,
                       ),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 9,
-                      vertical: 4,
-                    ),
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                     decoration: BoxDecoration(
-                      color: Colors.black.withValues(alpha: 0.16),
-                      borderRadius: BorderRadius.circular(AppRadius.pill),
+                      borderRadius: BorderRadius.circular(AppRadius.xs + 2),
+                      border: Border.all(
+                        color: AppColors.background.withValues(alpha: 0.55),
+                        width: 1.2,
+                      ),
                     ),
                     child: Text(
                       'Coef. ${exam.coefficient.toStringAsFixed(0)}',
                       style: AppTextStyles.labelSmall.copyWith(
-                        color: palette.onPrimary,
+                        color: AppColors.background,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -100,7 +105,7 @@ class ExamHeaderCard extends StatelessWidget {
                       AppTag(
                         icon: Icons.grade_rounded,
                         label: '${exam.coefficient.toStringAsFixed(0)} pts au Bac',
-                        color: palette.accent,
+                        color: palette.accentDeep,
                       ),
                     ],
                   ),
@@ -114,7 +119,7 @@ class ExamHeaderCard extends StatelessWidget {
   }
 }
 
-/// Une partie de l'épreuve : bandeau numéroté + énoncé + exercices.
+/// Une partie de l'épreuve : numéro serif géant + titre, énoncé, exercices.
 class ExamSectionCard extends StatelessWidget {
   final ExamSection section;
 
@@ -123,38 +128,42 @@ class ExamSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
-          decoration: BoxDecoration(
-            color: palette.primaryContainer,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: palette.primary.withValues(alpha: 0.14)),
-          ),
-          child: Row(
-            children: [
-              Container(
-                width: 6,
-                height: 22,
-                decoration: BoxDecoration(
-                  color: palette.primary,
-                  borderRadius: BorderRadius.circular(3),
+        Row(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Text(
+              '${section.order}',
+              style: AppTextStyles.displaySmall.copyWith(
+                color: palette.primary,
+                fontSize: 30,
+                fontFeatures: const [FontFeature.tabularFigures()],
+              ),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Padding(
+                padding: const EdgeInsets.only(top: 4),
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Text(
+                      section.title,
+                      style: AppTextStyles.titleLarge.copyWith(
+                        fontWeight: FontWeight.w800,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Divider(height: 2, thickness: 2, color: inkLine),
+                  ],
                 ),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Text(
-                  section.title,
-                  style: AppTextStyles.titleMedium.copyWith(
-                    color: palette.onPrimaryContainer,
-                    fontWeight: FontWeight.w800,
-                  ),
-                ),
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
         if (section.content.isNotEmpty) ...[
           const SizedBox(height: 10),
@@ -178,6 +187,7 @@ class ExamSectionCard extends StatelessWidget {
   }
 }
 
+/// Exercice : fiche bordée, numéro en carré orange, points en pastille.
 class ExerciseCard extends StatelessWidget {
   final ExamExercise exercise;
 
@@ -186,26 +196,31 @@ class ExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return AppCardPremium(
       padding: const EdgeInsets.all(16),
+      border: AppBorders.subtle,
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
               Container(
-                width: 34,
-                height: 34,
+                width: 36,
+                height: 36,
                 decoration: BoxDecoration(
                   color: palette.primary,
-                  borderRadius: BorderRadius.circular(11),
+                  borderRadius: BorderRadius.circular(10),
+                  border: Border.all(color: inkLine, width: 1.4),
                 ),
                 alignment: Alignment.center,
                 child: Text(
                   '${exercise.number}',
                   style: TextStyle(
+                    fontFamily: AppTextStyles.headingFamily,
                     fontWeight: FontWeight.w800,
-                    fontSize: 14,
+                    fontSize: 16,
                     color: palette.onPrimary,
                     fontFeatures: const [FontFeature.tabularFigures()],
                   ),
@@ -220,11 +235,7 @@ class ExerciseCard extends StatelessWidget {
                   ),
                 ),
               ),
-              AppTag(
-                icon: null,
-                label: '${exercise.points} pts',
-                color: palette.accent,
-              ),
+              AppTag(icon: null, label: '${exercise.points} pts', color: palette.accentDeep),
             ],
           ),
           const SizedBox(height: 12),

@@ -1,11 +1,12 @@
 import 'package:material_ui/material_ui.dart';
+import '../../app/theme/app_colors.dart';
 import '../design/app_borders.dart';
 import '../design/app_radius.dart';
 import '../design/app_shadows.dart';
 import 'app_entrance.dart';
 
-/// Carte « Émeraude » : surface blanche, bordure fine, ombre discrète.
-/// Toute interactivité passe par [AppPressable] (pas de layout shift).
+/// Fiche « Papier académique » : surface blanche cassée, bordure encre
+/// 1,5, ombre franche décalée. Toute interactivité passe par [AppPressable].
 class AppCardPremium extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -28,15 +29,28 @@ class AppCardPremium extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+
+    final Border resolved;
+    if (border == AppBorders.none || border == BorderSide.none) {
+      resolved = Border.all(color: Colors.transparent);
+    } else if (border == AppBorders.subtle || border == AppBorders.medium) {
+      resolved = Border.all(color: inkLine, width: 1.5);
+    } else if (border == AppBorders.strong) {
+      resolved = Border.all(color: inkLine, width: 2);
+    } else {
+      resolved = Border.fromBorderSide(border);
+    }
+
     return AppPressable(
       onTap: onTap,
       child: DecoratedBox(
         decoration: BoxDecoration(
-          color: color ?? Theme.of(context).colorScheme.surface,
+          color: color ?? palette.surface,
           borderRadius: BorderRadius.circular(borderRadius),
-          border: border == AppBorders.none
-              ? Border.all(color: Colors.transparent)
-              : Border.fromBorderSide(border),
+          border: resolved,
           boxShadow: shadows,
         ),
         child: Padding(padding: padding, child: child),
@@ -45,8 +59,8 @@ class AppCardPremium extends StatelessWidget {
   }
 }
 
-/// Tuile icône — la signature visuelle Émeraude : carré arrondi teinté
-/// portant une icône colorée, taille normalisée.
+/// Tuile icône « papier » : carré bordé de la couleur de la matière,
+/// fond blanc cassé, icône pleine.
 class AppIconTile extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -63,13 +77,14 @@ class AppIconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.14),
-        borderRadius: BorderRadius.circular(size * 0.30),
-        border: Border.all(color: color.withValues(alpha: 0.10)),
+        color: palette.surface,
+        borderRadius: BorderRadius.circular(size * 0.28),
+        border: Border.all(color: color, width: 1.5),
       ),
       child: Icon(icon, color: color, size: iconSize),
     );

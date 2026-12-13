@@ -4,8 +4,8 @@ import '../design/app_radius.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// Champ de saisie « Émeraude » : étiquette flottante au-dessus,
-/// focus émeraude, erreurs explicites.
+/// Champ de saisie « papier » : étiquette au-dessus, bordure encre
+/// (gérée par le thème), erreur explicite.
 class AppTextField extends StatelessWidget {
   final String label;
   final String? hintText;
@@ -30,16 +30,15 @@ class AppTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
-          style: AppTextStyles.labelMedium.copyWith(
-            color: errorText != null
-                ? AppColors.error
-                : context.colors.textSecondary,
-            fontWeight: FontWeight.w700,
+          label.toUpperCase(),
+          style: AppTextStyles.labelSmall.copyWith(
+            color: errorText != null ? palette.error : palette.textSecondary,
+            letterSpacing: 1.1,
           ),
         ),
         const SizedBox(height: 6),
@@ -52,11 +51,7 @@ class AppTextField extends StatelessWidget {
             hintText: hintText,
             errorText: errorText,
             prefixIcon: prefixIcon != null
-                ? Icon(
-                    prefixIcon,
-                    size: 20,
-                    color: context.colors.textTertiary,
-                  )
+                ? Icon(prefixIcon, size: 20, color: palette.textTertiary)
                 : null,
           ),
         ),
@@ -65,8 +60,7 @@ class AppTextField extends StatelessWidget {
   }
 }
 
-/// Champ sélecteur (ouvre une feuille modale) — même gabarit que le champ
-/// de saisie pour une cohérence parfaite du formulaire.
+/// Champ sélecteur (ouvre une feuille) — même gabarit que le champ texte.
 class AppPickerField extends StatelessWidget {
   final String label;
   final String hint;
@@ -90,16 +84,19 @@ class AppPickerField extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final borderColor = hasError ? AppColors.error : palette.borderMedium;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final borderColor = hasError
+        ? palette.error
+        : (dark ? palette.borderMedium : AppColors.ink);
 
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Text(
-          label,
-          style: AppTextStyles.labelMedium.copyWith(
-            color: hasError ? AppColors.error : palette.textSecondary,
-            fontWeight: FontWeight.w700,
+          label.toUpperCase(),
+          style: AppTextStyles.labelSmall.copyWith(
+            color: hasError ? palette.error : palette.textSecondary,
+            letterSpacing: 1.1,
           ),
         ),
         const SizedBox(height: 6),
@@ -110,9 +107,9 @@ class AppPickerField extends StatelessWidget {
             duration: AppMotion.fast,
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
             decoration: BoxDecoration(
-              color: palette.surfaceContainerLow,
+              color: palette.surface,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: borderColor, width: 1.1),
+              border: Border.all(color: borderColor, width: 1.5),
             ),
             child: Row(
               children: [
@@ -127,9 +124,7 @@ class AppPickerField extends StatelessWidget {
                     value ?? hint,
                     style: AppTextStyles.bodyLarge.copyWith(
                       fontSize: 14.5,
-                      color: value != null
-                          ? palette.textPrimary
-                          : palette.textTertiary,
+                      color: value != null ? palette.textPrimary : palette.textTertiary,
                       fontWeight: value != null ? FontWeight.w600 : null,
                     ),
                     maxLines: 1,
@@ -150,7 +145,7 @@ class AppPickerField extends StatelessWidget {
             padding: const EdgeInsets.only(top: 6, left: 4),
             child: Text(
               errorText!,
-              style: AppTextStyles.bodySmall.copyWith(color: AppColors.error),
+              style: AppTextStyles.bodySmall.copyWith(color: palette.error),
             ),
           ),
       ],

@@ -1,17 +1,14 @@
 import 'package:material_ui/material_ui.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/routes.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
-import 'package:bac_nafa/app/theme/app_theme.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/models/student_profile.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/services/auth_actions.dart';
 import 'package:bac_nafa/core/services/library_counts.dart';
-import 'package:bac_nafa/core/widgets/app_backdrop.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_headers.dart';
@@ -20,8 +17,8 @@ import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/core/widgets/app_sheets.dart';
 import 'package:bac_nafa/core/widgets/app_states.dart';
 
-/// Mon espace : identité de l'élève, progression, statistiques,
-/// réglages. Le héros sombre ancre l'identité ; le contenu respire.
+/// Profil « Papier académique » : en-tête crème bordé, statistiques en
+/// chiffres géants, progression en anneau orange, fiche d'informations.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -49,70 +46,45 @@ class ProfileScreen extends ConsumerWidget {
         final favoritesCount = ref.watch(favoritesCountProvider);
         final historyCount = ref.watch(historyCountProvider);
 
-        return AnnotatedRegion<SystemUiOverlayStyle>(
-          value: AppTheme.lightOnDarkStatusBar,
-          child: Scaffold(
-            body: CustomScrollView(
-              physics: const BouncingScrollPhysics(),
-              slivers: [
-                SliverAppBar(
-                  pinned: true,
-                  expandedHeight: 176,
-                  backgroundColor: AppColors.heroDeep,
-                  foregroundColor: Colors.white,
-                  systemOverlayStyle: AppTheme.lightOnDarkStatusBar,
-                  title: const Text('Mon profil'),
-                  actions: [
-                    IconButton.filledTonal(
-                      onPressed: () => _showSettingsSheet(context, ref),
-                      style: IconButton.styleFrom(
-                        backgroundColor: Colors.white.withValues(alpha: 0.14),
-                        foregroundColor: Colors.white,
-                      ),
-                      icon: const Icon(Icons.tune_rounded, size: 20),
-                      tooltip: 'Paramètres',
-                    ),
-                    const SizedBox(width: 10),
-                  ],
-                  flexibleSpace: FlexibleSpaceBar(
-                    background: _ProfileHero(user: user),
+        return Scaffold(
+          body: ListView(
+            physics: const BouncingScrollPhysics(),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 112),
+            children: [
+              AppResponsiveContent(
+                child: Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      _ProfileHeader(
+                        user: user,
+                        onSettings: () => _showSettingsSheet(context, ref),
+                      ).withStaggeredEntrance(index: 0),
+                      const SizedBox(height: 24),
+                      _StatsRow(
+                        historyCount: historyCount,
+                        favoritesCount: favoritesCount,
+                      ).withStaggeredEntrance(index: 1),
+                      const SizedBox(height: 26),
+                      const AppSectionHeading(title: 'Ton évolution'),
+                      const SizedBox(height: 14),
+                      _ProgressCard(
+                        progress: user.progress,
+                      ).withStaggeredEntrance(index: 2),
+                      const SizedBox(height: 26),
+                      const AppSectionHeading(title: 'Informations du profil'),
+                      const SizedBox(height: 14),
+                      _ProfileDetails(
+                        user: user,
+                      ).withStaggeredEntrance(index: 3),
+                      const SizedBox(height: 18),
+                      const _ProfileTip().withStaggeredEntrance(index: 4),
+                    ],
                   ),
                 ),
-                SliverToBoxAdapter(
-                  child: AppResponsiveContent(
-                    child: Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 22, 0, 34),
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          _StatsRow(
-                            historyCount: historyCount,
-                            favoritesCount: favoritesCount,
-                          ).withStaggeredEntrance(index: 0),
-                          const SizedBox(height: 24),
-                          AppSectionHeading(
-                            title: 'Ton évolution',
-                            subtitle: 'Chaque petite session compte',
-                          ),
-                          const SizedBox(height: 12),
-                          _ProgressCard(
-                            progress: user.progress,
-                          ).withStaggeredEntrance(index: 1),
-                          const SizedBox(height: 24),
-                          AppSectionHeading(title: 'Informations du profil'),
-                          const SizedBox(height: 12),
-                          _ProfileDetails(
-                            user: user,
-                          ).withStaggeredEntrance(index: 2),
-                          const SizedBox(height: 24),
-                          _ProfileTip().withStaggeredEntrance(index: 3),
-                        ],
-                      ),
-                    ),
-                  ),
-                ),
-              ],
-            ),
+              ),
+            ],
           ),
         );
       },
@@ -127,101 +99,94 @@ class ProfileScreen extends ConsumerWidget {
   }
 }
 
-class _ProfileHero extends StatelessWidget {
+class _ProfileHeader extends StatelessWidget {
   final StudentProfile user;
+  final VoidCallback onSettings;
 
-  const _ProfileHero({required this.user});
+  const _ProfileHeader({required this.user, required this.onSettings});
 
   @override
   Widget build(BuildContext context) {
-    return AppBackdrop(
-      shapePositions: const [
-        Alignment(-0.75, -0.85),
-        Alignment(0.9, 0.45),
-        Alignment(-0.3, 1.1),
-      ],
-      child: SafeArea(
-        child: Align(
-          alignment: Alignment.bottomCenter,
-          child: Padding(
-            padding: const EdgeInsets.fromLTRB(24, 44, 24, 12),
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 620),
-              child: Row(
-                children: [
-                  Container(
-                    width: 64,
-                    height: 64,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.16),
-                      shape: BoxShape.circle,
-                      border: Border.all(
-                        color: Colors.white.withValues(alpha: 0.35),
-                        width: 2,
-                      ),
-                    ),
-                    child: const Icon(
-                      Icons.person_rounded,
-                      color: Colors.white,
-                      size: 32,
-                    ),
-                  ),
-                  const SizedBox(width: 16),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          'MON ESPACE',
-                          style: AppTextStyles.eyebrow.copyWith(
-                            color: AppColors.primaryStrong,
-                            letterSpacing: 1.3,
-                          ),
-                        ),
-                        const SizedBox(height: 4),
-                        Text(
-                          user.name,
-                          style: AppTextStyles.headlineSmall.copyWith(
-                            color: Colors.white,
-                          ),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                        ),
-                        const SizedBox(height: 7),
-                        Container(
-                          padding: const EdgeInsets.symmetric(
-                            horizontal: 10,
-                            vertical: 5,
-                          ),
-                          decoration: BoxDecoration(
-                            color: Colors.white.withValues(alpha: 0.14),
-                            borderRadius: BorderRadius.circular(
-                              AppRadius.pill,
-                            ),
-                            border: Border.all(
-                              color: Colors.white.withValues(alpha: 0.16),
-                            ),
-                          ),
-                          child: Text(
-                            '${user.bacSeries}  •  BAC ${user.bacYear}',
-                            style: AppTextStyles.labelSmall.copyWith(
-                              color: Colors.white.withValues(alpha: 0.9),
-                              fontWeight: FontWeight.w700,
-                            ),
-                            maxLines: 1,
-                            overflow: TextOverflow.ellipsis,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
+    final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+    return Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Container(
+          width: 64,
+          height: 64,
+          decoration: BoxDecoration(
+            color: AppColors.ink,
+            borderRadius: BorderRadius.circular(AppRadius.card),
+            border: Border.all(color: inkLine, width: 1.5),
+            boxShadow: [
+              BoxShadow(
+                color: palette.primary,
+                blurRadius: 0,
+                offset: const Offset(3, 3),
               ),
+            ],
+          ),
+          child: const Icon(
+            Icons.person_rounded,
+            color: AppColors.background,
+            size: 32,
+          ),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Text('MON ESPACE', style: AppTextStyles.eyebrow),
+              const SizedBox(height: 4),
+              Text(
+                user.name,
+                style: AppTextStyles.displaySmall.copyWith(fontSize: 23),
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+              ),
+              const SizedBox(height: 8),
+              Container(
+                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+                decoration: BoxDecoration(
+                  color: palette.primaryContainer,
+                  borderRadius: BorderRadius.circular(AppRadius.sm),
+                  border: Border.all(color: inkLine, width: 1.3),
+                ),
+                child: Text(
+                  '${user.bacSeries}  •  BAC ${user.bacYear}',
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color: palette.onPrimaryContainer,
+                    fontWeight: FontWeight.w800,
+                  ),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+            ],
+          ),
+        ),
+        const SizedBox(width: 8),
+        AppPressable(
+          onTap: onSettings,
+          child: Container(
+            width: 44,
+            height: 44,
+            decoration: BoxDecoration(
+              color: palette.surface,
+              borderRadius: BorderRadius.circular(AppRadius.md),
+              border: Border.all(color: inkLine, width: 1.5),
+            ),
+            child: Icon(
+              Icons.tune_rounded,
+              size: 20,
+              color: palette.textPrimary,
             ),
           ),
         ),
-      ),
+      ],
     );
   }
 }
@@ -230,43 +195,31 @@ class _StatsRow extends StatelessWidget {
   final int historyCount;
   final int favoritesCount;
 
-  const _StatsRow({
-    required this.historyCount,
-    required this.favoritesCount,
-  });
+  const _StatsRow({required this.historyCount, required this.favoritesCount});
 
   @override
   Widget build(BuildContext context) {
-    return LayoutBuilder(
-      builder: (context, constraints) {
-        final statWidth = constraints.maxWidth >= 700
-            ? (constraints.maxWidth - 12) / 2
-            : null;
-        return Wrap(
-          spacing: 12,
-          runSpacing: 12,
-          children: [
-            SizedBox(
-              width: statWidth,
-              child: _StatTile(
-                icon: Icons.history_rounded,
-                label: 'Sujets vus',
-                value: historyCount,
-                color: context.colors.primaryDeep,
-              ),
-            ),
-            SizedBox(
-              width: statWidth,
-              child: _StatTile(
-                icon: Icons.star_rounded,
-                label: 'Favoris',
-                value: favoritesCount,
-                color: context.colors.star,
-              ),
-            ),
-          ],
-        );
-      },
+    final palette = context.colors;
+    return Row(
+      children: [
+        Expanded(
+          child: _StatTile(
+            icon: Icons.history_rounded,
+            label: 'Sujets vus',
+            value: historyCount,
+            color: palette.primaryDeep,
+          ),
+        ),
+        const SizedBox(width: 12),
+        Expanded(
+          child: _StatTile(
+            icon: Icons.star_rounded,
+            label: 'Favoris',
+            value: favoritesCount,
+            color: palette.star,
+          ),
+        ),
+      ],
     );
   }
 }
@@ -288,34 +241,29 @@ class _StatTile extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.colors;
     return AppCardPremium(
-      padding: const EdgeInsets.all(14),
-      child: Row(
+      padding: const EdgeInsets.all(16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           AppIconTile(icon: icon, color: color, size: 40, iconSize: 19),
-          const SizedBox(width: 11),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                AppCountUp(
-                  value: value.toDouble(),
-                  style: AppTextStyles.titleLarge.copyWith(
-                    color: color,
-                    fontWeight: FontWeight.w800,
-                    fontFeatures: const [FontFeature.tabularFigures()],
-                  ),
-                ),
-                const SizedBox(height: 1),
-                Text(
-                  label,
-                  style: AppTextStyles.labelSmall.copyWith(
-                    color: palette.textTertiary,
-                  ),
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                ),
-              ],
+          const SizedBox(height: 12),
+          AppCountUp(
+            value: value.toDouble(),
+            style: AppTextStyles.displaySmall.copyWith(
+              color: color,
+              fontSize: 32,
+              fontFeatures: const [FontFeature.tabularFigures()],
             ),
+          ),
+          const SizedBox(height: 2),
+          Text(
+            label,
+            style: AppTextStyles.labelSmall.copyWith(
+              color: palette.textTertiary,
+              letterSpacing: 0.6,
+            ),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
         ],
       ),
@@ -337,7 +285,7 @@ class _ProgressCard extends StatelessWidget {
         children: [
           AppProgressRing(
             progress: progress,
-            size: 86,
+            size: 92,
             strokeWidth: 9,
             colors: [palette.primaryStrong, palette.primaryDeep],
             center: AppProgressLabel(
@@ -370,14 +318,14 @@ class _ProgressCard extends StatelessWidget {
                   children: [
                     Icon(
                       Icons.local_fire_department_rounded,
-                      color: palette.accent,
+                      color: palette.primary,
                       size: 17,
                     ),
                     const SizedBox(width: 5),
                     Text(
                       'Garde ton rythme',
                       style: AppTextStyles.labelSmall.copyWith(
-                        color: palette.accentDeep,
+                        color: palette.primaryDeep,
                         fontWeight: FontWeight.w800,
                       ),
                     ),
@@ -454,8 +402,8 @@ class _DetailRow extends StatelessWidget {
           AppIconTile(
             icon: icon,
             color: palette.primaryDeep,
-            size: 34,
-            iconSize: 16,
+            size: 36,
+            iconSize: 17,
           ),
           const SizedBox(width: 11),
           Expanded(
@@ -484,14 +432,21 @@ class _DetailRow extends StatelessWidget {
 }
 
 class _ProfileTip extends StatelessWidget {
+  const _ProfileTip();
+
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
-      padding: const EdgeInsets.all(15),
+      padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.accentContainer,
         borderRadius: BorderRadius.circular(AppRadius.lg),
+        border: Border.all(
+          color: dark ? palette.borderMedium : AppColors.ink,
+          width: 1.4,
+        ),
       ),
       child: Row(
         children: [
@@ -538,11 +493,7 @@ class _SettingsSheet extends StatelessWidget {
             label: 'Notifications',
             onTap: () {},
           ),
-          _SettingRow(
-            icon: Icons.lock_rounded,
-            label: 'Sécurité',
-            onTap: () {},
-          ),
+          _SettingRow(icon: Icons.lock_rounded, label: 'Sécurité', onTap: () {}),
           _SettingRow(
             icon: Icons.help_outline_rounded,
             label: 'Aide & support',
@@ -587,10 +538,10 @@ class _SettingRow extends StatelessWidget {
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 50),
+        constraints: const BoxConstraints(minHeight: 54),
         child: Row(
           children: [
-            AppIconTile(icon: icon, color: iconColor, size: 38, iconSize: 18),
+            AppIconTile(icon: icon, color: iconColor, size: 40, iconSize: 19),
             const SizedBox(width: 12),
             Expanded(
               child: Text(
@@ -601,10 +552,7 @@ class _SettingRow extends StatelessWidget {
                 ),
               ),
             ),
-            Icon(
-              Icons.chevron_right_rounded,
-              color: palette.textTertiary,
-            ),
+            Icon(Icons.chevron_right_rounded, color: palette.textTertiary),
           ],
         ),
       ),
