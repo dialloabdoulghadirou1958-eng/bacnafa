@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+/// Progression des étapes en noir et gris, sans couleur d'accent.
 class OnboardingIndicator extends StatelessWidget {
   final int currentIndex;
   final int totalPages;
@@ -16,23 +17,22 @@ class OnboardingIndicator extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final active = activeColor ?? Theme.of(context).colorScheme.primary;
-    final inactive =
-        inactiveColor ?? Theme.of(context).colorScheme.outlineVariant;
-
+    final palette = context.colors;
     return Row(
       mainAxisAlignment: MainAxisAlignment.center,
       children: List.generate(totalPages, (index) {
         final isActive = index == currentIndex;
         return AnimatedContainer(
-          duration: const Duration(milliseconds: 300),
+          duration: MediaQuery.of(context).disableAnimations
+              ? Duration.zero
+              : const Duration(milliseconds: 220),
           curve: Curves.easeOutCubic,
           margin: const EdgeInsets.symmetric(horizontal: 4),
           height: 6,
           width: isActive ? 28 : 6,
           decoration: BoxDecoration(
-            color: isActive ? active : inactive,
-            borderRadius: BorderRadius.circular(3),
+            color: isActive ? palette.textPrimary : palette.borderMedium,
+            borderRadius: BorderRadius.circular(999),
           ),
         );
       }),
