@@ -375,12 +375,12 @@ class _MotivationCard extends StatelessWidget {
             width: 42,
             height: 42,
             decoration: BoxDecoration(
-              color: palette.tertiaryContainer,
+              color: palette.accentContainer,
               borderRadius: BorderRadius.circular(13),
             ),
             child: Icon(
               Icons.lightbulb_outline_rounded,
-              color: palette.onTertiaryContainer,
+              color: palette.onAccentContainer,
               size: 22,
             ),
           ),
