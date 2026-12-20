@@ -83,10 +83,10 @@ class AppTextStyles {
   );
   static const TextStyle bodySmall = TextStyle(
     fontFamily: bodyFamily,
-    fontSize: 12.5,
+    fontSize: 13,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.05,
-    height: 1.45,
+    height: 1.5,
   );
   static const TextStyle labelLarge = TextStyle(
     fontFamily: sansFamily,
@@ -104,14 +104,14 @@ class AppTextStyles {
   );
   static const TextStyle labelSmall = TextStyle(
     fontFamily: sansFamily,
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
-    letterSpacing: 0.15,
+    letterSpacing: 0.1,
     height: 1.3,
   );
   static const TextStyle eyebrow = TextStyle(
     fontFamily: sansFamily,
-    fontSize: 11,
+    fontSize: 12,
     fontWeight: FontWeight.w700,
     letterSpacing: 1.25,
     height: 1.25,
@@ -125,14 +125,14 @@ class AppTextStyles {
   );
   static const TextStyle tabLabel = TextStyle(
     fontFamily: sansFamily,
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: FontWeight.w600,
     letterSpacing: 0.05,
     height: 1.2,
   );
   static const TextStyle caption = TextStyle(
     fontFamily: bodyFamily,
-    fontSize: 11.5,
+    fontSize: 12,
     fontWeight: FontWeight.w400,
     letterSpacing: 0.05,
     height: 1.4,
