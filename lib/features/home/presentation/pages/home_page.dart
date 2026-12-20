@@ -5,7 +5,6 @@ import 'package:bac_nafa/app/routes.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_borders.dart';
-import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/models/subject.dart';
 import 'package:bac_nafa/core/providers/mock_providers.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
@@ -17,8 +16,7 @@ import 'package:bac_nafa/core/widgets/app_progress.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/core/widgets/app_states.dart';
 
-/// Accueil « Papier académique » : en-tête crème, salutation serif,
-/// progression bordée, raccourcis, matières en liste verticale.
+/// Accueil étudiant : progression visible, raccourcis utiles et matières.
 class HomePage extends ConsumerWidget {
   const HomePage({super.key});
 
@@ -89,7 +87,7 @@ class HomePage extends ConsumerWidget {
                         onSubjectsTap: () => context.push(AppRoutes.subjects),
                         onLibraryTap: () => context.push(AppRoutes.library),
                       ).withStaggeredEntrance(index: 2),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
                       AppSectionHeading(
                         title: 'Tes matières',
                         subtitle: 'Continue là où tu t’es arrêté',
@@ -106,7 +104,7 @@ class HomePage extends ConsumerWidget {
                           ).withStaggeredEntrance(index: record.$1 + 3),
                         ),
                       ),
-                      const SizedBox(height: 14),
+                      const SizedBox(height: 12),
                       _MotivationCard(
                         progress: user.progress,
                         onTap: () => context.push(AppRoutes.profile),
@@ -139,8 +137,6 @@ class _TopBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = palette.borderSubtle;
     return Row(
       children: [
         Container(
@@ -171,9 +167,8 @@ class _TopBar extends StatelessWidget {
             width: 44,
             height: 44,
             decoration: BoxDecoration(
-              color: palette.surface,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: inkLine, width: 1.5),
+              color: palette.surfaceContainer,
+              borderRadius: BorderRadius.circular(15),
             ),
             child: Icon(
               Icons.person_outline_rounded,
