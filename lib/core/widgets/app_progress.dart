@@ -1,6 +1,7 @@
 import 'dart:math' as math;
 import 'package:material_ui/material_ui.dart';
 import '../design/app_motion.dart';
+import '../../app/theme/app_colors.dart';
 
 /// Indicateur linéaire monochrome, animé et borné entre 0 et 100 %.
 class AppLinearMeter extends StatelessWidget {
