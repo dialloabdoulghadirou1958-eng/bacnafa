@@ -3,7 +3,6 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/routes.dart';
-import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/app/theme/app_theme.dart';
 import 'package:bac_nafa/core/data/local_profile_repository.dart';
@@ -20,8 +19,7 @@ import 'package:bac_nafa/core/widgets/app_sheets.dart';
 import 'package:bac_nafa/features/auth/providers/auth_provider.dart';
 import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
 
-/// Création du profil élève — le « pass » vers les révisions.
-/// Aucune donnée factice : tout est enregistré localement (drift).
+/// Création du profil local de l'élève avant l'accès aux révisions.
 class LoginPage extends ConsumerStatefulWidget {
   const LoginPage({super.key});
 
@@ -152,32 +150,19 @@ class _LoginPageState extends ConsumerState<LoginPage> {
             child: Column(
               children: [
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(24, 18, 24, 6),
+                  padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
                   child: Row(
                     children: [
                       Container(
-                        width: 48,
-                        height: 48,
+                        width: 44,
+                        height: 44,
                         decoration: BoxDecoration(
-                          color: palette.surface,
+                          color: palette.textPrimary,
                           borderRadius: BorderRadius.circular(14),
-                          border: Border.all(
-                            color: Theme.of(context).brightness == Brightness.dark
-                                ? palette.borderMedium
-                                : AppColors.ink,
-                            width: 1.5,
-                          ),
-                          boxShadow: [
-                            BoxShadow(
-                              color: palette.primary,
-                              blurRadius: 0,
-                              offset: const Offset(3, 3),
-                            ),
-                          ],
                         ),
-                        padding: const EdgeInsets.all(6),
+                        padding: const EdgeInsets.all(5),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(9),
+                          borderRadius: BorderRadius.circular(10),
                           child: Image.asset(
                             'assets/branding/app_icon.png',
                             fit: BoxFit.cover,
@@ -207,7 +192,7 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                 Expanded(
                   child: SingleChildScrollView(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.fromLTRB(20, 18, 20, 28),
+                    padding: const EdgeInsets.fromLTRB(20, 12, 20, 28),
                     child: AppResponsiveContent(
                       maxWidth: 520,
                       padding: EdgeInsets.zero,
@@ -226,22 +211,20 @@ class _LoginPageState extends ConsumerState<LoginPage> {
 
   Widget _buildFormCard({required bool isLoading}) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     final cityMissing = _hasTriedSubmit && _selectedCity == null;
 
     return Container(
-      padding: const EdgeInsets.all(20),
+      padding: const EdgeInsets.all(22),
       decoration: BoxDecoration(
         color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xl),
-        border: Border.all(color: inkLine, width: 1.5),
-        boxShadow: AppShadows.soft,
+        borderRadius: BorderRadius.circular(22),
+        border: Border.all(color: palette.borderSubtle, width: 1),
+        boxShadow: AppShadows.subtle,
       ),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Text('TON PROFIL ÉLÈVE', style: AppTextStyles.eyebrow),
+          Text('CRÉATION DU PROFIL', style: AppTextStyles.eyebrow.copyWith(color: palette.textSecondary)),
           const SizedBox(height: 6),
           Text(
             'On personnalise ton parcours en 1 minute.',
