@@ -64,7 +64,7 @@ class AppPrimaryButton extends StatelessWidget {
               ? null
               : [
                   const BoxShadow(
-                    color: Color(0x160E1628),
+                    color: Color(0x16000000),
                     blurRadius: 12,
                     offset: Offset(0, 4),
                   ),
