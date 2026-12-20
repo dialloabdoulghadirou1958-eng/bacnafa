@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/routes.dart';
+import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/models/student_profile.dart';
@@ -116,7 +117,7 @@ class _ProfileHeader extends StatelessWidget {
             color: palette.textPrimary,
             borderRadius: BorderRadius.circular(AppRadius.card),
           ),
-          child: const Icon(
+          child: Icon(
             Icons.person_rounded,
             color: palette.surface,
             size: 32,
