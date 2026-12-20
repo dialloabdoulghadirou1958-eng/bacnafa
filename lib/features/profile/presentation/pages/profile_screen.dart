@@ -2,7 +2,6 @@ import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/routes.dart';
-import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/models/student_profile.dart';
@@ -17,8 +16,7 @@ import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/core/widgets/app_sheets.dart';
 import 'package:bac_nafa/core/widgets/app_states.dart';
 
-/// Profil « Papier académique » : en-tête crème bordé, statistiques en
-/// chiffres géants, progression en anneau orange, fiche d'informations.
+/// Profil étudiant : identité, statistiques, progression et informations.
 class ProfileScreen extends ConsumerWidget {
   const ProfileScreen({super.key});
 
@@ -49,7 +47,7 @@ class ProfileScreen extends ConsumerWidget {
         return Scaffold(
           body: ListView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 112),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 24),
             children: [
               AppResponsiveContent(
                 child: Padding(
@@ -108,8 +106,6 @@ class _ProfileHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -117,20 +113,12 @@ class _ProfileHeader extends StatelessWidget {
           width: 64,
           height: 64,
           decoration: BoxDecoration(
-            color: AppColors.ink,
+            color: palette.textPrimary,
             borderRadius: BorderRadius.circular(AppRadius.card),
-            border: Border.all(color: inkLine, width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: palette.primary,
-                blurRadius: 0,
-                offset: const Offset(3, 3),
-              ),
-            ],
           ),
           child: const Icon(
             Icons.person_rounded,
-            color: AppColors.background,
+            color: palette.surface,
             size: 32,
           ),
         ),
@@ -153,7 +141,7 @@ class _ProfileHeader extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: palette.primaryContainer,
                   borderRadius: BorderRadius.circular(AppRadius.sm),
-                  border: Border.all(color: inkLine, width: 1.3),
+                  border: Border.all(color: palette.borderSubtle, width: 1),
                 ),
                 child: Text(
                   '${user.bacSeries}  •  BAC ${user.bacYear}',
@@ -177,7 +165,7 @@ class _ProfileHeader extends StatelessWidget {
             decoration: BoxDecoration(
               color: palette.surface,
               borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: inkLine, width: 1.5),
+              border: Border.all(color: palette.borderSubtle, width: 1),
             ),
             child: Icon(
               Icons.tune_rounded,
@@ -437,16 +425,12 @@ class _ProfileTip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.accentContainer,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        border: Border.all(
-          color: dark ? palette.borderMedium : AppColors.ink,
-          width: 1.4,
-        ),
+        
       ),
       child: Row(
         children: [
