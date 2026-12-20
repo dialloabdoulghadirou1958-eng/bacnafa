@@ -1,10 +1,8 @@
 import 'dart:math' as math;
-
 import 'package:material_ui/material_ui.dart';
 import '../design/app_motion.dart';
-import '../../app/theme/app_colors.dart';
 
-/// Jauge linéaire animée « Émeraude » (progression, statistiques).
+/// Indicateur linéaire monochrome, animé et borné entre 0 et 100 %.
 class AppLinearMeter extends StatelessWidget {
   final double value;
   final double height;
@@ -24,18 +22,18 @@ class AppLinearMeter extends StatelessWidget {
     final palette = context.colors;
     final reduced = MediaQuery.of(context).disableAnimations;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(4),
+      borderRadius: BorderRadius.circular(999),
       child: SizedBox(
         height: height,
         child: TweenAnimationBuilder<double>(
-          tween: Tween(begin: 0, end: value.clamp(0.0, 1.0)),
+          tween: Tween(begin: 0, end: value.clamp(0.0, 1.0).toDouble()),
           duration: reduced ? Duration.zero : AppMotion.slow,
           curve: AppMotion.standardDecelerate,
-          builder: (context, value, _) => LinearProgressIndicator(
-            value: value,
+          builder: (context, animatedValue, _) => LinearProgressIndicator(
+            value: animatedValue,
             minHeight: height,
-            backgroundColor: trackColor ?? palette.surfaceContainer,
-            valueColor: AlwaysStoppedAnimation<Color>(color ?? palette.primary),
+            backgroundColor: trackColor ?? palette.surfaceContainerHigh,
+            valueColor: AlwaysStoppedAnimation<Color>(palette.textPrimary),
           ),
         ),
       ),
@@ -43,9 +41,7 @@ class AppLinearMeter extends StatelessWidget {
   }
 }
 
-/// Anneau de progression dégradé, traînée arrondie.
-/// Le contenu central est statique ; l'animation du pourcentage passe
-/// par [AppProgressLabel] fourni par l'appelant.
+/// Anneau de progression en noir/gris avec extrémités arrondies.
 class AppProgressRing extends StatelessWidget {
   final double progress;
   final double size;
@@ -58,7 +54,7 @@ class AppProgressRing extends StatelessWidget {
     required this.progress,
     this.size = 84,
     this.strokeWidth = 9,
-    this.colors = const [AppColors.primaryStrong, AppColors.primaryDeep],
+    this.colors = const [Color(0xFF111111), Color(0xFF111111)],
     this.center,
   });
 
@@ -69,7 +65,7 @@ class AppProgressRing extends StatelessWidget {
       width: size,
       height: size,
       child: TweenAnimationBuilder<double>(
-        tween: Tween(begin: 0.0, end: progress.clamp(0.0, 1.0)),
+        tween: Tween(begin: 0.0, end: progress.clamp(0.0, 1.0).toDouble()),
         duration: reduced ? Duration.zero : AppMotion.slowest,
         curve: AppMotion.standardDecelerate,
         builder: (context, value, child) => CustomPaint(
@@ -80,9 +76,7 @@ class AppProgressRing extends StatelessWidget {
           ),
           child: child,
         ),
-        child: center != null
-            ? Center(child: center)
-            : null,
+        child: center != null ? Center(child: center) : null,
       ),
     );
   }
@@ -104,24 +98,19 @@ class _RingPainter extends CustomPainter {
     final center = Offset(size.width / 2, size.height / 2);
     final radius = (size.width - strokeWidth) / 2;
     final rect = Rect.fromCircle(center: center, radius: radius);
-
     final track = Paint()
       ..style = PaintingStyle.stroke
       ..strokeWidth = strokeWidth
       ..strokeCap = StrokeCap.round
-      ..color = colors.first.withValues(alpha: 0.14);
+      ..color = const Color(0xFFE5E5E5);
     canvas.drawArc(rect, 0, 2 * math.pi, false, track);
 
     if (progress > 0) {
       final paint = Paint()
         ..style = PaintingStyle.stroke
         ..strokeWidth = strokeWidth
-        ..strokeCap = StrokeCap.square
-        ..shader = LinearGradient(
-          colors: colors,
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-        ).createShader(rect);
+        ..strokeCap = StrokeCap.round
+        ..color = const Color(0xFF111111);
       canvas.drawArc(
         rect,
         -math.pi / 2,
@@ -137,7 +126,7 @@ class _RingPainter extends CustomPainter {
       oldDelegate.progress != progress;
 }
 
-/// Pourcentage animé prêt à l'emploi.
+/// Pourcentage animé.
 class AppProgressLabel extends StatelessWidget {
   final double progress;
   final TextStyle style;
@@ -151,7 +140,7 @@ class AppProgressLabel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return TweenAnimationBuilder<double>(
-      tween: Tween(begin: 0.0, end: progress),
+      tween: Tween(begin: 0.0, end: progress.clamp(0.0, 1.0).toDouble()),
       duration: MediaQuery.of(context).disableAnimations
           ? Duration.zero
           : AppMotion.slowest,
