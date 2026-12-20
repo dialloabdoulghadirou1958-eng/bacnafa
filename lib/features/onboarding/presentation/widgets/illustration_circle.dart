@@ -1,7 +1,9 @@
 import 'package:material_ui/material_ui.dart';
-
 import 'package:bac_nafa/core/design/app_spacing.dart';
+import 'package:bac_nafa/app/theme/app_colors.dart';
+import 'package:bac_nafa/app/theme/app_text_styles.dart';
 
+/// Illustration monochrome utilisée dans les écrans de présentation.
 class IllustrationCircle extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -16,6 +18,7 @@ class IllustrationCircle extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Column(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -24,26 +27,18 @@ class IllustrationCircle extends StatelessWidget {
           height: 100,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            color: color.withValues(alpha: 0.08),
-            border: Border.all(color: color.withValues(alpha: 0.3), width: 1.5),
-            boxShadow: [
-              BoxShadow(
-                color: color.withValues(alpha: 0.05),
-                blurRadius: 10,
-                offset: const Offset(0, 4),
-              ),
-            ],
+            color: palette.surfaceContainer,
           ),
-          child: Center(child: Icon(icon, size: 45, color: color)),
+          child: Center(
+            child: Icon(icon, size: 42, color: palette.textPrimary),
+          ),
         ),
         SizedBox(height: AppSpacing.sm),
         Text(
-          label.toUpperCase(),
-          style: TextStyle(
-            color: color,
-            fontWeight: FontWeight.w800,
-            fontSize: 10,
-            letterSpacing: 1.2,
+          label,
+          style: AppTextStyles.labelSmall.copyWith(
+            color: palette.textPrimary,
+            letterSpacing: 0.8,
           ),
           textAlign: TextAlign.center,
         ),
