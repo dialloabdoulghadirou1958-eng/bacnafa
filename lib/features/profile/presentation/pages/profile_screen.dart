@@ -268,63 +268,55 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.colors;
-    return AppCardPremium(
-      padding: const EdgeInsets.all(18),
-      child: Row(
-        children: [
-          AppProgressRing(
-            progress: progress,
-            size: 92,
-            strokeWidth: 9,
-            colors: [palette.primaryStrong, palette.primaryDeep],
-            center: AppProgressLabel(
-              progress: progress,
-              style: AppTextStyles.titleMedium.copyWith(
-                color: palette.primaryDeep,
-                fontWeight: FontWeight.w800,
-                fontFeatures: const [FontFeature.tabularFigures()],
-              ),
-            ),
-          ),
-          const SizedBox(width: 18),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
+    final safeProgress = progress.clamp(0.0, 1.0).toDouble();
+    return Material(
+      color: Colors.black,
+      borderRadius: BorderRadius.circular(22),
+      child: Padding(
+        padding: const EdgeInsets.all(20),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            Row(
               children: [
-                Text(
-                  'Progression globale',
-                  style: AppTextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
+                Expanded(
+                  child: Text(
+                    'Progression générale',
+                    style: AppTextStyles.titleMedium.copyWith(
+                      color: Colors.white.withValues(alpha: 0.9),
+                    ),
                   ),
                 ),
-                const SizedBox(height: 5),
                 Text(
-                  'Continue à avancer régulièrement pour te rapprocher de ton objectif.',
-                  style: AppTextStyles.bodySmall,
-                ),
-                const SizedBox(height: 11),
-                Row(
-                  children: [
-                    Icon(
-                      Icons.local_fire_department_rounded,
-                      color: palette.primary,
-                      size: 17,
-                    ),
-                    const SizedBox(width: 5),
-                    Text(
-                      'Garde ton rythme',
-                      style: AppTextStyles.labelSmall.copyWith(
-                        color: palette.primaryDeep,
-                        fontWeight: FontWeight.w800,
-                      ),
-                    ),
-                  ],
+                  '${(safeProgress * 100).round()}%',
+                  style: AppTextStyles.headlineLarge.copyWith(
+                    color: Colors.white,
+                    fontFeatures: const [FontFeature.tabularFigures()],
+                  ),
                 ),
               ],
             ),
-          ),
-        ],
+            const SizedBox(height: 18),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(999),
+              child: LinearProgressIndicator(
+                value: safeProgress,
+                minHeight: 8,
+                backgroundColor: Colors.white.withValues(alpha: 0.2),
+                valueColor: const AlwaysStoppedAnimation<Color>(Colors.white),
+              ),
+            ),
+            const SizedBox(height: 14),
+            Text(
+              safeProgress == 0
+                  ? 'Commence par une première session de révision.'
+                  : 'Continue régulièrement : chaque séance compte.',
+              style: AppTextStyles.bodySmall.copyWith(
+                color: Colors.white.withValues(alpha: 0.8),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }
