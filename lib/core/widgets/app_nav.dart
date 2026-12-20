@@ -1,15 +1,13 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter/services.dart';
 import '../design/app_motion.dart';
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
 /// Onglets du shell BacNafa (4 branches).
 enum AppTab { home, subjects, library, profile }
 
-/// Barre de navigation flottante « Papier académique » : plaquette encre
-/// détachée du bas de l'écran, ombre franche orange, onglet actif en
-/// pastille crème. Posée en overlay par `MainScaffold`.
+/// Barre de navigation flottante de style Material 3, avec surface discrète
+/// et état sélectionné clairement identifiable.
 class AppBottomNavigation extends StatelessWidget {
   final int currentIndex;
   final ValueChanged<int> onItemSelected;
@@ -36,7 +34,7 @@ class AppBottomNavigation extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final barColor = dark ? palette.surfaceContainerHigh : AppColors.ink;
+    final barColor = palette.surface;
 
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: SystemUiOverlayStyle(
@@ -47,23 +45,20 @@ class AppBottomNavigation extends StatelessWidget {
         systemNavigationBarDividerColor: Colors.transparent,
       ),
       child: Container(
-        height: 66,
+        height: 72,
         decoration: BoxDecoration(
           color: barColor,
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(
-            color: dark ? palette.borderMedium : AppColors.ink,
-            width: 1.5,
-          ),
-          boxShadow: [
+          border: Border.all(color: palette.borderSubtle, width: 1),
+          boxShadow: const [
             BoxShadow(
-              color: palette.primary,
-              blurRadius: 0,
-              offset: const Offset(0, 4),
+              color: Color(0x180E1628),
+              blurRadius: 20,
+              offset: Offset(0, 6),
             ),
           ],
         ),
-        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
+        padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 7),
         child: Row(
           children: List.generate(_items.length, (index) {
             final (_, outlined, filled, label) = _items[index];
@@ -103,10 +98,9 @@ class _NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final activeBg = dark ? palette.primary : AppColors.background;
-    final activeFg = dark ? palette.onPrimary : AppColors.ink;
-    final idleFg = (dark ? palette.textSecondary : AppColors.background)
-        .withValues(alpha: 0.72);
+    final activeBg = palette.primaryContainer;
+    final activeFg = palette.onPrimaryContainer;
+    final idleFg = palette.textSecondary;
 
     return Semantics(
       button: true,
@@ -120,7 +114,7 @@ class _NavItem extends StatelessWidget {
           curve: AppMotion.standardDecelerate,
           decoration: BoxDecoration(
             color: selected ? activeBg : Colors.transparent,
-            borderRadius: BorderRadius.circular(14),
+            borderRadius: BorderRadius.circular(16),
           ),
           padding: const EdgeInsets.symmetric(vertical: 7),
           child: Column(
