@@ -18,6 +18,7 @@ on:
     branches:
       - main
       - master
+      - design/modern-study-experience
   workflow_dispatch:
 
 concurrency:
