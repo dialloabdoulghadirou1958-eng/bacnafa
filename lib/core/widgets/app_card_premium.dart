@@ -1,12 +1,11 @@
 import 'package:material_ui/material_ui.dart';
-import '../../app/theme/app_colors.dart';
 import '../design/app_borders.dart';
 import '../design/app_radius.dart';
 import '../design/app_shadows.dart';
 import 'app_entrance.dart';
 
-/// Fiche « Papier académique » : surface blanche cassée, bordure encre
-/// 1,5, ombre franche décalée. Toute interactivité passe par [AppPressable].
+/// Carte de surface moderne : bordure discrète, rayon généreux et ombre douce.
+/// Toute interactivité passe par [AppPressable].
 class AppCardPremium extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -30,16 +29,15 @@ class AppCardPremium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+    final inkLine = palette.borderSubtle;
 
     final Border resolved;
     if (border == AppBorders.none || border == BorderSide.none) {
       resolved = Border.all(color: Colors.transparent);
     } else if (border == AppBorders.subtle || border == AppBorders.medium) {
-      resolved = Border.all(color: inkLine, width: 1.5);
+      resolved = Border.all(color: inkLine, width: 1);
     } else if (border == AppBorders.strong) {
-      resolved = Border.all(color: inkLine, width: 2);
+      resolved = Border.all(color: palette.borderMedium, width: 1.25);
     } else {
       resolved = Border.fromBorderSide(border);
     }
@@ -59,8 +57,7 @@ class AppCardPremium extends StatelessWidget {
   }
 }
 
-/// Tuile icône « papier » : carré bordé de la couleur de la matière,
-/// fond blanc cassé, icône pleine.
+/// Tuile d'icône tonale : fond légèrement teinté, sans contour décoratif.
 class AppIconTile extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -82,9 +79,8 @@ class AppIconTile extends StatelessWidget {
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(size * 0.28),
-        border: Border.all(color: color, width: 1.5),
+        color: color.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(size * 0.3),
       ),
       child: Icon(icon, color: color, size: iconSize),
     );
