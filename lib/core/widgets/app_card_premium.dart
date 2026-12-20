@@ -5,8 +5,7 @@ import '../design/app_radius.dart';
 import '../design/app_shadows.dart';
 import 'app_entrance.dart';
 
-/// Carte de surface moderne : bordure discrète, rayon généreux et ombre douce.
-/// Toute interactivité passe par [AppPressable].
+/// Carte neutre : surface blanche, séparation subtile et ombre légère.
 class AppCardPremium extends StatelessWidget {
   final Widget child;
   final VoidCallback? onTap;
@@ -30,17 +29,16 @@ class AppCardPremium extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final inkLine = palette.borderSubtle;
-
     final Border resolved;
     if (border == AppBorders.none || border == BorderSide.none) {
       resolved = Border.all(color: Colors.transparent);
-    } else if (border == AppBorders.subtle || border == AppBorders.medium) {
-      resolved = Border.all(color: inkLine, width: 1);
-    } else if (border == AppBorders.strong) {
-      resolved = Border.all(color: palette.borderMedium, width: 1.25);
     } else {
-      resolved = Border.fromBorderSide(border);
+      resolved = Border.all(
+        color: border == AppBorders.strong
+            ? palette.borderMedium
+            : palette.borderSubtle,
+        width: 1,
+      );
     }
 
     return AppPressable(
@@ -58,7 +56,8 @@ class AppCardPremium extends StatelessWidget {
   }
 }
 
-/// Tuile d'icône tonale : fond légèrement teinté, sans contour décoratif.
+/// Icône dans une tuile grise uniforme : la couleur de la matière ne change
+/// jamais l'identité visuelle monochrome de l'application.
 class AppIconTile extends StatelessWidget {
   final IconData icon;
   final Color color;
@@ -75,14 +74,19 @@ class AppIconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Container(
       width: size,
       height: size,
       decoration: BoxDecoration(
-        color: color.withValues(alpha: 0.12),
+        color: palette.surfaceContainer,
         borderRadius: BorderRadius.circular(size * 0.3),
       ),
-      child: Icon(icon, color: color, size: iconSize),
+      child: Icon(
+        icon,
+        color: palette.textPrimary,
+        size: iconSize,
+      ),
     );
   }
 }
