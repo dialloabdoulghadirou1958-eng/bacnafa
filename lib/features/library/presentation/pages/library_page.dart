@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
-import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
@@ -11,8 +10,7 @@ import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/library/domain/models/library_models.dart';
 import 'package:bac_nafa/features/library/providers/library_providers.dart';
 
-/// Bibliothèque « Papier académique » : compteurs en chiffres géants
-/// bordés, favoris puis historique en lignes de fiches.
+/// Bibliothèque personnelle : chiffres lisibles, favoris et historique.
 class LibraryPage extends ConsumerWidget {
   const LibraryPage({super.key});
 
@@ -29,7 +27,7 @@ class LibraryPage extends ConsumerWidget {
       appBar: AppBar(title: const Text('Ma bibliothèque')),
       body: SingleChildScrollView(
         physics: const BouncingScrollPhysics(),
-        padding: const EdgeInsets.only(bottom: 112),
+        padding: const EdgeInsets.only(bottom: 24),
         child: AppResponsiveContent(
           child: Padding(
             padding: const EdgeInsets.only(top: 8),
@@ -208,17 +206,12 @@ class _LibraryEmptySlot extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surfaceContainerLow,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(
-          color: dark ? palette.borderMedium : AppColors.ink,
-          width: 1.4,
-        ),
       ),
       child: Row(
         children: [
