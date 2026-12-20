@@ -37,9 +37,8 @@ class AppSectionHeading extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
                   decoration: BoxDecoration(
-                    color: palette.surface,
-                    borderRadius: BorderRadius.circular(AppRadius.sm),
-                    border: Border.all(color: inkLine, width: 1.5),
+                    color: palette.surfaceContainerLow,
+                    borderRadius: BorderRadius.circular(AppRadius.md),
                   ),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
@@ -103,7 +102,7 @@ class AppPageIntro extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 16, color: palette.primaryDeep),
+            Icon(icon, size: 16, color: accent),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
