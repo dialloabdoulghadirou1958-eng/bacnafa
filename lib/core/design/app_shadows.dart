@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Ombres douces et discrètes qui séparent les surfaces sans contour dur.
+/// Ombres noires très légères pour séparer les surfaces sans ajouter de couleur.
 class AppShadows {
   AppShadows._();
 
@@ -8,7 +8,7 @@ class AppShadows {
 
   static const List<BoxShadow> subtle = [
     BoxShadow(
-      color: Color(0x120E1628),
+      color: Color(0x10000000),
       blurRadius: 14,
       offset: Offset(0, 4),
     ),
@@ -16,7 +16,7 @@ class AppShadows {
 
   static const List<BoxShadow> soft = [
     BoxShadow(
-      color: Color(0x160E1628),
+      color: Color(0x14000000),
       blurRadius: 22,
       offset: Offset(0, 7),
     ),
@@ -24,15 +24,15 @@ class AppShadows {
 
   static const List<BoxShadow> medium = [
     BoxShadow(
-      color: Color(0x1A0E1628),
+      color: Color(0x18000000),
       blurRadius: 28,
       offset: Offset(0, 10),
     ),
   ];
 
-  static List<BoxShadow> glow(Color color, {double alpha = 0.14}) => [
+  static List<BoxShadow> glow(Color color, {double alpha = 0.12}) => [
     BoxShadow(
-      color: color.withValues(alpha: alpha),
+      color: const Color(0xFF000000).withValues(alpha: alpha),
       blurRadius: 20,
       offset: const Offset(0, 6),
     ),
@@ -40,7 +40,7 @@ class AppShadows {
 
   static const List<BoxShadow> bar = [
     BoxShadow(
-      color: Color(0x100E1628),
+      color: Color(0x0D000000),
       blurRadius: 18,
       offset: Offset(0, -4),
     ),
