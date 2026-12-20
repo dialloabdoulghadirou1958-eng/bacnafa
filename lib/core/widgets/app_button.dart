@@ -3,8 +3,7 @@ import '../design/app_motion.dart';
 import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// Bouton « Papier académique » : rectangulaire arrondi (14), bordure
-/// encre, ombre franche sur le variant filled.
+/// Bouton BacNafa : surface nette, rayon doux et hiérarchie claire des variantes.
 class AppPrimaryButton extends StatelessWidget {
   final String text;
   final VoidCallback? onPressed;
@@ -30,8 +29,6 @@ class AppPrimaryButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     final disabled = onPressed == null || isLoading;
 
     final Color bg;
@@ -51,7 +48,7 @@ class AppPrimaryButton extends StatelessWidget {
         fg = foregroundColor ?? palette.primaryDeep;
     }
 
-    final bordered = variant != AppButtonVariant.ghost;
+    final bordered = variant == AppButtonVariant.outline;
     final button = AnimatedOpacity(
       duration: AppMotion.instant,
       opacity: disabled ? 0.55 : 1.0,
@@ -61,12 +58,16 @@ class AppPrimaryButton extends StatelessWidget {
         height: height,
         decoration: BoxDecoration(
           color: bg,
-          borderRadius: BorderRadius.circular(14),
-          border: bordered ? Border.all(color: inkLine, width: 1.5) : null,
+          borderRadius: BorderRadius.circular(16),
+          border: bordered ? Border.all(color: palette.borderMedium, width: 1) : null,
           boxShadow: disabled || variant != AppButtonVariant.filled
               ? null
               : [
-                  BoxShadow(color: inkLine, blurRadius: 0, offset: const Offset(3, 3)),
+                  const BoxShadow(
+                    color: Color(0x160E1628),
+                    blurRadius: 12,
+                    offset: Offset(0, 4),
+                  ),
                 ],
         ),
         child: Row(
