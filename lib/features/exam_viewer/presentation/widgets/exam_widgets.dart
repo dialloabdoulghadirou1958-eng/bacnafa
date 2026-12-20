@@ -116,7 +116,7 @@ class ExamHeaderCard extends StatelessWidget {
   }
 }
 
-/// Une partie de l'épreuve : numéro serif géant + titre, énoncé, exercices.
+/// Une partie de l'épreuve : numéro, titre, énoncé et exercices.
 class ExamSectionCard extends StatelessWidget {
   final ExamSection section;
 
@@ -182,7 +182,7 @@ class ExamSectionCard extends StatelessWidget {
   }
 }
 
-/// Exercice : fiche bordée, numéro en carré orange, points en pastille.
+/// Exercice : énoncé lisible avec numéro et barème.
 class ExerciseCard extends StatelessWidget {
   final ExamExercise exercise;
 
@@ -191,8 +191,6 @@ class ExerciseCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return AppCardPremium(
       padding: const EdgeInsets.all(16),
       border: AppBorders.subtle,
