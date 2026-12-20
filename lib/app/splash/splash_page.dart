@@ -88,13 +88,10 @@ class _SplashPageState extends ConsumerState<SplashPage>
                           color: palette.surface,
                           borderRadius: BorderRadius.circular(AppRadius.xl),
                         ),
-                        padding: const EdgeInsets.all(12),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(14),
-                          child: Image.asset(
-                            'assets/branding/app_icon.png',
-                            fit: BoxFit.cover,
-                          ),
+                        child: const Icon(
+                          Icons.school_rounded,
+                          color: Colors.white,
+                          size: 48,
                         ),
                       ),
                       const SizedBox(height: 28),
