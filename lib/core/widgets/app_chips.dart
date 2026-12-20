@@ -146,16 +146,18 @@ class AppStatusPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
+    final isDarkInput = background.computeLuminance() < 0.5 ||
+        foreground.computeLuminance() < 0.5;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: palette.surfaceContainer,
+        color: isDarkInput ? palette.textPrimary : palette.surfaceContainer,
         borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,
         style: AppTextStyles.labelSmall.copyWith(
-          color: palette.textPrimary,
+          color: isDarkInput ? palette.surface : palette.textPrimary,
           fontWeight: FontWeight.w700,
         ),
       ),
