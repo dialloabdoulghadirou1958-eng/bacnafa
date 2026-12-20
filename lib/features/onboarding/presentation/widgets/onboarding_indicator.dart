@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'package:bac_nafa/app/theme/app_colors.dart';
 
 /// Progression des étapes en noir et gris, sans couleur d'accent.
 class OnboardingIndicator extends StatelessWidget {
