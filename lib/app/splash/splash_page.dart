@@ -13,8 +13,7 @@ import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
 import 'package:bac_nafa/core/widgets/app_backdrop.dart';
 
-/// Lancement « Papier académique » : fiche crème bordée, titre serif,
-/// puis routage vers l'onboarding ou l'accueil.
+/// Écran de lancement minimaliste sur fond blanc.
 class SplashPage extends ConsumerStatefulWidget {
   const SplashPage({super.key});
 
@@ -68,8 +67,6 @@ class _SplashPageState extends ConsumerState<SplashPage>
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return AnnotatedRegion<SystemUiOverlayStyle>(
       value: AppTheme.lightStatusBar,
       child: Scaffold(
@@ -85,19 +82,11 @@ class _SplashPageState extends ConsumerState<SplashPage>
                     mainAxisSize: MainAxisSize.min,
                     children: [
                       Container(
-                        width: 112,
-                        height: 112,
+                        width: 104,
+                        height: 104,
                         decoration: BoxDecoration(
                           color: palette.surface,
                           borderRadius: BorderRadius.circular(AppRadius.xl),
-                          border: Border.all(color: inkLine, width: 1.5),
-                          boxShadow: [
-                            BoxShadow(
-                              color: palette.primary,
-                              blurRadius: 0,
-                              offset: const Offset(5, 5),
-                            ),
-                          ],
                         ),
                         padding: const EdgeInsets.all(12),
                         child: ClipRRect(
@@ -121,10 +110,10 @@ class _SplashPageState extends ConsumerState<SplashPage>
                       ),
                       const SizedBox(height: 40),
                       SizedBox(
-                        width: 26,
-                        height: 26,
+                        width: 22,
+                        height: 22,
                         child: CircularProgressIndicator(
-                          strokeWidth: 2.4,
+                          strokeWidth: 2.2,
                           strokeCap: StrokeCap.round,
                           color: palette.primary,
                         ),
