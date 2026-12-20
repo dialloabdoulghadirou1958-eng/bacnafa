@@ -35,7 +35,6 @@ class AppTheme {
     required AppPalette palette,
     required Brightness brightness,
   }) {
-    final dark = brightness == Brightness.dark;
     final line = palette.borderMedium;
     const radius = 16.0;
     final roundedShape = RoundedRectangleBorder(
