@@ -324,7 +324,7 @@ class _QuickLinks extends StatelessWidget {
           child: _QuickLink(
             icon: Icons.bookmark_border_rounded,
             title: 'Favoris',
-            description: '${favoritesCount} enregistré${favoritesCount == 1 ? '' : 's'}',
+            description: '$favoritesCount enregistré${favoritesCount == 1 ? '' : 's'}',
             onTap: onLibrary,
           ),
         ),
