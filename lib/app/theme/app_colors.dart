@@ -1,6 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
-/// Palette monochrome BacNafa.
+/// Palette monochrome BacNafa : fond blanc, texte noir et niveaux de gris.
 ///
 /// Blanc pour les surfaces principales, noir pour les actions et les titres,
 /// niveaux de gris réservés à la hiérarchie secondaire et aux séparateurs.
