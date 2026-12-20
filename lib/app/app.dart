@@ -12,7 +12,9 @@ class BacNafaApp extends StatelessWidget {
       debugShowCheckedModeBanner: false,
       theme: AppTheme.lightTheme,
       darkTheme: AppTheme.darkTheme,
-      themeMode: ThemeMode.system,
+      // Direction monochrome demandée : fond blanc et texte noir constants,
+      // indépendamment du thème système de l'appareil.
+      themeMode: ThemeMode.light,
       routerConfig: goRouter,
     );
   }
