@@ -1,10 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import '../design/app_radius.dart';
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 
-/// Feuille modale « Émeraude » : poignée de traction, coins généreux,
-/// respect du clavier (viewInsets).
+/// Feuille blanche Material 3 avec poignée de glissement et gestion du clavier.
 Future<T?> showAppSheet<T>({
   required BuildContext context,
   required WidgetBuilder builder,
@@ -25,35 +23,14 @@ class _SheetFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Padding(
-      padding: EdgeInsets.only(
-        bottom: MediaQuery.of(context).viewInsets.bottom,
-      ),
+      padding: EdgeInsets.only(bottom: MediaQuery.of(context).viewInsets.bottom),
       child: Container(
         decoration: BoxDecoration(
-          color: Theme.of(context).colorScheme.surface,
+          color: palette.surface,
           borderRadius: const BorderRadius.vertical(
             top: Radius.circular(AppRadius.sheet),
-          ),
-          border: Border(
-            top: BorderSide(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? context.colors.borderMedium
-                  : AppColors.ink,
-              width: 1.5,
-            ),
-            left: BorderSide(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? context.colors.borderMedium
-                  : AppColors.ink,
-              width: 1.5,
-            ),
-            right: BorderSide(
-              color: Theme.of(context).brightness == Brightness.dark
-                  ? context.colors.borderMedium
-                  : AppColors.ink,
-              width: 1.5,
-            ),
           ),
         ),
         child: SafeArea(
@@ -65,11 +42,11 @@ class _SheetFrame extends StatelessWidget {
               children: [
                 Center(
                   child: Container(
-                    width: 40,
+                    width: 36,
                     height: 4,
-                    margin: const EdgeInsets.only(top: 10),
+                    margin: const EdgeInsets.only(top: 12, bottom: 8),
                     decoration: BoxDecoration(
-                      color: context.colors.textPrimary,
+                      color: palette.borderMedium,
                       borderRadius: BorderRadius.circular(4),
                     ),
                   ),
@@ -84,7 +61,6 @@ class _SheetFrame extends StatelessWidget {
   }
 }
 
-/// Élément sélectionnable dans une feuille (villes, séries…).
 class SelectionItem<T> {
   final String id;
   final String label;
@@ -99,7 +75,6 @@ class SelectionItem<T> {
   });
 }
 
-/// Feuille de sélection avec recherche et groupes.
 Future<SelectionItem<void>?> showAppSelectionSheet({
   required BuildContext context,
   required String title,
@@ -155,11 +130,8 @@ class _SelectionSheetState extends State<_SelectionSheet> {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-
     return ConstrainedBox(
-      constraints: BoxConstraints(
-        maxHeight: MediaQuery.of(context).size.height * 0.82,
-      ),
+      constraints: BoxConstraints(maxHeight: MediaQuery.of(context).size.height * 0.82),
       child: Padding(
         padding: const EdgeInsets.fromLTRB(20, 8, 20, 16),
         child: Column(
@@ -205,25 +177,16 @@ class _SelectionSheetState extends State<_SelectionSheet> {
   ) {
     final filtered = _query.isEmpty
         ? widget.items
-        : widget.items
-              .where((item) => item.label.toLowerCase().contains(_query))
-              .toList();
+        : widget.items.where((item) => item.label.toLowerCase().contains(_query)).toList();
 
     if (filtered.isEmpty) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 32),
         child: Column(
           children: [
-            Icon(
-              Icons.search_off_rounded,
-              size: 34,
-              color: palette.textTertiary,
-            ),
+            Icon(Icons.search_off_rounded, size: 34, color: palette.textTertiary),
             const SizedBox(height: 10),
-            Text(
-              'Aucun résultat',
-              style: AppTextStyles.bodyMedium,
-            ),
+            Text('Aucun résultat', style: AppTextStyles.bodyMedium),
           ],
         ),
       );
@@ -246,9 +209,9 @@ class _SelectionSheetState extends State<_SelectionSheet> {
               Padding(
                 padding: const EdgeInsets.fromLTRB(4, 14, 4, 6),
                 child: Text(
-                  entry.key.toUpperCase(),
-                  style: AppTextStyles.eyebrow.copyWith(
-                    color: palette.textTertiary,
+                  entry.key,
+                  style: AppTextStyles.labelSmall.copyWith(
+                    color: palette.textSecondary,
                   ),
                 ),
               ),
@@ -280,36 +243,34 @@ class _OptionRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    return GestureDetector(
-      onTap: onTap,
-      behavior: HitTestBehavior.opaque,
-      child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(
-          color: selected ? palette.primaryContainer : Colors.transparent,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: selected
-              ? Border.all(color: palette.primaryDeep, width: 1.4)
-              : Border.all(color: Colors.transparent, width: 1.4),
-        ),
-        child: Row(
-          children: [
-            Expanded(
-              child: Text(
-                label,
-                style: AppTextStyles.bodyLarge.copyWith(
-                  fontSize: 14.5,
-                  color: selected
-                      ? palette.onPrimaryContainer
-                      : palette.textPrimary,
-                  fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
+    return Semantics(
+      button: true,
+      selected: selected,
+      child: GestureDetector(
+        onTap: onTap,
+        behavior: HitTestBehavior.opaque,
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          decoration: BoxDecoration(
+            color: selected ? palette.primaryContainer : Colors.transparent,
+            borderRadius: BorderRadius.circular(AppRadius.md),
+          ),
+          child: Row(
+            children: [
+              Expanded(
+                child: Text(
+                  label,
+                  style: AppTextStyles.bodyLarge.copyWith(
+                    fontSize: 15,
+                    color: palette.textPrimary,
+                    fontWeight: selected ? FontWeight.w700 : FontWeight.w400,
+                  ),
                 ),
               ),
-            ),
-            if (selected)
-              Icon(Icons.check_rounded, size: 18, color: palette.primaryDeep),
-          ],
+              if (selected) Icon(Icons.check_rounded, size: 19, color: palette.textPrimary),
+            ],
+          ),
         ),
       ),
     );
