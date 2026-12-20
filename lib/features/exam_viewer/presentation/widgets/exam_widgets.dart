@@ -7,8 +7,7 @@ import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_chips.dart';
 import 'package:bac_nafa/features/exam_viewer/models/exam_content.dart';
 
-/// En-tête du sujet « papier » : bandeau encre pleine largeur dans une
-/// fiche bordée, titre serif, métadonnées en pastilles bordées.
+/// En-tête d'épreuve : identité noire, métadonnées discrètes et lecture claire.
 class ExamHeaderCard extends StatelessWidget {
   final ExamContent exam;
 
@@ -17,15 +16,13 @@ class ExamHeaderCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return DecoratedBox(
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(color: inkLine, width: 1.5),
+        border: Border.all(color: palette.borderSubtle, width: 1),
         boxShadow: const [
-          BoxShadow(color: Color(0xFFE85D1A), blurRadius: 0, offset: Offset(4, 4)),
+          BoxShadow(color: Color(0x14000000), blurRadius: 16, offset: Offset(0, 5)),
         ],
       ),
       child: ClipRRect(
@@ -41,7 +38,7 @@ class ExamHeaderCard extends StatelessWidget {
                   Icon(
                     Icons.auto_stories_rounded,
                     size: 18,
-                    color: palette.primaryStrong,
+                    color: Colors.white,
                   ),
                   const SizedBox(width: 8),
                   Expanded(
@@ -128,8 +125,6 @@ class ExamSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -158,7 +153,7 @@ class ExamSectionCard extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 8),
-                    Divider(height: 2, thickness: 2, color: inkLine),
+                    Divider(height: 1, color: palette.borderSubtle),
                   ],
                 ),
               ),
@@ -212,7 +207,7 @@ class ExerciseCard extends StatelessWidget {
                 decoration: BoxDecoration(
                   color: palette.primary,
                   borderRadius: BorderRadius.circular(10),
-                  border: Border.all(color: inkLine, width: 1.4),
+                  border: Border.all(color: Colors.transparent, width: 1),
                 ),
                 alignment: Alignment.center,
                 child: Text(
