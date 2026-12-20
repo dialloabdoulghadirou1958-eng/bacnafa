@@ -81,7 +81,7 @@ class AppColors {
     primaryContainer: primaryContainer,
     onPrimaryContainer: onPrimaryContainer,
     secondary: secondary,
-    onSecondary: Color(0xFFFAF4E8),
+    onSecondary: Color(0xFFFFFFFF),
     secondaryContainer: Color(0xFFEAECF0),
     onSecondaryContainer: Color(0xFF182230),
     tertiary: accent,
