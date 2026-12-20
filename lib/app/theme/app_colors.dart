@@ -1,30 +1,30 @@
 import 'package:material_ui/material_ui.dart';
 
-/// BacNafa « Papier académique » — design tokens sémantiques.
+/// BacNafa — design tokens sémantiques du système visuel modernisé.
 ///
-/// Direction artistique : un cahier d'étude premium. Fond crème chaud,
-/// encre noire, accent orange brûlé unique. Bordures et ombres franches
-/// plutôt que dégradés et halos. Contrastes AA vérifiés sur crème.
+/// Direction artistique : expérience d'étude contemporaine, claire et accessible.
+/// Indigo pour guider l'apprentissage, turquoise pour les accents, surfaces
+/// neutres et hiérarchie visuelle douce. Vérifier les contrastes sur chaque écran.
 class AppColors {
   AppColors._();
 
   // ── Primaire : orange brûlé ─────────────────────────────────────────────
-  static const Color primary = Color(0xFFE85D1A);
-  static const Color primaryDeep = Color(0xFFB33F0E);
-  static const Color primaryStrong = Color(0xFFF0702A);
+  static const Color primary = Color(0xFF4056B5);
+  static const Color primaryDeep = Color(0xFF293B8F);
+  static const Color primaryStrong = Color(0xFF5C6BC0);
   static const Color onPrimary = Color(0xFFFFFFFF);
-  static const Color primaryContainer = Color(0xFFFDEBD7);
-  static const Color onPrimaryContainer = Color(0xFF6E2B07);
+  static const Color primaryContainer = Color(0xFFE8EAF6);
+  static const Color onPrimaryContainer = Color(0xFF1A237E);
 
   // ── Secondaire : encre ──────────────────────────────────────────────────
-  static const Color secondary = Color(0xFF17130C);
+  static const Color secondary = Color(0xFF344054);
 
   // ── Accent : même orange brûlé (alias historique) ───────────────────────
-  static const Color accent = Color(0xFFE85D1A);
-  static const Color accentDeep = Color(0xFFB33F0E);
+  static const Color accent = Color(0xFF0F9D8A);
+  static const Color accentDeep = Color(0xFF087F70);
   static const Color onAccent = Color(0xFFFFFFFF);
-  static const Color accentContainer = Color(0xFFFDEBD7);
-  static const Color onAccentContainer = Color(0xFF6E2B07);
+  static const Color accentContainer = Color(0xFFD5F5EF);
+  static const Color onAccentContainer = Color(0xFF064E45);
 
   // ── États ───────────────────────────────────────────────────────────────
   static const Color success = Color(0xFF1E7A4C);
@@ -43,36 +43,36 @@ class AppColors {
   static const Color onWarningContainer = Color(0xFF5C3203);
 
   /// Vert olive informationnel (statistiques, badges neutres).
-  static const Color info = Color(0xFF0F766E);
+  static const Color info = Color(0xFF2563EB);
 
   /// Étoile / favoris : orange ambré, distinct du CTA.
-  static const Color star = Color(0xFFE8891A);
+  static const Color star = Color(0xFFD97706);
 
   // ── Encres (thème clair) ────────────────────────────────────────────────
-  static const Color ink = Color(0xFF17130C);
-  static const Color inkSoft = Color(0xFF4A4234);
-  static const Color inkMuted = Color(0xFF7A6F5C);
-  static const Color inkDisabled = Color(0xFFB8AD98);
+  static const Color ink = Color(0xFF182230);
+  static const Color inkSoft = Color(0xFF475467);
+  static const Color inkMuted = Color(0xFF667085);
+  static const Color inkDisabled = Color(0xFF98A2B3);
 
   // ── Surfaces papier (thème clair) ───────────────────────────────────────
-  static const Color surface = Color(0xFFFFFDF7);
-  static const Color background = Color(0xFFFAF4E8);
-  static const Color surfaceContainerLow = Color(0xFFFAF4E8);
-  static const Color surfaceContainer = Color(0xFFF1E9D7);
-  static const Color surfaceContainerHigh = Color(0xFFE7DCC4);
-  static const Color surfaceContainerHighest = Color(0xFFDCCFB2);
-  static const Color surfaceGlow = Color(0xFFFFF7EA);
+  static const Color surface = Color(0xFFFFFFFF);
+  static const Color background = Color(0xFFF7F8FC);
+  static const Color surfaceContainerLow = Color(0xFFF7F8FC);
+  static const Color surfaceContainer = Color(0xFFF2F4F7);
+  static const Color surfaceContainerHigh = Color(0xFFEAECF0);
+  static const Color surfaceContainerHighest = Color(0xFFD0D5DD);
+  static const Color surfaceGlow = Color(0xFFEEF2FF);
 
   // ── Bordures ────────────────────────────────────────────────────────────
-  static const Color borderSubtle = Color(0xFFE0D5B8);
-  static const Color borderMedium = Color(0xFFA99B7C);
-  static const Color borderStrong = Color(0xFF17130C);
+  static const Color borderSubtle = Color(0xFFEAECF0);
+  static const Color borderMedium = Color(0xFFD0D5DD);
+  static const Color borderStrong = Color(0xFF344054);
 
   // ── Dégradés « encre » (cartes pleines, moments clés) ───────────────────
-  static const Color heroDeep = Color(0xFF17130C);
-  static const Color heroMiddle = Color(0xFF241D12);
-  static const Color heroEnd = Color(0xFF3A2E1C);
-  static const Color heroTitle = Color(0xFFF3C98B);
+  static const Color heroDeep = Color(0xFF1E2A5A);
+  static const Color heroMiddle = Color(0xFF283C7A);
+  static const Color heroEnd = Color(0xFF4056B5);
+  static const Color heroTitle = Color(0xFFE8EAF6);
 
   static ColorScheme get lightColorScheme => const ColorScheme.light(
     brightness: Brightness.light,
@@ -82,8 +82,8 @@ class AppColors {
     onPrimaryContainer: onPrimaryContainer,
     secondary: secondary,
     onSecondary: Color(0xFFFAF4E8),
-    secondaryContainer: Color(0xFFECE3CC),
-    onSecondaryContainer: ink,
+    secondaryContainer: Color(0xFFEAECF0),
+    onSecondaryContainer: Color(0xFF182230),
     tertiary: accent,
     onTertiary: onAccent,
     tertiaryContainer: accentContainer,
@@ -94,8 +94,8 @@ class AppColors {
     onErrorContainer: onErrorContainer,
     surface: surface,
     onSurface: ink,
-    surfaceDim: Color(0xFFF3ECDA),
-    surfaceBright: Color(0xFFFFFDF7),
+    surfaceDim: Color(0xFFF2F4F7),
+    surfaceBright: Color(0xFFFFFFFF),
     surfaceContainerLowest: surface,
     surfaceContainerLow: surfaceContainerLow,
     surfaceContainer: surfaceContainer,
@@ -109,34 +109,34 @@ class AppColors {
 
   static ColorScheme get darkColorScheme => const ColorScheme.dark(
     brightness: Brightness.dark,
-    primary: Color(0xFFFF7A33),
-    onPrimary: Color(0xFF2A1200),
-    primaryContainer: Color(0xFF5A2A0E),
-    onPrimaryContainer: Color(0xFFFDEBD7),
-    secondary: Color(0xFFE9DFC8),
-    onSecondary: Color(0xFF241D12),
-    secondaryContainer: Color(0xFF3A2E1C),
-    onSecondaryContainer: Color(0xFFF5EEDD),
-    tertiary: Color(0xFFFF8A3D),
-    onTertiary: Color(0xFF2A1200),
-    tertiaryContainer: Color(0xFF5A2A0E),
-    onTertiaryContainer: Color(0xFFFDEBD7),
+    primary: Color(0xFFA5B4FC),
+    onPrimary: Color(0xFF1B245C),
+    primaryContainer: Color(0xFF303F85),
+    onPrimaryContainer: Color(0xFFE0E7FF),
+    secondary: Color(0xFFD0D5DD),
+    onSecondary: Color(0xFF1D2939),
+    secondaryContainer: Color(0xFF344054),
+    onSecondaryContainer: Color(0xFFF2F4F7),
+    tertiary: Color(0xFF5EEAD4),
+    onTertiary: Color(0xFF003A33),
+    tertiaryContainer: Color(0xFF064E45),
+    onTertiaryContainer: Color(0xFFCCFBF1),
     error: Color(0xFFF08A80),
     onError: Color(0xFF450A0A),
     errorContainer: Color(0xFF7F1D1D),
     onErrorContainer: Color(0xFFFEE2E2),
-    surface: Color(0xFF1F1A13),
-    onSurface: Color(0xFFF5EEDD),
-    surfaceDim: Color(0xFF17130C),
-    surfaceBright: Color(0xFF2A2318),
-    surfaceContainerLowest: Color(0xFF17130C),
-    surfaceContainerLow: Color(0xFF1F1A13),
-    surfaceContainer: Color(0xFF2A2318),
-    surfaceContainerHigh: Color(0xFF362C1E),
-    surfaceContainerHighest: Color(0xFF443824),
-    onSurfaceVariant: Color(0xFFD8CBAF),
-    outline: Color(0xFF8A7B5F),
-    outlineVariant: Color(0xFF3B3222),
+    surface: Color(0xFF101828),
+    onSurface: Color(0xFFF2F4F7),
+    surfaceDim: Color(0xFF0C1220),
+    surfaceBright: Color(0xFF28344A),
+    surfaceContainerLowest: Color(0xFF0C1220),
+    surfaceContainerLow: Color(0xFF101828),
+    surfaceContainer: Color(0xFF1D2939),
+    surfaceContainerHigh: Color(0xFF28344A),
+    surfaceContainerHighest: Color(0xFF344054),
+    onSurfaceVariant: Color(0xFFD0D5DD),
+    outline: Color(0xFF667085),
+    outlineVariant: Color(0xFF344054),
     shadow: Color(0xFF000000),
   );
 }
@@ -281,29 +281,29 @@ class AppPalette {
   static const AppPalette dark = AppPalette(
     brightness: Brightness.dark,
     scheme: ColorScheme.dark(),
-    textPrimary: Color(0xFFF5EEDD),
-    textSecondary: Color(0xFFD8CBAF),
-    textTertiary: Color(0xFFA99B7C),
-    textDisabled: Color(0xFF6E6350),
-    borderSubtle: Color(0xFF3B3222),
-    borderMedium: Color(0xFF57492E),
-    surface: Color(0xFF1F1A13),
-    surfaceContainer: Color(0xFF2A2318),
-    surfaceContainerLow: Color(0xFF1F1A13),
-    surfaceContainerHigh: Color(0xFF362C1E),
-    surfaceGlow: Color(0xFF241D12),
-    background: Color(0xFF14110C),
-    primary: Color(0xFFFF7A33),
-    primaryDeep: Color(0xFFFFA25E),
-    primaryStrong: Color(0xFFFF8A3D),
-    onPrimary: Color(0xFF2A1200),
-    primaryContainer: Color(0xFF5A2A0E),
-    onPrimaryContainer: Color(0xFFFDEBD7),
-    accent: Color(0xFFFF7A33),
-    accentDeep: Color(0xFFFFA25E),
-    onAccent: Color(0xFF2A1200),
-    accentContainer: Color(0xFF5A2A0E),
-    onAccentContainer: Color(0xFFFDEBD7),
+    textPrimary: Color(0xFFF2F4F7),
+    textSecondary: Color(0xFFD0D5DD),
+    textTertiary: Color(0xFF98A2B3),
+    textDisabled: Color(0xFF667085),
+    borderSubtle: Color(0xFF344054),
+    borderMedium: Color(0xFF475467),
+    surface: Color(0xFF101828),
+    surfaceContainer: Color(0xFF1D2939),
+    surfaceContainerLow: Color(0xFF101828),
+    surfaceContainerHigh: Color(0xFF28344A),
+    surfaceGlow: Color(0xFF1B245C),
+    background: Color(0xFF0C1220),
+    primary: Color(0xFFA5B4FC),
+    primaryDeep: Color(0xFFC7D2FE),
+    primaryStrong: Color(0xFF818CF8),
+    onPrimary: Color(0xFF1B245C),
+    primaryContainer: Color(0xFF303F85),
+    onPrimaryContainer: Color(0xFFE0E7FF),
+    accent: Color(0xFF5EEAD4),
+    accentDeep: Color(0xFF2DD4BF),
+    onAccent: Color(0xFF003A33),
+    accentContainer: Color(0xFF064E45),
+    onAccentContainer: Color(0xFFCCFBF1),
     success: Color(0xFF4CC38A),
     successContainer: Color(0xFF14532D),
     onSuccessContainer: Color(0xFFDDF0E2),
@@ -313,12 +313,12 @@ class AppPalette {
     warning: Color(0xFFF0B35E),
     warningContainer: Color(0xFF5C3203),
     onWarningContainer: Color(0xFFFBEBD2),
-    info: Color(0xFF3DBDB4),
-    star: Color(0xFFF0A53E),
-    heroDeep: Color(0xFF0E0B07),
-    heroMiddle: Color(0xFF1F1A13),
-    heroEnd: Color(0xFF2A2318),
-    heroTitle: Color(0xFFF3C98B),
+    info: Color(0xFF60A5FA),
+    star: Color(0xFFFBBF24),
+    heroDeep: Color(0xFF0C1220),
+    heroMiddle: Color(0xFF1E2A5A),
+    heroEnd: Color(0xFF283C7A),
+    heroTitle: Color(0xFFE0E7FF),
   );
 
   static AppPalette fromBrightness(Brightness brightness) =>
