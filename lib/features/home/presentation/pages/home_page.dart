@@ -190,7 +190,7 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final safeProgress = progress.clamp(0.0, 1.0);
+    final safeProgress = progress.clamp(0.0, 1.0).toDouble();
     return AppCardPremium(
       onTap: onResume,
       color: AppColors.heroDeep,
