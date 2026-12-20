@@ -3,10 +3,8 @@ import 'package:flutter/services.dart';
 import 'app_colors.dart';
 import 'app_text_styles.dart';
 
-/// BacNafa « Papier académique » — thèmes clair et sombre.
-///
-/// Boutons rectangulaires arrondis (14), champs bordés encre, chips
-/// rectangulaires, ombres franches portées par les composants custom.
+/// Thèmes BacNafa basés sur Material 3, avec des surfaces douces et des
+/// composants cohérents dans les modes clair et sombre.
 class AppTheme {
   AppTheme._();
 
@@ -46,9 +44,9 @@ class AppTheme {
     required Brightness brightness,
   }) {
     final dark = brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+    final inkLine = palette.borderSubtle;
     final shape14 = const RoundedRectangleBorder(
-      borderRadius: BorderRadius.all(Radius.circular(14)),
+      borderRadius: BorderRadius.all(Radius.circular(18)),
     );
 
     OutlineInputBorder line(Color color, double width) => OutlineInputBorder(
@@ -121,7 +119,7 @@ class AppTheme {
           minimumSize: const Size.fromHeight(54),
           padding: const EdgeInsets.symmetric(horizontal: 26, vertical: 15),
           shape: shape14,
-          side: BorderSide(color: inkLine, width: 1.5),
+          side: BorderSide(color: palette.borderMedium, width: 1),
         ),
       ),
       textButtonTheme: TextButtonThemeData(
@@ -160,8 +158,8 @@ class AppTheme {
         elevation: 0,
         margin: EdgeInsets.zero,
         shape: RoundedRectangleBorder(
-          borderRadius: BorderRadius.circular(18),
-          side: BorderSide(color: inkLine, width: 1.5),
+          borderRadius: BorderRadius.circular(20),
+          side: BorderSide(color: inkLine, width: 1),
         ),
       ),
       chipTheme: ChipThemeData(
@@ -170,7 +168,7 @@ class AppTheme {
         shape: const RoundedRectangleBorder(
           borderRadius: BorderRadius.all(Radius.circular(10)),
         ),
-        side: BorderSide(color: inkLine, width: 1.2),
+        side: BorderSide(color: inkLine, width: 1),
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       ),
       navigationBarTheme: NavigationBarThemeData(
@@ -211,7 +209,7 @@ class AppTheme {
         elevation: 0,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
-          side: BorderSide(color: inkLine, width: 1.5),
+          side: BorderSide(color: inkLine, width: 1),
         ),
         titleTextStyle: AppTextStyles.headlineSmall.copyWith(color: palette.textPrimary),
       ),
@@ -232,7 +230,7 @@ class AppTheme {
         behavior: SnackBarBehavior.floating,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(12),
-          side: BorderSide(color: inkLine, width: 1.2),
+          side: BorderSide(color: inkLine, width: 1),
         ),
         showCloseIcon: true,
       ),
