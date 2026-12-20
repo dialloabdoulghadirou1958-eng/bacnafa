@@ -5,8 +5,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import 'app_entrance.dart';
 
-/// Badge métadonnée « papier » : fond blanc cassé, bordure de la couleur
-/// de la matière, texte de la même couleur.
+/// Métadonnée en niveaux de gris.
 class AppTag extends StatelessWidget {
   final IconData? icon;
   final String label;
@@ -18,25 +17,24 @@ class AppTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: palette.surface,
-        borderRadius: BorderRadius.circular(AppRadius.xs + 2),
-        border: Border.all(color: color, width: 1.4),
+        color: palette.surfaceContainerLow,
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: palette.borderSubtle),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: color),
-            const SizedBox(width: 4),
+            Icon(icon, size: 14, color: palette.textSecondary),
+            const SizedBox(width: 5),
           ],
           Text(
             label,
             style: AppTextStyles.labelSmall.copyWith(
-              color: color,
-              fontWeight: FontWeight.w700,
-              letterSpacing: 0.2,
+              color: palette.textPrimary,
+              fontWeight: FontWeight.w600,
             ),
           ),
         ],
@@ -45,7 +43,7 @@ class AppTag extends StatelessWidget {
   }
 }
 
-/// Badge sur fond encre (cartes pleines).
+/// Métadonnée à contraste inversé sur une surface noire.
 class AppTagOnDark extends StatelessWidget {
   final IconData? icon;
   final String label;
@@ -55,22 +53,22 @@ class AppTagOnDark extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: AppColors.background.withValues(alpha: 0.12),
-        borderRadius: BorderRadius.circular(AppRadius.xs + 2),
-        border: Border.all(color: AppColors.background.withValues(alpha: 0.4)),
+        color: Colors.white.withValues(alpha: 0.12),
+        borderRadius: BorderRadius.circular(AppRadius.sm),
+        border: Border.all(color: Colors.white.withValues(alpha: 0.28)),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
           if (icon != null) ...[
-            Icon(icon, size: 13, color: AppColors.background),
-            const SizedBox(width: 4),
+            Icon(icon, size: 14, color: Colors.white),
+            const SizedBox(width: 5),
           ],
           Text(
             label,
-            style: AppTextStyles.labelSmall.copyWith(color: AppColors.background),
+            style: AppTextStyles.labelSmall.copyWith(color: Colors.white),
           ),
         ],
       ),
@@ -78,7 +76,7 @@ class AppTagOnDark extends StatelessWidget {
   }
 }
 
-/// Filtre sélectionnable : sélection = fond encre, texte crème.
+/// Filtre monochrome à état sélectionné explicite.
 class AppFilterPill extends StatelessWidget {
   final String label;
   final IconData? icon;
@@ -96,34 +94,33 @@ class AppFilterPill extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkFill = dark ? palette.surfaceContainerHigh : AppColors.ink;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
-    final fg = selected ? (dark ? palette.textPrimary : AppColors.background) : palette.textSecondary;
     return AppPressable(
       onTap: onTap,
-      pressedScale: 0.96,
+      pressedScale: 0.98,
       child: AnimatedContainer(
         duration: AppMotion.fast,
         curve: AppMotion.standardDecelerate,
+        constraints: const BoxConstraints(minHeight: 40),
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
         decoration: BoxDecoration(
-          color: selected ? inkFill : palette.surface,
-          borderRadius: BorderRadius.circular(AppRadius.sm),
-          border: Border.all(color: inkLine, width: 1.5),
+          color: selected ? palette.textPrimary : palette.surface,
+          borderRadius: BorderRadius.circular(AppRadius.pill),
+          border: Border.all(
+            color: selected ? palette.textPrimary : palette.borderMedium,
+          ),
         ),
         child: Row(
           mainAxisSize: MainAxisSize.min,
           children: [
             if (icon != null) ...[
-              Icon(icon, size: 15, color: selected ? palette.primaryStrong : palette.textSecondary),
+              Icon(icon, size: 15, color: selected ? Colors.white : palette.textSecondary),
               const SizedBox(width: 6),
             ],
             Text(
               label,
               style: AppTextStyles.labelMedium.copyWith(
-                color: fg,
-                fontWeight: selected ? FontWeight.w800 : FontWeight.w600,
+                color: selected ? Colors.white : palette.textPrimary,
+                fontWeight: selected ? FontWeight.w700 : FontWeight.w500,
               ),
             ),
           ],
@@ -133,7 +130,7 @@ class AppFilterPill extends StatelessWidget {
   }
 }
 
-/// Pastille de statut bordée (corrigé, favori…).
+/// Statut présenté en gris clair/noir : ne dépend pas d'une couleur sémantique.
 class AppStatusPill extends StatelessWidget {
   final String label;
   final Color background;
@@ -148,19 +145,18 @@ class AppStatusPill extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final palette = context.colors;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(
-        color: background,
-        borderRadius: BorderRadius.circular(AppRadius.xs + 2),
-        border: Border.all(color: foreground, width: 1.2),
+        color: palette.surfaceContainer,
+        borderRadius: BorderRadius.circular(AppRadius.pill),
       ),
       child: Text(
         label,
         style: AppTextStyles.labelSmall.copyWith(
-          color: foreground,
-          fontWeight: FontWeight.w800,
-          letterSpacing: 0.3,
+          color: palette.textPrimary,
+          fontWeight: FontWeight.w700,
         ),
       ),
     );
