@@ -102,7 +102,7 @@ class AppPageIntro extends StatelessWidget {
       children: [
         Row(
           children: [
-            Icon(icon, size: 16, color: accent),
+            Icon(icon, size: 16, color: palette.textPrimary),
             const SizedBox(width: 6),
             Expanded(
               child: Text(
