@@ -50,7 +50,7 @@ class HomePage extends ConsumerWidget {
         return Scaffold(
           body: ListView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.fromLTRB(0, 0, 0, 112),
+            padding: const EdgeInsets.fromLTRB(0, 0, 0, 120),
             children: [
               AppResponsiveContent(
                 child: Padding(
@@ -61,7 +61,7 @@ class HomePage extends ConsumerWidget {
                       _TopBar(
                         onProfile: () => context.push(AppRoutes.profile),
                       ).withStaggeredEntrance(index: 0),
-                      const SizedBox(height: 26),
+                      const SizedBox(height: 22),
                       Text(
                         'BONJOUR, ${user.name.split(' ').first.toUpperCase()}',
                         style: AppTextStyles.eyebrow.copyWith(letterSpacing: 2),
@@ -78,7 +78,7 @@ class HomePage extends ConsumerWidget {
                         progress: user.progress,
                         onResume: () => context.push(AppRoutes.subjects),
                       ).withStaggeredEntrance(index: 1),
-                      const SizedBox(height: 28),
+                      const SizedBox(height: 24),
                       const AppSectionHeading(
                         title: 'Ton plan de révision',
                         subtitle: 'Des raccourcis pour avancer aujourd’hui',
@@ -140,30 +140,29 @@ class _TopBar extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.colors;
     final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
+    final inkLine = palette.borderSubtle;
     return Row(
       children: [
         Container(
-          width: 40,
-          height: 40,
+          width: 44,
+          height: 44,
           decoration: BoxDecoration(
-            color: palette.surface,
-            borderRadius: BorderRadius.circular(AppRadius.md),
-            border: Border.all(color: inkLine, width: 1.5),
-            boxShadow: [
-              BoxShadow(color: palette.primary, blurRadius: 0, offset: const Offset(2, 2)),
-            ],
+            color: palette.primaryContainer,
+            borderRadius: BorderRadius.circular(15),
           ),
           padding: const EdgeInsets.all(5),
           child: ClipRRect(
-            borderRadius: BorderRadius.circular(9),
+            borderRadius: BorderRadius.circular(11),
             child: Image.asset('assets/branding/app_icon.png', fit: BoxFit.cover),
           ),
         ),
         const SizedBox(width: 10),
         Text(
           'BacNafa',
-          style: AppTextStyles.headlineSmall.copyWith(fontWeight: FontWeight.w800),
+          style: AppTextStyles.titleLarge.copyWith(
+            color: palette.textPrimary,
+            fontWeight: FontWeight.w800,
+          ),
         ),
         const Spacer(),
         AppPressable(
@@ -196,50 +195,67 @@ class _ProgressCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.colors;
+    final safeProgress = progress.clamp(0.0, 1.0);
     return AppCardPremium(
       onTap: onResume,
-      padding: const EdgeInsets.all(18),
+      color: AppColors.heroDeep,
+      border: AppBorders.none,
+      borderRadius: 24,
+      padding: const EdgeInsets.all(20),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Row(
             children: [
-              Icon(Icons.insights_rounded, color: palette.primaryDeep, size: 20),
-              const SizedBox(width: 8),
+              Container(
+                width: 38,
+                height: 38,
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: const Icon(Icons.insights_rounded, color: Colors.white, size: 20),
+              ),
+              const SizedBox(width: 11),
               Expanded(
                 child: Text(
-                  'Progression globale',
+                  'Ta progression',
                   style: AppTextStyles.titleMedium.copyWith(
-                    fontWeight: FontWeight.w800,
+                    color: Colors.white.withValues(alpha: 0.9),
                   ),
                 ),
               ),
               AppProgressLabel(
-                progress: progress,
-                style: AppTextStyles.headlineSmall.copyWith(
-                  color: palette.primaryDeep,
+                progress: safeProgress,
+                style: AppTextStyles.headlineLarge.copyWith(
+                  color: Colors.white,
                   fontFeatures: const [FontFeature.tabularFigures()],
                 ),
               ),
             ],
           ),
+          const SizedBox(height: 20),
+          AppLinearMeter(
+            value: safeProgress,
+            height: 9,
+            color: const Color(0xFF5EEAD4),
+            trackColor: Colors.white.withValues(alpha: 0.16),
+          ),
           const SizedBox(height: 14),
-          AppLinearMeter(value: progress, height: 10, color: palette.primary),
-          const SizedBox(height: 10),
           Row(
             children: [
               Expanded(
                 child: Text(
-                  'Continue ta session en cours',
-                  style: AppTextStyles.bodySmall,
+                  safeProgress == 0
+                      ? 'Commence par une première matière'
+                      : 'Continue ta préparation, à ton rythme',
+                  style: AppTextStyles.bodySmall.copyWith(
+                    color: Colors.white.withValues(alpha: 0.78),
+                  ),
                 ),
               ),
-              Icon(
-                Icons.arrow_forward_rounded,
-                size: 18,
-                color: palette.primaryDeep,
-              ),
+              const SizedBox(width: 8),
+              const Icon(Icons.arrow_forward_rounded, size: 19, color: Colors.white),
             ],
           ),
         ],
@@ -353,58 +369,50 @@ class _MotivationCard extends StatelessWidget {
     final palette = context.colors;
     return AppCardPremium(
       onTap: onTap,
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(16),
+      color: palette.surfaceContainerLow,
       border: AppBorders.none,
-      shadows: const [
-        BoxShadow(color: Color(0xFFE85D1A), blurRadius: 0, offset: Offset(4, 4)),
-      ],
-      color: AppColors.ink,
+      shadows: const [],
+      borderRadius: 20,
       child: Row(
         children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 42,
+            height: 42,
             decoration: BoxDecoration(
-              color: AppColors.background,
-              borderRadius: BorderRadius.circular(AppRadius.md),
-              border: Border.all(color: AppColors.background, width: 1.5),
+              color: palette.tertiaryContainer,
+              borderRadius: BorderRadius.circular(13),
             ),
             child: Icon(
-              Icons.local_fire_department_rounded,
-              color: palette.primary,
-              size: 24,
+              Icons.lightbulb_outline_rounded,
+              color: palette.onTertiaryContainer,
+              size: 22,
             ),
           ),
-          const SizedBox(width: 14),
+          const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Petit pas, grand résultat',
-                  style: AppTextStyles.headlineSmall.copyWith(
-                    color: AppColors.background,
-                    fontSize: 17,
+                  'Un conseil pour progresser',
+                  style: AppTextStyles.titleSmall.copyWith(
+                    color: palette.textPrimary,
                   ),
                 ),
-                const SizedBox(height: 4),
+                const SizedBox(height: 3),
                 Text(
-                  'Tu as déjà ${(progress * 100).round()}% du chemin. Continue avec une courte session.',
+                  progress <= 0
+                      ? 'Choisis une matière et commence par un exercice.'
+                      : 'La régularité compte plus qu’une longue séance.',
                   style: AppTextStyles.bodySmall.copyWith(
-                    color: AppColors.background.withValues(alpha: 0.75),
+                    color: palette.textSecondary,
                   ),
-                  maxLines: 2,
-                  overflow: TextOverflow.ellipsis,
                 ),
               ],
             ),
           ),
-          const SizedBox(width: 8),
-          const Icon(
-            Icons.arrow_forward_rounded,
-            color: AppColors.background,
-            size: 20,
-          ),
+          Icon(Icons.chevron_right_rounded, color: palette.textTertiary),
         ],
       ),
     );
