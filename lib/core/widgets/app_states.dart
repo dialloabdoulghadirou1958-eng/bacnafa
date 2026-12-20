@@ -1,13 +1,10 @@
 import 'package:material_ui/material_ui.dart';
 import '../design/app_motion.dart';
 import '../design/app_radius.dart';
-import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import 'app_button.dart';
 
-/// États d'interface « papier » : squelettes bordés, erreurs et vides
-/// en fiches bordées encre.
-
+/// États de chargement, d'erreur et de contenu vide en style monochrome.
 class AppSkeletonLine extends StatefulWidget {
   final double width;
   final double height;
@@ -63,7 +60,11 @@ class _AppSkeletonLineState extends State<AppSkeletonLine>
           width: widget.width,
           height: widget.height,
           decoration: BoxDecoration(
-            color: Color.lerp(palette.surfaceContainer, palette.surfaceContainerHigh, t),
+            color: Color.lerp(
+              palette.surfaceContainer,
+              palette.surfaceContainerHigh,
+              t,
+            ),
             borderRadius: BorderRadius.circular(widget.radius),
           ),
         );
@@ -78,28 +79,24 @@ class AppSkeletonCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: palette.surface,
         borderRadius: BorderRadius.circular(AppRadius.card),
-        border: Border.all(
-          color: dark ? palette.borderMedium : AppColors.ink,
-          width: 1.5,
-        ),
+        border: Border.all(color: palette.borderSubtle),
       ),
       child: Row(
         children: [
-          AppSkeletonLine(width: 46, height: 46, radius: 12),
+          const AppSkeletonLine(width: 46, height: 46, radius: 14),
           const SizedBox(width: 13),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                AppSkeletonLine(width: double.infinity, height: 15),
+                const AppSkeletonLine(width: double.infinity, height: 15),
                 const SizedBox(height: 8),
-                AppSkeletonLine(width: 120, height: 11, radius: 5),
+                const AppSkeletonLine(width: 120, height: 11, radius: 5),
               ],
             ),
           ),
@@ -119,8 +116,8 @@ class AppSkeletonList extends StatelessWidget {
     return Column(
       children: List.generate(
         itemCount,
-        (index) => Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+        (index) => const Padding(
+          padding: EdgeInsets.only(bottom: 12),
           child: AppSkeletonCard(),
         ),
       ),
@@ -148,7 +145,9 @@ class AppSkeletonGrid extends StatelessWidget {
                   final index = row * columns + column;
                   return Expanded(
                     child: Padding(
-                      padding: EdgeInsets.only(right: column < columns - 1 ? 12 : 0),
+                      padding: EdgeInsets.only(
+                        right: column < columns - 1 ? 12 : 0,
+                      ),
                       child: index < itemCount
                           ? const AppSkeletonCard()
                           : const SizedBox.shrink(),
@@ -170,9 +169,9 @@ class AppLaunchLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return CircularProgressIndicator(
-      strokeWidth: 2.4,
+      strokeWidth: 2.2,
       strokeCap: StrokeCap.round,
-      color: context.colors.primary,
+      color: context.colors.textPrimary,
     );
   }
 }
@@ -192,7 +191,6 @@ class AppErrorState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -203,26 +201,37 @@ class AppErrorState extends StatelessWidget {
               width: 64,
               height: 64,
               decoration: BoxDecoration(
-                color: palette.errorContainer,
+                color: palette.surfaceContainer,
                 borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(
-                  color: dark ? palette.borderMedium : AppColors.ink,
-                  width: 1.5,
-                ),
               ),
-              child: Icon(Icons.cloud_off_rounded, color: palette.error, size: 28),
+              child: Icon(
+                Icons.cloud_off_rounded,
+                color: palette.textPrimary,
+                size: 28,
+              ),
             ),
             const SizedBox(height: 16),
-            Text(title, style: AppTextStyles.headlineSmall, textAlign: TextAlign.center),
+            Text(
+              title,
+              style: AppTextStyles.headlineSmall.copyWith(
+                color: palette.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 6),
-            Text(message, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
+            Text(
+              message,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: palette.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
             if (onRetry != null) ...[
               const SizedBox(height: 18),
               AppPrimaryButton(
                 text: 'Réessayer',
                 icon: Icons.refresh_rounded,
-                variant: AppButtonVariant.tonal,
-                height: 46,
+                variant: AppButtonVariant.filled,
                 onPressed: onRetry,
               ),
             ],
@@ -248,7 +257,6 @@ class AppEmptyState extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -261,17 +269,25 @@ class AppEmptyState extends StatelessWidget {
               decoration: BoxDecoration(
                 color: palette.surfaceContainer,
                 borderRadius: BorderRadius.circular(AppRadius.card),
-                border: Border.all(
-                  color: dark ? palette.borderMedium : AppColors.ink,
-                  width: 1.5,
-                ),
               ),
-              child: Icon(icon, color: palette.textTertiary, size: 28),
+              child: Icon(icon, color: palette.textPrimary, size: 28),
             ),
             const SizedBox(height: 16),
-            Text(title, style: AppTextStyles.headlineSmall, textAlign: TextAlign.center),
+            Text(
+              title,
+              style: AppTextStyles.headlineSmall.copyWith(
+                color: palette.textPrimary,
+              ),
+              textAlign: TextAlign.center,
+            ),
             const SizedBox(height: 6),
-            Text(message, style: AppTextStyles.bodySmall, textAlign: TextAlign.center),
+            Text(
+              message,
+              style: AppTextStyles.bodyMedium.copyWith(
+                color: palette.textSecondary,
+              ),
+              textAlign: TextAlign.center,
+            ),
           ],
         ),
       ),
