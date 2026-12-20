@@ -424,7 +424,6 @@ class _ProfileTip extends StatelessWidget {
       decoration: BoxDecoration(
         color: palette.accentContainer,
         borderRadius: BorderRadius.circular(AppRadius.lg),
-        
       ),
       child: Row(
         children: [
@@ -511,7 +510,7 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.colors;
     final color = isDestructive ? palette.error : palette.textPrimary;
-    final iconColor = isDestructive ? palette.error : palette.primaryDeep;
+    final iconColor = palette.textPrimary
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
