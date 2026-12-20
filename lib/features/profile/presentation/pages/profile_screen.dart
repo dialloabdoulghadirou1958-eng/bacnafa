@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 import 'package:bac_nafa/app/routes.dart';
 import 'package:bac_nafa/app/theme/app_colors.dart';
-import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/models/student_profile.dart';
@@ -13,7 +12,6 @@ import 'package:bac_nafa/core/services/library_counts.dart';
 import 'package:bac_nafa/core/widgets/app_card_premium.dart';
 import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_headers.dart';
-import 'package:bac_nafa/core/widgets/app_progress.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/core/widgets/app_sheets.dart';
 import 'package:bac_nafa/core/widgets/app_states.dart';
@@ -510,7 +508,7 @@ class _SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final palette = context.colors;
     final color = isDestructive ? palette.error : palette.textPrimary;
-    final iconColor = palette.textPrimary
+    final iconColor = palette.textPrimary;
     return GestureDetector(
       onTap: onTap,
       behavior: HitTestBehavior.opaque,
