@@ -161,13 +161,10 @@ class _LoginPageState extends ConsumerState<LoginPage> {
                           color: palette.textPrimary,
                           borderRadius: BorderRadius.circular(14),
                         ),
-                        padding: const EdgeInsets.all(5),
-                        child: ClipRRect(
-                          borderRadius: BorderRadius.circular(10),
-                          child: Image.asset(
-                            'assets/branding/app_icon.png',
-                            fit: BoxFit.cover,
-                          ),
+                        child: const Icon(
+                          Icons.school_rounded,
+                          color: Colors.white,
+                          size: 25,
                         ),
                       ),
                       const SizedBox(width: 14),
