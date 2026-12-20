@@ -14,8 +14,7 @@ import 'package:bac_nafa/core/widgets/app_entrance.dart';
 import 'package:bac_nafa/core/widgets/app_responsive.dart';
 import 'package:bac_nafa/features/onboarding/providers/onboarding_provider.dart';
 
-/// Accueil des nouveaux élèves « Papier académique » : trois pages
-/// numérotées en serif géant (01 / 02 / 03) sur fond crème.
+/// Parcours d'accueil en trois étapes, avec navigation et choix accessibles.
 class OnboardingPage extends ConsumerStatefulWidget {
   const OnboardingPage({super.key});
 
@@ -230,8 +229,8 @@ class _GiantNumber extends StatelessWidget {
     return Text(
       number,
       style: AppTextStyles.displayLarge.copyWith(
-        fontSize: 96,
-        color: palette.primary.withValues(alpha: 0.16),
+        fontSize: 48,
+        color: palette.textTertiary.withValues(alpha: 0.35),
         height: 1,
       ),
     );
@@ -247,8 +246,6 @@ class _IntroStep extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return SingleChildScrollView(
       physics: const BouncingScrollPhysics(),
       padding: const EdgeInsets.symmetric(horizontal: 28),
@@ -274,8 +271,7 @@ class _IntroStep extends StatelessWidget {
               _Pledge(icon: Icons.trending_up_rounded, label: 'Progression'),
             ],
           ),
-          const SizedBox(height: 28),
-          Divider(height: 2, thickness: 2, color: inkLine),
+          const SizedBox(height: 20),
         ],
       ),
     );
@@ -291,16 +287,11 @@ class _Pledge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
       decoration: BoxDecoration(
-        color: palette.surface,
+        color: palette.surfaceContainerLow,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(
-          color: dark ? palette.borderMedium : AppColors.ink,
-          width: 1.4,
-        ),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -384,14 +375,8 @@ class _ChoiceCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
-    final fill = isSelected
-        ? (dark ? palette.surfaceContainerHigh : AppColors.ink)
-        : palette.surface;
-    final fg = isSelected
-        ? (dark ? palette.textPrimary : AppColors.background)
-        : palette.textPrimary;
+    final fill = isSelected ? palette.textPrimary : palette.surface;
+    final fg = isSelected ? palette.surface : palette.textPrimary;
 
     return AppPressable(
       onTap: onTap,
@@ -405,20 +390,14 @@ class _ChoiceCard extends StatelessWidget {
         decoration: BoxDecoration(
           color: fill,
           borderRadius: BorderRadius.circular(AppRadius.md),
-          border: Border.all(color: inkLine, width: isSelected ? 2 : 1.5),
-          boxShadow: isSelected
-              ? [
-                  BoxShadow(
-                    color: palette.primary,
-                    blurRadius: 0,
-                    offset: const Offset(3, 3),
-                  ),
-                ]
-              : null,
+          border: Border.all(
+            color: isSelected ? palette.textPrimary : palette.borderSubtle,
+            width: 1,
+          ),
         ),
         child: Row(
           children: [
-            Icon(choice.icon, size: 24, color: isSelected ? palette.primaryStrong : palette.primaryDeep),
+            Icon(choice.icon, size: 24, color: fg),
             const SizedBox(width: 14),
             Expanded(
               child: Text(
@@ -430,18 +409,18 @@ class _ChoiceCard extends StatelessWidget {
               ),
             ),
             Container(
-              width: 26,
-              height: 26,
+              width: 28,
+              height: 28,
               decoration: BoxDecoration(
-                color: isSelected ? palette.primary : Colors.transparent,
+                color: isSelected ? palette.surface : Colors.transparent,
                 borderRadius: BorderRadius.circular(8),
                 border: Border.all(
-                  color: isSelected ? palette.primary : palette.borderMedium,
-                  width: 1.5,
+                  color: isSelected ? palette.surface : palette.borderMedium,
+                  width: 1,
                 ),
               ),
               child: isSelected
-                  ? Icon(Icons.check_rounded, color: palette.onPrimary, size: 17)
+                  ? Icon(Icons.check_rounded, color: palette.textPrimary, size: 18)
                   : null,
             ),
           ],
@@ -475,7 +454,7 @@ class _StepIndicator extends StatelessWidget {
           decoration: BoxDecoration(
             color: active ? palette.primary : palette.surfaceContainerHigh,
             borderRadius: BorderRadius.circular(4),
-            border: Border.all(color: palette.textPrimary.withValues(alpha: 0.5), width: 1),
+            border: Border.all(color: Colors.transparent, width: 1),
           ),
         );
       }),
