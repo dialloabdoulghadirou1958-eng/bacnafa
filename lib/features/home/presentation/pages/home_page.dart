@@ -194,11 +194,7 @@ class _HomeTopBar extends StatelessWidget {
             color: palette.textPrimary,
             borderRadius: BorderRadius.circular(13),
           ),
-          padding: const EdgeInsets.all(5),
-          child: ClipRRect(
-            borderRadius: BorderRadius.circular(9),
-            child: Image.asset('assets/branding/app_icon.png', fit: BoxFit.cover),
-          ),
+          child: const Icon(Icons.school_rounded, color: Colors.white, size: 25),
         ),
         const SizedBox(width: 11),
         Text(
