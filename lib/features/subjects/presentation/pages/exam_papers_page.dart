@@ -13,8 +13,7 @@ import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/subjects/domain/models/exam_paper.dart';
 import 'package:bac_nafa/features/subjects/presentation/providers/subjects_providers.dart';
 
-/// Étape 4 « Papier académique » : épreuves en fiches bordées,
-/// recherche et filtre « avec correction » inchangés fonctionnellement.
+/// Liste des épreuves avec recherche et filtre de disponibilité des corrigés.
 class ExamPapersPage extends ConsumerStatefulWidget {
   const ExamPapersPage({super.key});
 
@@ -142,7 +141,7 @@ class _ExamPapersPageState extends ConsumerState<ExamPapersPage> {
                 return AppResponsiveContent(
                   child: ListView.separated(
                     physics: const BouncingScrollPhysics(),
-                    padding: const EdgeInsets.only(bottom: 112),
+                    padding: const EdgeInsets.only(bottom: 24),
                     itemCount: exams.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 12),
                     itemBuilder: (context, index) {
@@ -179,16 +178,12 @@ class _MiniTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
       decoration: BoxDecoration(
         color: palette.primaryContainer,
         borderRadius: BorderRadius.circular(AppRadius.sm),
-        border: Border.all(
-          color: dark ? palette.borderMedium : AppColors.ink,
-          width: 1.4,
-        ),
+        border: Border.all(color: palette.borderSubtle, width: 1),
       ),
       child: Text(
         label,
