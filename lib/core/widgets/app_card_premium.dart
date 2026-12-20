@@ -74,7 +74,6 @@ class AppIconTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final palette = context.colors;
     return Container(
       width: size,
       height: size,
