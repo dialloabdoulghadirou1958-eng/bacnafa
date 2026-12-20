@@ -11,8 +11,7 @@ import 'package:bac_nafa/core/widgets/app_states.dart';
 import 'package:bac_nafa/features/exam_viewer/presentation/widgets/exam_widgets.dart';
 import 'package:bac_nafa/features/exam_viewer/providers/exam_providers.dart';
 
-/// Lecteur d'épreuve : lecture confortable, exercice par exercice.
-/// Le sujet est ajouté à l'historique à l'ouverture, l'étoile met en favori.
+/// Lecteur d'épreuve : contenu structuré, lecture confortable et favoris.
 class ExamViewerPage extends ConsumerStatefulWidget {
   final String examId;
 
@@ -80,7 +79,7 @@ class _ExamViewerPageState extends ConsumerState<ExamViewerPage> {
 
           return SingleChildScrollView(
             physics: const BouncingScrollPhysics(),
-            padding: const EdgeInsets.only(bottom: 112),
+            padding: const EdgeInsets.only(bottom: 24),
             child: AppResponsiveContent(
               child: Padding(
                 padding: const EdgeInsets.only(top: 8),
