@@ -97,7 +97,6 @@ class _NavItem extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
     final activeBg = palette.primaryContainer;
     final activeFg = palette.onPrimaryContainer;
     final idleFg = palette.textSecondary;
