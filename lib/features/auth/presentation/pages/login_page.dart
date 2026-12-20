@@ -7,7 +7,6 @@ import 'package:bac_nafa/app/theme/app_colors.dart';
 import 'package:bac_nafa/app/theme/app_text_styles.dart';
 import 'package:bac_nafa/app/theme/app_theme.dart';
 import 'package:bac_nafa/core/data/local_profile_repository.dart';
-import 'package:bac_nafa/core/design/app_radius.dart';
 import 'package:bac_nafa/core/design/app_shadows.dart';
 import 'package:bac_nafa/core/models/student_profile.dart';
 import 'package:bac_nafa/core/providers/local_profile_providers.dart';
