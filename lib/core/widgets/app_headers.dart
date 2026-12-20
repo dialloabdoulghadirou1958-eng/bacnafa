@@ -4,8 +4,7 @@ import '../../app/theme/app_colors.dart';
 import '../../app/theme/app_text_styles.dart';
 import 'app_entrance.dart';
 
-/// Titre de section « papier » : serif affirmé, filet encre dessous,
-/// action en pastille bordée à droite.
+/// En-tête de section compact : titre lisible et action légère.
 class AppSectionHeading extends StatelessWidget {
   final String title;
   final String? subtitle;
@@ -23,8 +22,6 @@ class AppSectionHeading extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -73,15 +70,13 @@ class AppSectionHeading extends StatelessWidget {
             style: AppTextStyles.bodySmall.copyWith(color: palette.textTertiary),
           ),
         ],
-        const SizedBox(height: 10),
-        Divider(height: 2, thickness: 2, color: inkLine),
+        const SizedBox(height: 2),
       ],
     );
   }
 }
 
-/// En-tête de page éditorial : eyebrow orange, grand titre serif,
-/// description, filet encre. Le badge de contexte passe en dessous.
+/// En-tête de page : repère contextuel, titre direct et description.
 class AppPageIntro extends StatelessWidget {
   final String eyebrow;
   final String title;
@@ -103,8 +98,6 @@ class AppPageIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final palette = context.colors;
-    final dark = Theme.of(context).brightness == Brightness.dark;
-    final inkLine = dark ? palette.borderMedium : AppColors.ink;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
@@ -132,7 +125,7 @@ class AppPageIntro extends StatelessWidget {
           ),
         ],
         const SizedBox(height: 12),
-        Divider(height: 2, thickness: 2, color: inkLine),
+
         if (trailing != null) ...[
           const SizedBox(height: 10),
           Align(alignment: Alignment.centerLeft, child: trailing!),
